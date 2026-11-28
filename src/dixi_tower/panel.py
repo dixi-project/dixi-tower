@@ -30,6 +30,8 @@ from urllib.parse import quote, unquote
 
 import carpeta as revision
 import config
+import propuestos
+import shell
 from mensajes import t as tr
 
 DIR = os.path.dirname(os.path.abspath(__file__))
@@ -221,11 +223,10 @@ def ansi_html(txt):
     return "".join(out)
 
 
-def pantalla(proyecto):
-    destino = f"{sesion()}:{proyecto}"
-    if sh("tmux", "display-message", "-p", "-t", destino, "#{window_width}x#{window_height}") != f"{COLUMNAS}x{FILAS}":
-        sh("tmux", "resize-window", "-t", destino, "-x", str(COLUMNAS), "-y", str(FILAS))
-    crudo = sh("tmux", "capture-pane", "-e", "-p", "-t", destino, "-S", "-150")
+def pantalla(destino, filas=FILAS, historia=150):
+    if sh("tmux", "display-message", "-p", "-t", destino, "#{window_width}x#{window_height}") != f"{COLUMNAS}x{filas}":
+        sh("tmux", "resize-window", "-t", destino, "-x", str(COLUMNAS), "-y", str(filas))
+    crudo = sh("tmux", "capture-pane", "-e", "-p", "-t", destino, "-S", f"-{historia}")
     lineas = [l.rstrip() for l in crudo.splitlines()]
     while lineas and not ESCAPE.sub("", lineas[-1]).strip():
         lineas.pop()
@@ -466,9 +467,121 @@ def sugerencia(crudo):
 def terminal(idioma, proyecto):
     """Devuelve (HTML de la consola, sugerencia del agente)."""
     if proyecto in proyectos_con_estado() and proyecto in ventanas_vivas():
-        crudo = pantalla(proyecto)
+        crudo = pantalla(f"{sesion()}:{proyecto}")
         return ansi_html(crudo), sugerencia(crudo)
     return f'<span style="opacity:.6">{html.escape(CAT[idioma]["pantalla_vacia"])}</span>', ""
+
+
+# ── Terminal propia del agente y comandos que propone ──────────────────────
+_enviados = {}              # agente → comandos propuestos que ya se mandaron a su terminal (memoria)
+_envio_lock = threading.Lock()
+SIN_PROPUESTOS = {"comandos": [], "truncado": False}
+
+
+def _detectar(agente):
+    """Lee la consola del agente (sin colores, con las líneas ajustadas por tmux unidas) y extrae sus propuestas."""
+    wid = shell.ventana_agente(sesion(), agente)
+    if not wid:
+        res = SIN_PROPUESTOS
+    else:
+        crudo = sh("tmux", "capture-pane", "-p", "-J", "-t", wid, "-S", "-2000")
+        ancho = sh("tmux", "display-message", "-p", "-t", wid, "#{window_width}")
+        res = propuestos.extraer(crudo, int(ancho) if ancho.isdigit() else COLUMNAS, config.de_agente(agente)["motor"])
+    with _envio_lock:
+        if agente in _enviados:
+            _enviados[agente] &= {c["texto"] for c in res["comandos"]}
+    return res
+
+
+def propuestos_de(agente, fresco=False):
+    clave = ("propuestos", agente)
+    if fresco:
+        valor = _detectar(agente)
+        with _cache_lock:
+            _cache[clave] = (time.time(), valor, False)
+        return valor
+    return cacheado(clave, 3, lambda: _detectar(agente)) or propuestos_de(agente, True)
+
+
+def sin_enviar(agente):
+    """Cuántos comandos propuestos se pueden ejecutar y aún no se han enviado (solo caché: no bloquea)."""
+    datos = cacheado(("propuestos", agente), 3, lambda: _detectar(agente)) or SIN_PROPUESTOS
+    ya = _enviados.get(agente, ())
+    return sum(1 for c in datos["comandos"] if c["ejecutable"] and c["texto"] not in ya)
+
+
+def shell_html(idioma, agente):
+    """Devuelve (HTML de la terminal, abierta, libre)."""
+    wid = shell.buscar(sesion(), agente)
+    if not wid:
+        return f'<span style="opacity:.6">{html.escape(CAT[idioma]["term_vacia"])}</span>', False, False
+    return ansi_html(pantalla(wid, shell.FILAS)), True, shell.libre(wid)
+
+
+def propuestos_html(idioma, agente):
+    """Lista de comandos propuestos. El texto exacto va en `data-cmd` y en `<code>`, escapado."""
+    t, e = CAT[idioma], html.escape
+    datos = propuestos_de(agente)
+    ya = _enviados.get(agente, ())
+    filas = []
+    for c in datos["comandos"]:
+        cmd, enviado = c["texto"], c["texto"] in ya
+        riesgo = "".join(f'<span class="riesgo">{e(t["term_riesgo"])}: {e(t["riesgo_" + m])}</span> ' for m in c["riesgo"])
+        aviso = f'<span class="tenue">{e(t["term_aviso_" + c["aviso"]])}</span> ' if c["aviso"] else ""
+        estado = f'<span class="p-enviado">{e(t["term_enviado"])}</span> ' if enviado else ""
+        copiar = f'<button type="button" class="b p-copiar">{e(t["term_copiar"])}</button>' if c["aviso"] == "completalo" else ""
+        off = "" if c["ejecutable"] and not enviado else " disabled"
+        filas.append(
+            f'<li data-cmd="{e(cmd, quote=True)}" data-riesgo="{1 if c["riesgo"] else 0}" data-ejec="{1 if c["ejecutable"] else 0}">'
+            f'<label><input type="checkbox" class="p-sel"{off}> <code>{e(cmd, quote=True)}</code></label>'
+            f'<div class="p-meta">{riesgo}{aviso}{estado}{copiar}</div></li>')
+    if not filas:
+        return f'<p class="tenue">{e(t["term_ninguno"])}</p>'
+    mas = f'<p class="tenue">{e(t["term_truncado"])}</p>' if datos["truncado"] else ""
+    return f'<ul class="p-lista">{"".join(filas)}</ul>{mas}'
+
+
+def accion_shell(datos):
+    """POST {"shell": agente, "op": abrir|cerrar|tecla|texto|ejecutar}. Siempre por id de ventana."""
+    i = datos.get("_idioma")
+    agente, op = datos.get("shell"), datos.get("op")
+    if not isinstance(agente, str) or not NOMBRE_OK.match(agente) or agente not in proyectos_con_estado():
+        return 404, tr("p_agente_desconocido", i)
+    ses = sesion()
+    if op == "abrir":
+        try:
+            shell.abrir(ses, agente)
+        except shell.Rechazo as ex:
+            return 409, tr(str(ex), i)
+        return 200, "abierta"
+    if op not in ("cerrar", "tecla", "texto", "ejecutar"):
+        return 400, tr("p_peticion", i)
+    tecla, texto = datos.get("tecla"), datos.get("texto")
+    if op == "tecla" and not (isinstance(tecla, str) and tecla in shell.TECLAS):
+        return 400, tr("p_tecla", i)
+    if op in ("texto", "ejecutar") and not shell.texto_valido(texto):
+        return 400, tr("p_peticion", i)
+    if op == "ejecutar" and not any(
+            texto in {c["texto"] for c in propuestos_de(agente, fresco)["comandos"] if c["ejecutable"]}
+            for fresco in (False, True)):
+        return 409, tr("p_term_ya_no", i)
+    wid = shell.buscar(ses, agente)
+    if op == "cerrar":
+        if wid:
+            shell.cerrar(wid)
+        return 200, "cerrada"
+    if not wid:
+        return 409, tr("p_term_cerrada", i)
+    with _envio_lock:
+        if op == "tecla":
+            enviado = shell.enviar_tecla(wid, tecla)
+        else:
+            if op == "ejecutar" and not shell.libre(wid):
+                return 409, tr("p_term_ocupada", i)
+            enviado = shell.enviar_texto(wid, texto)
+            if enviado and op == "ejecutar":
+                _enviados.setdefault(agente, set()).add(texto)
+    return (200, "enviado") if enviado else (409, tr("p_term_cerrada", i))
 
 
 TAREA_OK = re.compile(r"^[0-9a-f]{6,40}$")
@@ -696,6 +809,8 @@ def entorno_idioma(datos):
 def accion(datos):
     """Ejecuta una acción de la página. Devuelve (código HTTP, mensaje)."""
     i = datos.get("_idioma")
+    if "shell" in datos:
+        return accion_shell(datos)
     if datos.get("explorar") is True:
         return explorar(datos.get("ruta"), i)
     if datos.get("lanzar") is True:
@@ -1663,7 +1778,12 @@ class Manejador(BaseHTTPRequestHandler):
                     return self._enviar(200, ficha(idioma, partes[2]), cab)
                 if partes[1] == "terminal":
                     cuerpo, sug = terminal(idioma, partes[2])
-                    return self._enviar(200, cuerpo, dict(cab, **{"X-Sugerencia": quote(sug)}))
+                    return self._enviar(200, cuerpo, dict(cab, **{"X-Sugerencia": quote(sug), "X-Propuestos": str(sin_enviar(partes[2]))}))
+                if partes[1] == "shell":
+                    cuerpo, abierta, libre = shell_html(idioma, partes[2])
+                    return self._enviar(200, cuerpo, dict(cab, **{"X-Shell": str(int(abierta)), "X-Shell-Libre": str(int(libre))}))
+                if partes[1] == "propuestos":
+                    return self._enviar(200, propuestos_html(idioma, partes[2]), cab)
         self._enviar(404, "404")
 
     def do_POST(self):
