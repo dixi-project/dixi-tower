@@ -83,6 +83,11 @@ def main():
     # Reglas del agente: las de Dixi Tower más las que el usuario haya añadido.
     nombre = "worker-prompt.md" if idioma() == "es" else "worker-prompt.en.md"
     texto = open(os.path.join(DIR, nombre), encoding="utf-8").read()
+    if autonomia == "autonoma":
+        # El modo de permisos solo quita las preguntas del motor; estas reglas quitan las
+        # del modelo («¿quieres que abra el PR?»), que en Autónoma sobran.
+        extra = "worker-prompt.autonoma.md" if idioma() == "es" else "worker-prompt.autonoma.en.md"
+        texto = texto.rstrip() + "\n\n" + open(os.path.join(DIR, extra), encoding="utf-8").read()
     try:
         propias = open(config.ruta_reglas_propias(), encoding="utf-8").read().strip()
     except OSError:
@@ -152,7 +157,10 @@ def main():
         fh.write("\n".join(lineas) + "\n")
     os.chmod(ruta, 0o755)
 
-    estado.update(estado="lanzando", detalle="", actualizado=time.time(), config=conf, motor_sesion=motor)
+    # autonomia_sesion: con la que corre esta sesión. La de config puede cambiar después
+    # desde el panel y no aplica hasta reencender; el panel compara las dos.
+    estado.update(estado="lanzando", detalle="", actualizado=time.time(), config=conf, motor_sesion=motor,
+                  autonomia_sesion=autonomia)
     with open(ruta_estado + ".tmp", "w", encoding="utf-8") as fh:
         json.dump(estado, fh, ensure_ascii=False, indent=1)
     os.replace(ruta_estado + ".tmp", ruta_estado)

@@ -8,6 +8,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Autonomía **Autónoma** sin preguntas: el agente recibe reglas propias (`worker-prompt.autonoma.md` / `.en.md`) para no preguntar ni ofrecer el siguiente paso de su encargo (commit, push de su rama, pull request, pruebas) y ejecutarlo; solo entrega un comando cuando su barrera lo prohíbe. Integrar y desplegar siguen siendo de la persona.
+- La ficha del agente avisa cuando su autonomía configurada no es la de la sesión en curso y explica cómo aplicarla (detener y volver a encender). El estado guarda `autonomia_sesion`; para sesiones anteriores se lee del guion de arranque.
 - Una terminal propia por agente (botón **Terminal**): una ventana de tmux `~<agente>` con tu shell de login en el worktree del agente y sin sus variables. No cuenta como agente; detener el agente no la cierra y eliminarlo sí.
 - **Ejecutar en una terminal (N)**: el panel detecta los comandos que el agente propone en su último mensaje, los muestra con su texto exacto (con insignia de riesgo cuando borran, despliegan o reescriben historia) y solo los envía a la terminal tras marcarlos y confirmar, en cola de uno en uno. Pruebas: `tests/terminal.sh` y `tests/propuestos/`.
 - Configuración con pestañas (**Agentes**, **Proyectos** y **Tareas**), accesibles con teclado.

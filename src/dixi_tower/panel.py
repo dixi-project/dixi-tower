@@ -375,6 +375,26 @@ def lista(idioma):
     return "\n".join(out)
 
 
+def autonomia_de_sesion(agente):
+    """Autonomía con la que corre la sesión viva (no la configurada). Las sesiones
+    lanzadas antes de guardar `autonomia_sesion` se leen del guion de Claude."""
+    try:
+        d = json.load(open(os.path.join(HOME_AG, "estado", f"{agente}.json"), encoding="utf-8"))
+    except Exception:
+        return None
+    if d.get("autonomia_sesion") in config.AUTONOMIAS:
+        return d["autonomia_sesion"]
+    guiones = [g for g in (os.path.join(HOME_AG, "run", f"{agente}{s}.sh") for s in ("", ".reanudar")) if os.path.isfile(g)]
+    if not guiones:
+        return None
+    try:
+        texto = open(max(guiones, key=os.path.getmtime), encoding="utf-8").read()
+    except OSError:
+        return None
+    m = re.search(r"--permission-mode (\w+)", texto)
+    return {"manual": "supervisada", "acceptEdits": "equilibrada", "auto": "autonoma"}.get(m.group(1)) if m else None
+
+
 def ficha(idioma, agente):
     """Fragmento con los datos del agente elegido (aquí sí se consulta git)."""
     t = CAT[idioma]
@@ -419,7 +439,11 @@ def ficha(idioma, agente):
         filas.append((t["pr"], f'<span class="tenue">{e(t["pr_ninguno"])}</span>'))
     conf = config.de_agente(agente)
     filas.append((t["motor"], e(nombre_motor(t, conf["motor"]))))
-    filas.append((t["autonomia"], e(t["autonomia_" + conf["autonomia"]])))
+    sesion = autonomia_de_sesion(agente) if a["viva"] else None
+    if sesion and sesion != conf["autonomia"]:
+        filas.append((t["autonomia"], f'<span class="alerta">{e(t["autonomia_pendiente"].format(nueva=t["autonomia_" + conf["autonomia"]], sesion=t["autonomia_" + sesion]))}</span>'))
+    else:
+        filas.append((t["autonomia"], e(t["autonomia_" + conf["autonomia"]])))
     u = config.uso(agente) if conf["motor"] in config.MOTORES else {}
     partes = []
     for clave, tope in (("semana", conf["limites"]["semana"]), ("sesion", conf["limites"]["sesion"])):

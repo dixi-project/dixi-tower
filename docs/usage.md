@@ -62,7 +62,11 @@ How autonomy maps to each engine:
 | Balanced | `--permission-mode acceptEdits` | `--sandbox workspace-write --ask-for-approval on-request` |
 | Autonomous | `--permission-mode auto` | `--approve-for-me` (an automatic reviewer approves) |
 
+In Autonomous the agent also gets the rules in `worker-prompt.autonoma.en.md`: it doesn't ask about or offer the next step of its task (commit, pushing its branch, pull request, tests), it takes it. It only hands you a command when its guard forbids it.
+
 At every level the agent still cannot merge, deploy or read secrets.
+
+Changing a running agent's autonomy doesn't change its current session: its card says so ("…but this session is still Balanced"). To apply it, stop the agent and turn it on again; it resumes the same conversation.
 
 ### Engine differences
 
