@@ -9,7 +9,7 @@
 
 # Dixi Tower
 
-**English** · [Español](https://github.com/dixi-project/dixi-tower/blob/main/README.es.md) · **[Operations manual](https://github.com/dixi-project/dixi-tower/blob/main/docs/manual.md)**
+**English** · [Español](https://github.com/dixi-project/dixi-tower/blob/main/README.es.md) · **[Website](https://dixi-tower.dixi-project.com/en/)** · **[Operations manual](https://github.com/dixi-project/dixi-tower/blob/main/docs/manual.md)**
 
 ## Purpose
 

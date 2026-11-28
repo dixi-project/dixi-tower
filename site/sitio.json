@@ -1,0 +1,78 @@
+{
+  "base_url": "https://dixi-tower.dixi-project.com",
+  "idiomas": [
+    "es",
+    "en"
+  ],
+  "idioma_por_defecto": "en",
+  "og_locale": {
+    "es": "es_ES",
+    "en": "en_US"
+  },
+  "nombre": "Dixi Tower",
+  "urls": {
+    "repo": "https://github.com/dixi-project/dixi-tower",
+    "repo_blob": "https://github.com/dixi-project/dixi-tower/blob/main/",
+    "pypi": "https://pypi.org/project/dixi-tower/",
+    "licencia": "https://opensource.org/licenses/MIT"
+  },
+  "imagen_social": {
+    "archivo": "assets/social-preview.png",
+    "ancho": 1280,
+    "alto": 640,
+    "alt": "social.alt"
+  },
+  "captura": {
+    "es": {
+      "archivo": "assets/img/es-needs-you-1200",
+      "ancho": 1200,
+      "alto": 612
+    },
+    "en": {
+      "archivo": "assets/img/en-needs-you-1200",
+      "ancho": 1200,
+      "alto": 612
+    }
+  },
+  "paginas": [
+    {
+      "id": "inicio",
+      "plantilla": "inicio.html",
+      "salida": {
+        "es": "es/index.html",
+        "en": "en/index.html"
+      },
+      "ruta": {
+        "es": "/es/",
+        "en": "/en/"
+      },
+      "titulo": "meta.titulo",
+      "descripcion": "meta.descripcion"
+    }
+  ],
+  "docs": {
+    "es": {
+      "manual": "docs/manual.es.md",
+      "uso": "docs/uso.md"
+    },
+    "en": {
+      "manual": "docs/manual.md",
+      "uso": "docs/usage.md"
+    }
+  },
+  "pagina_404": {
+    "plantilla": "404.html",
+    "parcial": "parciales/404-idioma.html",
+    "titulo": "404 · Dixi Tower"
+  },
+  "pagina_raiz": {
+    "plantilla": "raiz.html",
+    "script": "raiz.js",
+    "titulo": "Dixi Tower"
+  },
+  "repo_rutas": {
+    "changelog": "CHANGELOG.md",
+    "licencia": "LICENSE",
+    "roadmap": "ROADMAP.md"
+  }
+}
