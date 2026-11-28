@@ -249,6 +249,14 @@ cmd_reanudar() {
   m reanudado "ag=$ag"
 }
 
+# Cierra las terminales propias del agente (ventanas con @dixi_terminal=<agente>), por id.
+cerrar_terminales() {
+  local linea
+  while IFS= read -r linea; do
+    if [ "${linea#*|}" = "$1" ]; then tmux kill-window -t "${linea%%|*}" || true; fi
+  done < <(tmux list-windows -t "=$SESION" -F '#{window_id}|#{@dixi_terminal}' 2>/dev/null || true)
+}
+
 cmd_eliminar() {
   local ag="$1" est="$HOME_AG/estado/$1.json"
   [ -f "$est" ] || { m desconocido "ag=$ag" >&2; exit 1; }
@@ -269,8 +277,10 @@ cmd_eliminar() {
     fi
     # Sin --force: git se niega si queda algo sin guardar. La rama no se borra,
     # así que los commits del agente siguen en el repositorio.
+    cerrar_terminales "$ag"
     git -C "$wt" worktree remove "$wt" || { m git_no_quita "wt=$wt" >&2; exit 1; }
   fi
+  cerrar_terminales "$ag"
   rm -f "$est" "$HOME_AG/run/$ag.sh" "$HOME_AG/run/$ag.prompt.txt" "$HOME_AG/run/$ag.reanudar.sh"
   rm -f "$HOME_AG/run/$ag.reglas.md" "$HOME_AG/uso/$ag.json" "$HOME_AG/uso/$ag.subagentes.json"
   rm -rf "$HOME_AG/adjuntos/$ag"

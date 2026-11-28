@@ -29,6 +29,7 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 - **Ciclo completo de la sesión**: lanzar, detener, encender de nuevo (retomando la conversación) y eliminar.
 - **Trae tu propio agente**: además de Claude Code y Codex, define como motor cualquier agente de terminal.
 - **Archivos y rutas en el mensaje**: arrastra o pega archivos e imágenes, o elige una carpeta, y su ruta se inserta para el agente.
+- **Una terminal por agente**: abre una terminal en la carpeta de trabajo del agente y ejecuta los comandos que propone, solo después de que los marques y confirmes.
 - **Dictado**: mantén presionada la barra espaciadora para hablar en vez de escribir (usa el reconocimiento de voz del navegador).
 - **Ajustes por agente**: motor, nivel de autonomía, subagentes permitidos y cuántos, y límites de uso de la cuenta.
 - **Barreras**: un agente nunca integra, despliega, publica en la rama base ni lee secretos. Termina en un pull request (o en commits en su rama si el repo no tiene remoto).

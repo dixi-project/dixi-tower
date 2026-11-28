@@ -1,0 +1,17 @@
+❯ dame los comandos
+
+⏺ Estos son los comandos:
+
+  docker run --rm \
+    -v "$PWD":/app \
+    -w /app \
+    node:20 npm test
+  git add -A &&
+  git commit -m "wip"
+  ls docs |
+  wc -l
+
+────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────
+  ? for shortcuts

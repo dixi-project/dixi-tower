@@ -179,6 +179,12 @@ CATALOGO = {
     "p_sin_ventana": ("Agente desconocido o sin ventana.", "Unknown agent or no running window."),
     "p_tecla": ("Tecla no permitida.", "Key not allowed."),
     "p_peticion": ("Petición inválida.", "Invalid request."),
+    "p_term_sin_worktree": ("Este agente no tiene una carpeta de trabajo válida donde abrir la terminal.",
+                            "This agent has no valid working folder to open the terminal in."),
+    "p_term_no_abre": ("No se pudo abrir la terminal.", "The terminal could not be opened."),
+    "p_term_cerrada": ("La terminal no está abierta.", "The terminal is not open."),
+    "p_term_ocupada": ("La terminal está ocupada con otro comando.", "The terminal is busy with another command."),
+    "p_term_ya_no": ("Ese comando ya no aparece entre los propuestos por el agente.", "That command is no longer among the agent's proposals."),
 }
 
 

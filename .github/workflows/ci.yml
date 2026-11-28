@@ -42,6 +42,10 @@ jobs:
         run: tests/carpeta-sin-git.sh
       - name: Carpeta de proyectos por defecto y aviso de primera vez
         run: tests/aviso-carpeta.sh
+      - name: Comandos propuestos (extraer y riesgos, pruebas unitarias)
+        run: python3 -m unittest discover -s tests/propuestos
+      - name: Terminal propia por agente y comandos propuestos
+        run: tests/terminal.sh
       - name: Construir el paquete
         run: uv build
       - name: Prueba de humo contra el wheel instalado

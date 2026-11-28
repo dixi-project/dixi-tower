@@ -1,0 +1,24 @@
+❯ qué hago
+
+⏺ git es una herramienta muy útil para controlar versiones de código en equipo.
+
+  Make sure the tests pass before merging, then deploy.
+
+  make sure you have docker installed
+  make build
+  make -j4 test
+  find . -name "*.py"
+  find the file that fails first
+  open the settings page in the browser
+  open ./docs/index.html
+  test -f README.md && echo ok
+  watch the logs carefully, then report
+  time make -j4
+  git is a distributed version control system that is widely used, and popular
+  cd ~/proyectos/ejemplo
+  Con git pull --rebase actualizas tu rama, por si acaso.
+
+────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────
+  ? for shortcuts

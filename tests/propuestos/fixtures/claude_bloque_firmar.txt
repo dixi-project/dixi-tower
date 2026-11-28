@@ -1,0 +1,27 @@
+❯ ¿cómo firmo los commits del repositorio?
+
+⏺ Para firmar tus commits con SSH, ejecuta estos pasos en tu máquina:
+
+  git config --global gpg.format ssh
+  git config --global user.signingkey ~/.ssh/id_ed25519.pub
+  git config --global commit.gpgsign true
+  git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
+  echo "persona@example.com $(cat ~/.ssh/id_ed25519.pub)" > ~/.ssh/allowed_signers
+  git commit --allow-empty -m "prueba de firma" && echo "firma ok"
+  git log --show-signature -1
+  git verify-commit HEAD
+  git config --get commit.gpgsign
+
+  Después de eso:
+
+  - Cada commit nuevo irá firmado.
+  - Los anteriores no se modifican.
+  1. Sube la clave pública a tu cuenta.
+  2. Marca la clave como "Signing key".
+
+  Si algo falla, avísame y lo revisamos juntos.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ? for shortcuts

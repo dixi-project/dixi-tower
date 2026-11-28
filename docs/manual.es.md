@@ -227,6 +227,17 @@ Escribe en la caja bajo la consola y pulsa **Enter** para enviar (**Shift+Enter*
 - **Dictado.** Mantén presionada la **barra espaciadora** con la caja vacía, o el botón **Dictar**, y habla; suelta para terminar. El texto queda en la caja para que lo revises. Usa el reconocimiento de voz del navegador, que no es local: Chrome envía el audio a Google y Safari a Apple.
 - **Interrumpir.** **Esc (interrumpir)** detiene lo que el agente está haciendo sin cerrarlo.
 
+### Tu propia terminal para el agente
+
+**Terminal** (en la barra de la consola) abre una terminal propia de ese agente, en la carpeta de trabajo (worktree) donde él trabaja. Es una ventana de tmux más, llamada `~<agente>`, con tu shell de login y sin las variables del agente. No es un agente: no aparece en la lista ni en `dixi-tower status`. Funciona también con el agente detenido. **Detener** el agente no la cierra; **eliminarlo** sí. Reiniciar el panel la conserva. **Cerrar terminal** (con confirmación) la cierra; si la shell termina por su cuenta, aparece «Terminal cerrada» con **Abrir**.
+
+- **Comandos propuestos.** Cuando el último mensaje del agente propone comandos, aparece **Ejecutar en una terminal (N)**. Abre la terminal y muestra la lista con el texto exacto de cada comando. Nada se ejecuta sin que lo marques y pulses **Ejecutar seleccionados**; las casillas vienen desmarcadas. **Marcar todos salvo los de riesgo** nunca marca los que tocan borrado, `sudo`, despliegues, empujes forzados de git, SQL destructivo, etc. (llevan una insignia «Riesgo: …» y, si los eliges, hay que confirmar una segunda vez).
+- **Cola.** Los comandos se envían de uno en uno: el panel espera a que la terminal quede libre antes del siguiente. «Libre» significa que el proceso en primer plano es la propia shell; si lanzaste un script con `source` o una subshell, la terminal puede verse libre aunque siga trabajando. **Cancelar cola** la detiene. Si un comando falla, los siguientes se envían igualmente.
+- **Los que no se ejecutan solos.** Los de varias líneas (heredocs, bucles) se muestran para que los copies tú; los que traen valores por completar (`<numero>`) tienen **Copiar al campo**, que los pasa a la caja de la terminal para editarlos.
+- **Escribir tú.** La caja de la terminal envía una línea; **Enter**, **Ctrl+C**, **Ctrl+D**, **↑** y **↓** mandan esas teclas.
+
+Los comandos se ejecutan en tu máquina, con tus permisos. Provienen de lo que el agente escribió, que puede incluir texto de páginas web o archivos: léelos antes de ejecutarlos.
+
 ## 9. Cambiar los ajustes de un agente
 
 **Ajustes**, arriba a la derecha de la ficha de un agente, cambia solo ese agente.
