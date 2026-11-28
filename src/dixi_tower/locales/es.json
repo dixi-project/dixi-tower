@@ -183,7 +183,7 @@
   "term_cancelar": "Cancelar cola",
   "term_esperando": "Esperando a que termine el comando anterior…",
   "term_progreso": "Enviando {n} de {m}…",
-  "term_cola_fin": "Cola terminada.",
+  "term_cola_fin": "Todos los comandos seleccionados se han enviado.",
   "term_cola_cancelada": "Cola cancelada.",
   "term_cola_error": "La cola se detuvo: {motivo}",
   "term_error": "No se pudo completar la acción en la terminal.",
