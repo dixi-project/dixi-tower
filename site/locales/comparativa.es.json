@@ -1,0 +1,215 @@
+{
+  "criterios": {
+    "licencia": {
+      "nombre": "Licencia",
+      "ayuda": "Licencia que declara el producto o su repositorio."
+    },
+    "plataformas": {
+      "nombre": "Sistemas",
+      "ayuda": "Sistemas operativos que documenta. WSL2 es Windows con el subsistema de Linux."
+    },
+    "multi_motor": {
+      "nombre": "Varios motores",
+      "ayuda": "Orquesta agentes de más de un motor, por ejemplo Claude Code y Codex."
+    },
+    "sandbox": {
+      "nombre": "Sandbox o VM",
+      "ayuda": "Entorno aislado de contenedor o máquina virtual, además del worktree."
+    },
+    "revision_diffs": {
+      "nombre": "Revisión de diffs",
+      "ayuda": "Visor de diffs propio, con o sin comentarios en línea."
+    },
+    "issues": {
+      "nombre": "Issues externos",
+      "ayuda": "Integración con gestores de tareas como GitHub Issues, Linear o Jira."
+    },
+    "gobierno": {
+      "nombre": "Control del agente",
+      "ayuda": "Niveles de autonomía, permisos o barreras que aplica el propio producto."
+    },
+    "terminal": {
+      "nombre": "Terminal propia",
+      "ayuda": "Terminal en el espacio de trabajo de cada agente, además del agente mismo."
+    },
+    "remoto_movil": {
+      "nombre": "Remoto o móvil",
+      "ayuda": "Seguir o dirigir a los agentes desde fuera de la máquina local."
+    },
+    "gratuito": {
+      "nombre": "Gratuito",
+      "ayuda": "Tiene un plan sin coste; el consumo del modelo de IA no se cuenta."
+    }
+  },
+  "notas": {
+    "dixi-tower.multi_motor": "Validado con Claude Code y Codex. Cualquier otro CLI se define como motor propio, sin la autonomía, los límites ni la barrera de Dixi Tower.",
+    "dixi-tower.gobierno": "Tres niveles de autonomía y barrera propia. Con Claude Code, el agente no integra, no despliega, no publica en la rama base ni lee secretos, y se aplican los límites de uso. Con Codex, la barrera es el sandbox de Codex y los límites solo se muestran. Con motores propios no se aplica nada de esto.",
+    "dixi-tower.sandbox": "El aislamiento es solo por worktree y rama: no hay contenedor ni VM.",
+    "dixi-tower.revision_diffs": "Muestra los commits y los archivos sin commit de cada agente; el diff se revisa en el pull request.",
+    "dixi-tower.issues": "Solo un tablero opcional en tasks/TASKS.md; no se integra con GitHub Issues, Linear ni Jira.",
+    "dixi-tower.terminal": "Aún no está en la última versión publicada en PyPI: para probarla, instala desde GitHub. Los comandos que propone el agente solo se ejecutan tras confirmarlos.",
+    "dixi-tower.remoto_movil": "Solo local, por diseño: el panel no debe exponerse a la red.",
+    "dixi-tower.gratuito": "El software es gratuito; el motor (Claude Code, Codex) usa tu suscripción, que se paga aparte.",
+    "orca.sandbox": "VM en la nube opcional por worktree.",
+    "orca.gobierno": "Su portada no documenta un modelo de permisos.",
+    "orca.remoto_movil": "SSH, servidor remoto, VM en la nube y app móvil.",
+    "conductor.licencia": "Su sitio no publica la licencia y no consta un repositorio público.",
+    "conductor.sandbox": "Tiene Conductor Cloud desde la 0.78.0; no verificamos qué aislamiento usa.",
+    "conductor.gobierno": "Aprobación de herramientas desde la 0.41.0.",
+    "conductor.gratuito": "Su sitio no publica el precio.",
+    "paradev.plataformas": "Windows aún no está disponible, según su sitio.",
+    "paradev.sandbox": "Workspaces en la nube en sandbox, además de los locales.",
+    "paradev.gratuito": "Hay plan gratuito y autoalojamiento; también planes de pago y Enterprise, cuyos importes no verificamos.",
+    "claude-squad.plataformas": "Se instala con Homebrew o con un script; no lista sistemas compatibles.",
+    "claude-squad.gobierno": "Solo ofrece un modo de auto-aceptación (-y), marcado como experimental.",
+    "dmux.plataformas": "Requiere tmux 3.0 o superior, Node 18 o superior y Git 2.20 o superior; no lista sistemas.",
+    "dmux.revision_diffs": "Vista de diff en el explorador de archivos; el merge o el PR se lanzan desde un menú.",
+    "dmux.gobierno": "Ofrece hooks de ciclo de vida (worktree, merge), no controles sobre el agente.",
+    "nimbalyst.multi_motor": "Claude Code y Codex; OpenCode y Copilot, en alfa.",
+    "nimbalyst.gobierno": "Muestra cada edición como un diff que hay que aprobar.",
+    "nimbalyst.gratuito": "Gratis para individuos; el plan Teams es gratis durante la beta.",
+    "vibe-kanban.plataformas": "Menciona macOS, Windows y servidores Linux sin dar una lista cerrada.",
+    "vibe-kanban.issues": "Su tablero kanban es local; los issues y proyectos remotos se retiraron tras el cierre.",
+    "vibe-kanban.remoto_movil": "Admite despliegue remoto y túneles, configurables.",
+    "vibe-kanban.gratuito": "Las suscripciones se cancelaron tras el cierre de Bloop; el proyecto sigue como código abierto.",
+    "parallel-code.sandbox": "Sandbox Docker opcional por proyecto.",
+    "parallel-code.gobierno": "Sandbox Docker opcional; su README no describe un modelo de permisos.",
+    "parallel-code.remoto_movil": "UI móvil en el navegador por Wi-Fi o Tailscale, y app para Android.",
+    "claude-code.sandbox": "En las sesiones en la nube (VM gestionada por Anthropic); en local usa worktrees.",
+    "claude-code.revision_diffs": "Diff con comentarios en línea en las sesiones en la nube.",
+    "claude-code.gobierno": "Modos de permiso, sandboxing y ajustes gestionados.",
+    "claude-code.remoto_movil": "Remote Control (una sesión local desde web o móvil) y sesiones en la nube.",
+    "codex.licencia": "Corresponde al CLI de Codex, que es de código abierto.",
+    "codex.plataformas": "Son las de la app de escritorio de ChatGPT, donde vive Codex; no verificamos las del CLI.",
+    "codex.sandbox": "Codex Cloud ejecuta las tareas en entornos en la nube.",
+    "codex.revision_diffs": "Panel de diff con comentarios en línea en la app de escritorio.",
+    "codex.gobierno": "Tiene páginas sobre sandboxing y aprobaciones, pero no verificamos su detalle.",
+    "codex.remoto_movil": "Hay páginas sobre Codex en móvil y conexiones remotas, pero no verificamos su detalle.",
+    "cursor.revision_diffs": "Entrega un pull request con artefactos (capturas, vídeo, registros); no verificamos un visor de diffs propio.",
+    "cursor.gobierno": "Secretos gestionados, dominios de salida restringidos, redes privadas y máquinas propias.",
+    "cursor.gratuito": "Los Cloud Agents requieren plan Premium o superior, Teams o Enterprise, con consumo a la tarifa del modelo.",
+    "copilot.multi_motor": "Agentes de terceros (Claude y Codex) en public preview.",
+    "copilot.sandbox": "Entorno de GitHub Actions o sandbox en la nube.",
+    "copilot.revision_diffs": "El trabajo llega como un pull request que se revisa en GitHub.",
+    "copilot.gobierno": "Firewall con lista de permitidos, reglas de rama, CodeQL y escaneo de secretos sobre el código generado.",
+    "copilot.gratuito": "Hay planes de pago de Copilot; no verificamos si el agente está en un plan gratuito."
+  },
+  "productos": {
+    "dixi-tower": {
+      "resumen": "Torre de control local: lanza agentes de terminal en tmux, cada uno en su worktree y su rama, y los muestra en un panel web en 127.0.0.1. Es alfa. La terminal por agente, lanzar en cualquier carpeta y la configuración por pestañas están en desarrollo y no están aún en la última versión de PyPI."
+    },
+    "orca": {
+      "resumen": "App de escritorio (macOS, Windows, Linux) y móvil (iOS, Android) para cualquier agente de terminal: worktrees aislados, diffs con comentarios y tareas de GitHub y Linear. Es el producto de orca.dev y del repositorio stablyai/orca."
+    },
+    "conductor": {
+      "resumen": "App de escritorio para Mac con workspace, rama, terminal y diff por tarea; añade nube (Conductor Cloud) e iOS. Su sitio no publica licencia ni precio."
+    },
+    "paradev": {
+      "resumen": "Antes se llamaba Superset (no es Apache Superset). App de escritorio con CLI, SDK y servidor MCP, más nube y móvil: worktree por tarea, diffs, checks de PR y automatizaciones."
+    },
+    "claude-squad": {
+      "resumen": "Interfaz de terminal (TUI) que gestiona varios agentes en sesiones de tmux, cada uno en su worktree, con vista de diff y commit y push desde la propia TUI."
+    },
+    "dmux": {
+      "resumen": "Multiplexor de agentes en paneles de tmux, cada uno con su worktree y su rama. Admite 11 o más CLI y puede lanzar un mismo prompt a varios agentes."
+    },
+    "nimbalyst": {
+      "resumen": "Antes se llamaba Crystal. Espacio de trabajo visual para Claude Code y Codex, con editores de markdown, mockups y diagramas; escritorio más iOS y kanban de sesiones."
+    },
+    "vibe-kanban": {
+      "resumen": "Tablero kanban local (se ejecuta con npx) para varios agentes, con diff y comentarios en línea. Bloop anunció su cierre el 10 de abril de 2026; el proyecto sigue como código abierto mantenido por la comunidad."
+    },
+    "parallel-code": {
+      "resumen": "App de escritorio (Electron) para macOS y Linux con worktree por tarea, sandbox Docker opcional, revisión con comentarios y UI móvil por Wi-Fi o Tailscale."
+    },
+    "claude-code": {
+      "resumen": "Oferta nativa de Anthropic: claude --worktree, vista de agentes (research preview), Remote Control y sesiones en la nube."
+    },
+    "codex": {
+      "resumen": "Oferta nativa de OpenAI: CLI de código abierto, Codex en la app de escritorio de ChatGPT (con worktrees) y Codex Cloud."
+    },
+    "cursor": {
+      "resumen": "Oferta nativa: Cloud Agents (antes Background Agents), cada uno en una VM aislada, que entregan un pull request con artefactos."
+    },
+    "copilot": {
+      "resumen": "Oferta nativa de GitHub: agente en la nube que trabaja en segundo plano y abre un pull request por tarea, y agentes de terceros (Claude, Codex) en public preview."
+    }
+  },
+  "meses": [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre"
+  ],
+  "formato_fecha": "{d} de {mes} de {y}",
+  "aviso": "Los productos cambian con frecuencia: esta comparativa recoge lo que decían sus fuentes oficiales en la fecha de verificación y puede haber quedado desactualizada. Dixi Tower es nuestro proyecto, así que somos parte interesada; por eso publicamos las fuentes y aceptamos correcciones.",
+  "metodologia": [
+    "Cada dato sale de una fuente primaria (sitio oficial, repositorio, documentación o registro de cambios del producto), consultada en la fecha que figura junto a ella.",
+    "«Sí» significa que la fuente lo documenta; «Parcial», que lo cubre con límites que explica la nota; «No», que no consta en la fuente consultada; «Sin dato», que no pudimos confirmarlo y no lo damos por hecho.",
+    "Elegimos pocos criterios, comparables y verificables. No incluimos métricas de popularidad ni precios, que cambian a diario.",
+    "Las funciones de Dixi Tower que aún no están en la última versión publicada en PyPI llevan la etiqueta «en desarrollo»: para probarlas hay que instalar desde GitHub."
+  ],
+  "correcciones": "¿Algún dato es incorrecto o está desactualizado? Abre una incidencia con la fuente y lo revisaremos.",
+  "fortalezas": [
+    "Autonomía por niveles (supervisada, equilibrada y autónoma) y barrera propia: con Claude Code, el agente no integra, no despliega, no publica en la rama base ni lee secretos. Con Codex, la barrera es el sandbox de Codex y los límites de uso solo se muestran; con motores propios no se aplica ninguna de las dos cosas.",
+    "No toca tu repositorio: los permisos, los hooks y las reglas se pasan desde fuera al abrir la sesión.",
+    "Todo es local: el panel escucha solo en 127.0.0.1, usa tu suscripción y no necesita cuenta ni nube.",
+    "Pocas dependencias y siempre encendido: Python con biblioteca estándar, tmux y git; servicio con launchd o systemd; funciona por SSH en un servidor sin escritorio y en Windows mediante WSL2.",
+    "Tablero de tareas opcional en el propio repositorio (tasks/TASKS.md), con una rama por tarea y un tope de tareas en revisión."
+  ],
+  "limitaciones": [
+    "No tiene visor de diffs ni comentarios en línea: el diff se revisa en el pull request. Orca, Conductor, Paradev, Nimbalyst, Vibe Kanban y Parallel Code sí los incluyen.",
+    "Es un panel web local, no una app de escritorio, y no ofrece acceso remoto ni móvil: por diseño no debe exponerse a la red.",
+    "No se integra con GitHub Issues, Linear ni Jira.",
+    "El aislamiento es solo por worktree: no hay sandbox de contenedor ni VM, que sí ofrecen Parallel Code, Orca, Paradev y los servicios en la nube.",
+    "Es alfa y se publicó hace poco: tiene poca trayectoria y pocos casos de uso reales.",
+    "Solo valida Claude Code y Codex. Los motores propios se definen a mano y quedan sin la autonomía, los límites ni la barrera de Dixi Tower.",
+    "Las funciones nativas de Claude Code (claude --worktree, la vista de agentes y Remote Control) cubren parte del caso «varios Claude Code en paralelo» sin herramientas adicionales."
+  ],
+  "para_quien": {
+    "dixi-tower": {
+      "opcion": "Dixi Tower",
+      "texto": "Quien quiere varios agentes con su propia suscripción bajo reglas explícitas (autonomía, barreras, límites y tablero de tareas en el repositorio), en local o en un servidor Linux o WSL2, sin nube ni cuentas, y revisa los cambios en el pull request."
+    },
+    "orca": {
+      "opcion": "Orca",
+      "texto": "Quien busca una app de escritorio y móvil gratuita con revisión de diffs, SSH, VM en la nube y tareas de GitHub y Linear."
+    },
+    "conductor": {
+      "opcion": "Conductor",
+      "texto": "Quien usa Mac y quiere una app con diff, checks y pull request por tarea, con opción de nube e iOS."
+    },
+    "paradev": {
+      "opcion": "Paradev",
+      "texto": "Equipos que necesitan automatizaciones (Sentry, Linear, pull requests de GitHub, cron), nube, móvil y un SOC 2 declarado."
+    },
+    "terminal": {
+      "opcion": "Claude Squad y dmux",
+      "texto": "Quien prefiere herramientas ligeras de terminal sobre tmux."
+    },
+    "nimbalyst": {
+      "opcion": "Nimbalyst",
+      "texto": "Quien trabaja también con documentos, mockups y diagramas, además de código, y quiere un kanban de sesiones."
+    },
+    "vibe-kanban": {
+      "opcion": "Vibe Kanban",
+      "texto": "Quien ya lo usa y acepta un proyecto mantenido por la comunidad tras el cierre de Bloop."
+    },
+    "parallel-code": {
+      "opcion": "Parallel Code",
+      "texto": "Quien prioriza revisar a fondo antes de integrar: comentarios, revisión con otro modelo y sandbox Docker opcional."
+    },
+    "nativos": {
+      "opcion": "Ofertas nativas (Claude Code, Codex, Cursor, GitHub Copilot)",
+      "texto": "Quien usa un solo fabricante y quiere nube, móvil e integración con GitHub sin herramientas adicionales; en Cursor y Copilot, según el plan y el consumo."
+    }
+  }
+}
