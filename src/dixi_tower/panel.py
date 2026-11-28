@@ -28,6 +28,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
+import carpeta as revision
 import config
 from mensajes import t as tr
 
@@ -562,19 +563,10 @@ def info_carpeta():
             "base_origen": entorno}
 
 
-def validar_ruta_repo(ruta):
-    """(ruta real, None) si `ruta` es la raíz de un repo git fuera de la carpeta de
-    datos; si no, (None, clave del mensaje). Las mismas reglas que registro.py."""
-    if (not isinstance(ruta, str) or not ruta or len(ruta) > 1024 or not os.path.isabs(ruta)
-            or any(ord(c) < 32 or ord(c) == 127 for c in ruta)):
-        return None, "p_ruta_invalida"
-    real = os.path.realpath(ruta)
-    if not os.path.exists(os.path.join(real, ".git")) or not os.path.isdir(real):
-        return None, "p_ruta_invalida"
-    datos = os.path.realpath(HOME_AG)
-    if real == datos or real.startswith(datos + os.sep):
-        return None, "p_ruta_en_datos"
-    return real, None
+def validar_ruta(ruta, i):
+    """(ruta real, tipo, texto del error, valores): `carpeta.revisar` con el mensaje ya en el idioma."""
+    real, tipo, clave, valores = revision.revisar(ruta, HOME_AG)
+    return real, tipo, (tr(clave, i, **valores) if clave else None), valores
 
 
 def opciones_proyecto(idioma):
@@ -611,9 +603,11 @@ def lanzar(datos):
     i = datos.get("_idioma")
     tarea, instr = datos.get("tarea") or "libre", datos.get("instruccion") or ""
     if datos.get("ruta") is not None:
-        destino, error = validar_ruta_repo(datos["ruta"])
+        destino, tipo, error, _ = validar_ruta(datos["ruta"], i)
         if error:
-            return 400, tr(error, i)
+            return 400, error
+        if tipo == "sin_git" and datos.get("iniciar_git") is not True:
+            return 400, tr("p_ruta_sin_git", i)
         p = re.sub(r"[^\w-]", "-", os.path.basename(destino)).strip("-") or "repo"
     else:
         p = datos.get("proyecto")
@@ -628,6 +622,8 @@ def lanzar(datos):
     if tarea == "libre" and not instr:
         return 400, tr("falta_instruccion", i)
     args = ["bash", os.path.join(DIR, "agentes.sh"), "lanzar", destino, tarea]
+    if datos.get("ruta") is not None and tipo == "sin_git":
+        args.append("--iniciar-git")
     if datos.get("motor") in config.motores_disponibles():
         args += ["--motor", datos["motor"]]
     if datos.get("autonomia") in config.AUTONOMIAS:
@@ -705,8 +701,17 @@ def accion(datos):
     if datos.get("lanzar") is True:
         return lanzar(datos)
     if datos.get("tareas") is True:
-        repo, error = validar_ruta_repo(datos.get("ruta"))
-        return (400, tr(error, i)) if error else (200, opciones_tarea(i or "es", repo))
+        repo, tipo, error, _ = validar_ruta(datos.get("ruta"), i)
+        if not error and tipo != "repo":
+            error = tr("p_ruta_sin_git", i)
+        return (400, error) if error else (200, opciones_tarea(i or "es", repo))
+    if datos.get("revisar_ruta") is True:
+        repo, tipo, error, valores = validar_ruta(datos.get("ruta"), i)
+        if error:
+            return 400, error
+        opciones = (opciones_tarea(i or "es", repo) if tipo == "repo"
+                    else f'<option value="libre">{html.escape(CAT[i or "es"]["tarea_libre"])}</option>')
+        return 200, json.dumps({"git": tipo == "repo", "archivos": valores.get("archivos", 0), "opciones": opciones})
     if datos.get("guardar_config") is True:
         nueva, ag = datos.get("config"), datos.get("agente")
         if not isinstance(nueva, dict):
@@ -1344,7 +1349,7 @@ JS = """
   });
 
   var dlg=$('nuevo'),nP=$('n-proyecto'),nT=$('n-tarea'),nI=$('n-instr'),nE=$('n-error'),nL=$('n-lanzar'),nF=$('n-forzar');
-  var nR=$('n-ruta'),OTRA='__otra__';
+  var nR=$('n-ruta'),nA=$('n-aviso-git'),OTRA='__otra__',revisada=null;
   function pedirRuta(){return nP.hidden||nP.value===OTRA;}
   // La ruta se pide cuando no hay carpeta de proyectos o se eligió «Otro repositorio».
   function ajustarNuevo(){
@@ -1352,17 +1357,23 @@ JS = """
     $('n-bloque-ruta').hidden=!r;nR.required=r;nP.required=!nP.hidden;
   }
   function cargarTareas(){
-    nT.disabled=true;nT.innerHTML='';nE.hidden=true;
+    nT.disabled=true;nT.innerHTML='';nE.hidden=true;nA.hidden=true;revisada=null;
     if(pedirRuta()){
-      if(!nR.value.trim())return;
-      pedir({tareas:true,ruta:nR.value.trim()}).then(function(h){nT.innerHTML=h;nT.disabled=false;})
-        .catch(function(m){nE.textContent=(typeof m==='string'&&m)?m:nE.dataset.generico;nE.hidden=false;});
+      var ruta=nR.value.trim();
+      if(!ruta)return;
+      pedir({revisar_ruta:true,ruta:ruta}).then(function(m){
+        var d=JSON.parse(m);
+        if(nR.value.trim()!==ruta)return;
+        revisada={ruta:ruta,git:d.git};
+        nT.innerHTML=d.opciones;nT.disabled=false;
+        if(!d.git){nA.textContent=d.archivos?nA.dataset.archivos.replace('{n}',function(){return d.archivos;}):nA.dataset.vacia;nA.hidden=false;}
+      }).catch(function(m){nE.textContent=(typeof m==='string'&&m)?m:nE.dataset.generico;nE.hidden=false;});
     }else if(nP.value){
       traer('tareas/'+encodeURIComponent(nP.value)).then(function(h){nT.innerHTML=h;nT.disabled=false;}).catch(mal);
     }
   }
   $('abrir-nuevo').addEventListener('click',function(){
-    nE.hidden=true;nT.innerHTML='';nT.disabled=true;nR.value='';
+    nE.hidden=true;nA.hidden=true;revisada=null;nT.innerHTML='';nT.disabled=true;nR.value='';
     Promise.all([leerConfig(null).catch(function(){return null;}),traer('carpetas')]).then(function(r){
       var d=r[0],sin=!!d&&!d.carpeta_proyectos.disponible;
       if(d){$('n-motor').value=d.config.motor;$('n-autonomia').value=d.config.autonomia;}
@@ -1382,6 +1393,7 @@ JS = """
     if(nL.disabled)return;
     var destino=pedirRuta()?{ruta:nR.value.trim()}:{proyecto:nP.value},p=destino.proyecto||destino.ruta;
     if(!p)return;
+    if(destino.ruta&&revisada&&revisada.ruta===destino.ruta&&!revisada.git)destino.iniciar_git=true;
     nE.hidden=true;nL.disabled=true;nL.textContent=nL.dataset.ocupado;
     fetch('/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},
@@ -1511,6 +1523,7 @@ def pagina(idioma):
     <div id="n-bloque-ruta" hidden>
       <p class="tenue" id="n-sin-carpeta" hidden>{e(t["n_sin_carpeta"])}</p>
       <label>{e(t["n_ruta_label"])}<span class="ruta-fila"><input type="text" id="n-ruta" autocomplete="off" spellcheck="false"><button type="button" class="b" id="n-elegir">{e(t["carpeta_elegir"])}</button></span><span>{e(t["n_ruta_ayuda"])}</span></label>
+      <p id="n-aviso-git" class="tenue" role="status" data-vacia="{e(t["n_aviso_git_vacia"], quote=True)}" data-archivos="{e(t["n_aviso_git_archivos"], quote=True)}" hidden></p>
     </div>
     <label>{e(t["tarea_label"])}<select id="n-tarea" disabled></select></label>
     <label>{e(t["instruccion"])}<textarea id="n-instr" rows="4"></textarea><span>{e(t["instruccion_ayuda"])}</span></label>
