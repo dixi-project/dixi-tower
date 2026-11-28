@@ -34,6 +34,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Corregido
 
+- Comandos propuestos: ya no se inserta un espacio en un token que la terminal partió a mitad (`{"Name ":` o `dixi-tower.dixi-project.co m`); las asignaciones en línea propia (`ZONE=$(...)`) se detectan como paso; y los comandos con comillas sin cerrar se muestran para copiar en vez de poder enviarse.
 - Al hacer clic en un agente, la consola y su ficha se quedaban en negro y el panel dejaba de refrescarse: el script elegía el agente inicial antes de preparar la terminal por agente y se caía al cargar la página. El arranque ahora va al final del script.
 
 ## [0.2.0] — 2026-11-28

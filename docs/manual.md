@@ -235,7 +235,8 @@ Type in the box under the console and press **Enter** to send (**Shift+Enter** a
 
 - **Proposed commands.** When the agent's last message proposes commands, **Run in a terminal (N)** appears. It opens the terminal and lists each command with its exact text. Nothing runs unless you tick it and press **Run selected**; the boxes start unticked. **Select all except risky ones** never ticks those involving deletion, `sudo`, deployments, forced git pushes, destructive SQL, and so on (they carry a "Risk: …" badge and, if you pick them, you must confirm a second time).
 - **Queue.** Commands are sent one at a time: the panel waits for the terminal to be free before the next one. "Free" means the foreground process is the shell itself; a script run with `source` or inside a subshell can look free while it is still working. **Cancel queue** stops it. If a command fails, the next ones are still sent.
-- **Ones that do not run by themselves.** Multi-line commands (heredocs, loops) are shown for you to copy yourself; those with values to fill in (`<number>`) have **Copy to field**, which moves them to the terminal's input box so you can edit them.
+- **Ones that do not run by themselves.** Multi-line commands (heredocs, loops) and those with unclosed quotes are shown for you to copy yourself; those with values to fill in (`<number>`) have **Copy to field**, which moves them to the terminal's input box so you can edit them.
+- **Same shell.** All commands go to the same shell: variables set by one step (`ZONE=$(...)`) are available in the next.
 - **Type your own.** The terminal's input sends one line; **Enter**, **Ctrl+C**, **Ctrl+D**, **↑** and **↓** send those keys.
 
 Commands run on your machine, with your permissions. They come from what the agent wrote, which may include text from web pages or files: read them before running them.
