@@ -21,8 +21,10 @@ SISTEMA_EXACTAS = {"/", "/tmp", "/var", "/private", "/private/var", "/private/tm
 SISTEMA_ARBOLES = ("/bin", "/sbin", "/usr", "/etc", "/private/etc", "/dev", "/proc", "/sys", "/boot", "/lib",
                    "/lib64", "/run", "/root", "/System")
 # Lo que no entra al commit inicial aunque no esté en el .gitignore: secretos y dependencias.
-EXCLUIR_DIRS = ("node_modules", ".venv", "venv", "__pycache__")
-EXCLUIR_ARCHIVOS = (".env", ".env.*", "*.pem", "*.key", "id_rsa*", "id_ed25519*", ".DS_Store")
+EXCLUIR_DIRS = ("node_modules", ".venv", "venv", "__pycache__", ".aws", ".ssh", ".gnupg")
+EXCLUIR_ARCHIVOS = (".env", ".env.*", "*.pem", "*.key", "id_rsa*", "id_ed25519*", ".DS_Store", ".npmrc", ".netrc",
+                    ".pypirc", "*.p12", "*.pfx", "*.keystore", "*.jks")
+SIN_HOOKS = ("-c", "core.hooksPath=/dev/null")
 VARIABLES_GIT = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR")
 
 
@@ -89,7 +91,7 @@ def _entorno():
 
 
 def _git(real, *args):
-    return subprocess.run(["git", *args], cwd=real, env=_entorno(), capture_output=True, text=True, timeout=300)
+    return subprocess.run(["git", *SIN_HOOKS, *args], cwd=real, env=_entorno(), capture_output=True, text=True, timeout=300)
 
 
 def _motivo(r):
@@ -119,8 +121,12 @@ def iniciar(real, home_ag):
     punto_git = os.path.join(real, ".git")
     with open(os.path.join(run, "iniciar-git.lock"), "a") as cerrojo:
         fcntl.flock(cerrojo, fcntl.LOCK_EX)
-        if os.path.lexists(punto_git):
+        try:
+            os.mkdir(punto_git)         # atómico: solo borramos al deshacer un .git que creamos nosotros
+        except FileExistsError:
             return True, None, ""       # otro lanzamiento simultáneo ya la inició
+        except OSError as ex:
+            return False, "p_git_init_fallo", str(ex)[:200]
         try:
             rama = _git(real, "config", "--get", "init.defaultBranch").stdout.strip() or "main"
             r = _git(real, "init", "-q", f"--initial-branch={rama}")
@@ -129,9 +135,12 @@ def iniciar(real, home_ag):
                 os.makedirs(info, exist_ok=True)
                 with open(os.path.join(info, "exclude"), "a", encoding="utf-8") as fh:
                     fh.write("\n".join(list(EXCLUIR_ARCHIVOS) + [d + "/" for d in EXCLUIR_DIRS]) + "\n")
-                r = _git(real, "add", "-A")
+                # Los pathspecs de exclusión ganan sobre un «!patrón» del .gitignore del usuario.
+                r = _git(real, "add", "-A", "--", ".",
+                         *[f":(exclude,glob)**/{p}" for p in EXCLUIR_ARCHIVOS],
+                         *[f":(exclude,glob)**/{d}/**" for d in EXCLUIR_DIRS])
             if r.returncode == 0:
-                r = _git(real, *_identidad(real), "-c", "core.hooksPath=/dev/null", "commit", "-q", "--allow-empty",
+                r = _git(real, *_identidad(real), "commit", "-q", "--allow-empty",
                          "--no-verify", "-m", t("commit_inicial"))
             if r.returncode == 0:
                 return True, None, ""
