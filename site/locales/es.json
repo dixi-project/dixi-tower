@@ -6,7 +6,8 @@
     "funciones": "Funciones",
     "seguridad": "Seguridad",
     "documentacion": "Documentación",
-    "codigo": "Código"
+    "codigo": "Código",
+    "comparativa": "Comparativa"
   },
   "selector": {
     "etiqueta": "Idioma",
@@ -101,7 +102,9 @@
     "idioma": {
       "titulo": "En español y en inglés",
       "texto": "El panel, los comandos, la ayuda y las reglas del agente salen en el idioma de tu sistema, o en el que fijes con DIXI_TOWER_LANG."
-    }
+    },
+    "comparar_texto": "Si ya conoces otras herramientas para orquestar agentes:",
+    "comparar_enlace": "ver la comparativa, con fuentes y fecha"
   },
   "seguridad": {
     "titulo": "Seguridad: autonomía con correa corta",
@@ -150,5 +153,43 @@
     "titulo": "No encontramos esa página",
     "texto": "La dirección no existe o cambió de sitio.",
     "volver": "Ir al inicio"
+  },
+  "comparativa": {
+    "meta": {
+      "titulo": "Comparativa de orquestadores de agentes de código | Dixi Tower",
+      "descripcion": "Compara Dixi Tower con Orca, Conductor, Paradev, Claude Squad, Vibe Kanban y las ofertas de Claude Code, Codex, Cursor y Copilot, con fuentes y fecha."
+    },
+    "titulo": "Dixi Tower frente a otros orquestadores de agentes de código",
+    "intro": "Una comparativa de herramientas para orquestar varios agentes de código en paralelo: qué documenta cada una, con la fuente y la fecha de cada dato, y también en qué se queda corta Dixi Tower.",
+    "verificado": "Última verificación:",
+    "tabla": {
+      "titulo": "Tabla comparativa",
+      "intro": "Desliza la tabla en horizontal si no cabe. Cada valor está escrito con texto, no solo con un icono, y el número de nota enlaza con su explicación.",
+      "caption": "Orquestadores de agentes de código comparados por criterio, según sus fuentes oficiales",
+      "producto": "Producto"
+    },
+    "criterios_titulo": "Qué mide cada criterio",
+    "notas_titulo": "Notas",
+    "nota": "nota",
+    "valor": {
+      "si": "Sí",
+      "parcial": "Parcial",
+      "no": "No consta",
+      "desconocido": "Sin dato"
+    },
+    "en_desarrollo": "en desarrollo",
+    "productos_titulo": "Los productos",
+    "sitio": "Sitio",
+    "repo": "Repositorio",
+    "posicionamiento_titulo": "Puntos fuertes y límites de Dixi Tower",
+    "fortalezas_titulo": "Dónde destaca",
+    "limitaciones_titulo": "Dónde se queda corto",
+    "para_quien_titulo": "Para quién es cada opción",
+    "metodologia_titulo": "Metodología",
+    "fuentes_titulo": "Fuentes",
+    "fuentes_intro": "Cada fuente indica los productos que se apoyan en ella y la fecha en que la consultamos.",
+    "consultado": "Consultado:",
+    "correcciones_titulo": "Correcciones",
+    "correcciones_enlace": "Proponer una corrección"
   }
 }

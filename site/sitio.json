@@ -14,7 +14,8 @@
     "repo": "https://github.com/dixi-project/dixi-tower",
     "repo_blob": "https://github.com/dixi-project/dixi-tower/blob/main/",
     "pypi": "https://pypi.org/project/dixi-tower/",
-    "licencia": "https://opensource.org/licenses/MIT"
+    "licencia": "https://opensource.org/licenses/MIT",
+    "correccion": "https://github.com/dixi-project/dixi-tower/issues/new?template=correccion-comparativa.yml"
   },
   "imagen_social": {
     "archivo": "assets/social-preview.png",
@@ -48,6 +49,20 @@
       },
       "titulo": "meta.titulo",
       "descripcion": "meta.descripcion"
+    },
+    {
+      "id": "comparativa",
+      "plantilla": "comparativa.html",
+      "salida": {
+        "es": "es/comparativa/index.html",
+        "en": "en/comparison/index.html"
+      },
+      "ruta": {
+        "es": "/es/comparativa/",
+        "en": "/en/comparison/"
+      },
+      "titulo": "comparativa.meta.titulo",
+      "descripcion": "comparativa.meta.descripcion"
     }
   ],
   "docs": {

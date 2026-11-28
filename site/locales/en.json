@@ -6,7 +6,8 @@
     "funciones": "Features",
     "seguridad": "Security",
     "documentacion": "Docs",
-    "codigo": "Code"
+    "codigo": "Code",
+    "comparativa": "Comparison"
   },
   "selector": {
     "etiqueta": "Language",
@@ -101,7 +102,9 @@
     "idioma": {
       "titulo": "English and Spanish",
       "texto": "The panel, the commands, the help and the agent rules come out in your system language, or the one you set with DIXI_TOWER_LANG."
-    }
+    },
+    "comparar_texto": "If you already know other tools for orchestrating agents:",
+    "comparar_enlace": "see the comparison, with sources and dates"
   },
   "seguridad": {
     "titulo": "Security: autonomy on a short leash",
@@ -150,5 +153,43 @@
     "titulo": "We could not find that page",
     "texto": "The address does not exist or has moved.",
     "volver": "Go to the home page"
+  },
+  "comparativa": {
+    "meta": {
+      "titulo": "Dixi Tower vs Conductor, Claude Squad, Vibe Kanban and more",
+      "descripcion": "Compare Dixi Tower with Orca, Conductor, Paradev, Claude Squad, Vibe Kanban and the Claude Code, Codex, Cursor and Copilot offerings, with sources and dates."
+    },
+    "titulo": "Dixi Tower compared with other coding-agent orchestrators",
+    "intro": "A comparison of tools for running several coding agents in parallel: what each one documents, with the source and date of every fact, including where Dixi Tower falls short.",
+    "verificado": "Last verified:",
+    "tabla": {
+      "titulo": "Comparison table",
+      "intro": "Scroll the table sideways if it does not fit. Every value is written out as text, not only as an icon, and the note number links to its explanation.",
+      "caption": "Coding-agent orchestrators compared by criterion, based on their official sources",
+      "producto": "Product"
+    },
+    "criterios_titulo": "What each criterion measures",
+    "notas_titulo": "Notes",
+    "nota": "note",
+    "valor": {
+      "si": "Yes",
+      "parcial": "Partial",
+      "no": "Not documented",
+      "desconocido": "No data"
+    },
+    "en_desarrollo": "in development",
+    "productos_titulo": "The products",
+    "sitio": "Website",
+    "repo": "Repository",
+    "posicionamiento_titulo": "Dixi Tower's strengths and limits",
+    "fortalezas_titulo": "Where it stands out",
+    "limitaciones_titulo": "Where it falls short",
+    "para_quien_titulo": "Who each option is for",
+    "metodologia_titulo": "Methodology",
+    "fuentes_titulo": "Sources",
+    "fuentes_intro": "Each source lists the products that rely on it and the date we retrieved it.",
+    "consultado": "Retrieved:",
+    "correcciones_titulo": "Corrections",
+    "correcciones_enlace": "Suggest a correction"
   }
 }

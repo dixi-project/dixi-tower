@@ -1,19 +1,20 @@
 <a class="saltar" href="#contenido">{{t:saltar}}</a>
 <header class="sitio">
 <div class="contenedor">
-<a class="marca" href="{{v:ruta}}">{{h:marca}}<span>Dixi Tower</span></a>
+<a class="marca" href="{{v:ruta_inicio}}">{{h:marca}}<span>Dixi Tower</span></a>
 <nav aria-label="{{t:nav.etiqueta}}">
 <ul>
-<li><a href="#install">{{t:nav.instalar}}</a></li>
-<li><a href="#features">{{t:nav.funciones}}</a></li>
-<li><a href="#security">{{t:nav.seguridad}}</a></li>
-<li><a href="#docs">{{t:nav.documentacion}}</a></li>
-<li><a href="#code">{{t:nav.codigo}}</a></li>
+<li><a href="{{v:ancla}}#install">{{t:nav.instalar}}</a></li>
+<li><a href="{{v:ancla}}#features">{{t:nav.funciones}}</a></li>
+<li><a href="{{v:ancla}}#security">{{t:nav.seguridad}}</a></li>
+<li><a href="{{v:ancla}}#docs">{{t:nav.documentacion}}</a></li>
+<li><a href="{{v:ancla}}#code">{{t:nav.codigo}}</a></li>
+{{h:nav_comparativa}}
 </ul>
 </nav>
 <div class="idiomas" data-selector-idioma="" role="group" aria-label="{{t:selector.etiqueta}}">
-<a href="/es/" lang="es" hreflang="es"{{h:actual_es}}>{{t:selector.es}}</a>
-<a href="/en/" lang="en" hreflang="en"{{h:actual_en}}>{{t:selector.en}}</a>
+<a href="{{v:ruta_es}}" lang="es" hreflang="es"{{h:actual_es}}>{{t:selector.es}}</a>
+<a href="{{v:ruta_en}}" lang="en" hreflang="en"{{h:actual_en}}>{{t:selector.en}}</a>
 </div>
 </div>
 </header>
