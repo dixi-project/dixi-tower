@@ -49,6 +49,7 @@ Se cambia desde el panel: **Configuración** (valores con los que nace cada agen
 |---|---|---|
 | Motor | `claude` (Claude Code), `codex` (Codex CLI) o uno propio | Al encender el agente |
 | Autonomía | `supervisada`, `equilibrada`, `autonoma` | Al encender el agente |
+| Tras ejecutar en tu terminal (clave `relevo`) | `detalle` (comandos y su salida), `aviso` (solo qué se ejecutó), `nada` | De inmediato |
 | Subagentes | permitidos o no, y máximo abiertos a la vez (1 a 20) | Claude: de inmediato. Codex: al encender |
 | Límite de uso semanal y de sesión (5 h) | porcentaje de la cuenta; 0 = sin límite | Claude: de inmediato. Codex: se muestra, no se aplica |
 | Carpeta de proyectos (pestaña Proyectos, clave `carpeta_proyectos`) | una carpeta por defecto que eliges tú (sin guardar, solo se sugiere la de la variable de entorno o `~/projects`) o ninguna (se pide la ruta de cada repo) | De inmediato, sin reiniciar el panel. Manda sobre la variable de entorno |

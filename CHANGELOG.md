@@ -8,6 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Ajuste **Tras ejecutar en tu terminal** (clave `relevo`, global y por agente): avisar al agente con la salida de los comandos (por defecto), solo con qué se ejecutó, o no avisarle.
 - **Relevo al agente**: tras ejecutar desde el panel comandos que el agente propuso, cuando terminan y el agente está en pausa, el panel le escribe qué se ejecutó y las últimas líneas de salida de cada uno, para que siga y limpie lo que ya quedó hecho. No escribe con el agente trabajando ni esperando en un menú. Pruebas: `tests/relevo.sh`.
 - Autonomía **Autónoma** sin preguntas: el agente recibe reglas propias (`worker-prompt.autonoma.md` / `.en.md`) para no preguntar ni ofrecer el siguiente paso de su encargo (commit, push de su rama, pull request, pruebas) y ejecutarlo; solo entrega un comando cuando su barrera lo prohíbe. Integrar y desplegar siguen siendo de la persona.
 - La ficha del agente avisa cuando su autonomía configurada no es la de la sesión en curso y explica cómo aplicarla (detener y volver a encender). El estado guarda `autonomia_sesion`; para sesiones anteriores se lee del guion de arranque.
@@ -36,6 +37,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Corregido
 
+- El relevo al agente mandaba como «salida» la continuación de un comando largo partido en varias líneas (zsh no las marca como continuación): ahora se quitan todas las líneas del comando y solo llega su respuesta.
 - Al hacer clic en un agente, la consola y su ficha se quedaban en negro y el panel dejaba de refrescarse: el script elegía el agente inicial antes de preparar la terminal por agente y se caía al cargar la página. El arranque ahora va al final del script.
 
 ## [0.2.0] — 2026-11-28

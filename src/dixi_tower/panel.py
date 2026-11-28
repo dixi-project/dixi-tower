@@ -610,7 +610,9 @@ def accion_shell(datos):
             if enviado and op == "ejecutar":
                 _enviados.setdefault(agente, set()).add(texto)
                 # Al terminar, el agente recibe qué se ejecutó y cómo salió (relevo.py).
-                relevo.registrar(agente, wid, texto, inicio, i)
+                modo = config.de_agente(agente)["relevo"]
+                if modo != "nada":
+                    relevo.registrar(agente, wid, texto, inicio, i, detalle=modo == "detalle")
     return (200, "enviado") if enviado else (409, tr("p_term_cerrada", i))
 
 
@@ -1480,7 +1482,7 @@ JS = """
       ajAgente=agente||null;ajE.hidden=true;
       $('aj-t').textContent=$('aj-t').dataset[modo].replace('{agente}',function(){return agente||'';});
       $('aj-nota').textContent=$('aj-nota').dataset[modo];
-      $('aj-motor').value=c.motor;$('aj-autonomia').value=c.autonomia;
+      $('aj-motor').value=c.motor;$('aj-autonomia').value=c.autonomia;$('aj-relevo').value=c.relevo||'detalle';
       $('aj-sub').checked=c.subagentes.permitidos;$('aj-submax').value=c.subagentes.max;
       $('aj-submax').disabled=!c.subagentes.permitidos;
       $('aj-semana').value=c.limites.semana;$('aj-sesion').value=c.limites.sesion;
@@ -1507,7 +1509,7 @@ JS = """
   });
   $('form-ajustes').addEventListener('submit',function(ev){
     ev.preventDefault();ajE.hidden=true;
-    var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,
+    var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,relevo:$('aj-relevo').value,
       subagentes:{permitidos:$('aj-sub').checked,max:parseInt($('aj-submax').value,10)||1},
       limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0}};
     if(!ajAgente){
@@ -1789,6 +1791,7 @@ def pagina(idioma):
     opciones = "".join(f'<option value="{v}">{e(t["orden_" + v])}</option>' for v in ("atencion", "nombre", "reciente"))
     op_motor = "".join(f'<option value="{m}">{e(nombre_motor(t, m))}</option>' for m in config.motores_disponibles())
     op_autonomia = "".join(f'<option value="{a}">{e(t["autonomia_" + a])}</option>' for a in config.AUTONOMIAS)
+    op_relevo = "".join(f'<option value="{r}">{e(t["relevo_" + r])}</option>' for r in config.RELEVOS)
     teclas = "".join(
         f'<button type="button" class="b" data-tecla="{k}">{e(v)}</button>'
         for k, v in (("Enter", "Enter"), ("Escape", t["tecla_esc"]), ("Up", "↑"), ("Down", "↓"), ("1", "1"), ("2", "2"), ("3", "3"))
@@ -1955,6 +1958,8 @@ def pagina(idioma):
       <label>{e(t["autonomia"])}<select id="aj-autonomia">{op_autonomia}</select></label>
     </div>
     <p class="tenue">{e(t["autonomia_ayuda"])}</p>
+    <label>{e(t["relevo"])}<select id="aj-relevo">{op_relevo}</select></label>
+    <p class="tenue">{e(t["relevo_ayuda"])}</p>
     <label class="fila"><input type="checkbox" id="aj-sub"> {e(t["subagentes_permitir"])}</label>
     <label>{e(t["subagentes_cuantos"])}<input type="number" id="aj-submax" min="1" max="20" step="1"></label>
     <div class="par">

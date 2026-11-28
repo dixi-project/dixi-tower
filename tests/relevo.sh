@@ -116,6 +116,40 @@ debe("y se entrega en la siguiente", "echo reintento" in entregas[-1][1] and not
 ejecutar("ag", "echo vieja")
 pasada(estado_de, escribir, reloj[0] + relevo.CADUCA + 10)
 debe("un relevo de hace más de un día se descarta", not relevo.pendiente("ag"))
+relevo._pendientes.clear()
+
+# Caso real (zsh): el comando largo ocupa dos líneas sin marca de continuación y
+# la segunda se colaba como «salida». Solo debe quedar la salida de verdad.
+zsh = ["libre-1 % aws --profile dixi logs filter-log-events --log-group-name /aws/lambda/x --start-time $(( ($(date",
+       "+%s) - 600) * 1000 )) --output text | tail -10",
+       "evento-uno"]
+cmd = "aws --profile dixi logs filter-log-events --log-group-name /aws/lambda/x --start-time $(( ($(date +%s) - 600) * 1000 )) --output text | tail -10"
+debe("un comando partido en varias líneas no se cuela como salida", relevo._sin_comando(zsh, cmd) == ["evento-uno"])
+debe("sin salida real queda vacío", relevo._sin_comando(zsh[:2], cmd) == [])
+debe("si el comando no aparece, se quita solo la primera línea", relevo._sin_comando(["x", "y"], "otro") == ["y"])
+
+largo = "echo " + "x" * 260 + " && echo fin-largo"
+ejecutar("ag", largo)
+esperar_libre()
+pasada(estado_de, escribir)
+ultimo = entregas[-1][1]
+debe("en la terminal, un comando más ancho que ella deja solo su salida",
+     "fin-largo" in ultimo.split("Salida (últimas líneas):")[-1] and "&& echo" not in ultimo.split("Salida (últimas líneas):")[-1])
+
+# Modo «solo avisar»: qué se ejecutó, sin salida.
+m = relevo.marca(wid); shell.enviar_texto(wid, "echo secreto-de-salida"); relevo.registrar("ag", wid, "echo secreto-de-salida", m, "es", detalle=False)
+time.sleep(0.4); esperar_libre()
+pasada(estado_de, escribir)
+ultimo = entregas[-1][1]
+debe("en modo aviso nombra el comando pero no manda su salida",
+     "1. `echo secreto-de-salida`" in ultimo and "Salida" not in ultimo and "No te paso su salida" in ultimo
+     and ultimo.count("secreto-de-salida") == 1)
+
+import config
+debe("el ajuste relevo vale detalle por defecto y rechaza valores raros",
+     config.normalizar({})["relevo"] == "detalle" and config.normalizar({"relevo": "x"})["relevo"] == "detalle"
+     and config.normalizar({"relevo": "aviso"})["relevo"] == "aviso"
+     and config.normalizar({}, {**config.normalizar({}), "relevo": "nada"})["relevo"] == "nada")
 
 print("\nTodo pasó." if not fallos else f"\n{fallos} fallos.")
 sys.exit(1 if fallos else 0)

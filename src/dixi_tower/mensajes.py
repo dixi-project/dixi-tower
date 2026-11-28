@@ -190,6 +190,8 @@ CATALOGO = {
                         "[Dixi Tower] The person ran these commands you proposed in your terminal:"),
     "relevo_salida": ("   Salida (últimas líneas):", "   Output (last lines):"),
     "relevo_sin_salida": ("   (sin salida)", "   (no output)"),
+    "relevo_cierre_aviso": ("No los vuelvas a proponer. No te paso su salida: compruébalo tú si lo necesitas (estado del repo, de la CI o del servicio), sigue con tu encargo y limpia lo que ya quedó hecho.",
+                            "Don't propose them again. Their output is not included: check for yourself if you need to (repo, CI or service status), carry on with your task and clean up what is already done."),
     "relevo_cierre": ("No los vuelvas a proponer. Comprueba en la salida si funcionaron, sigue con tu encargo y limpia lo que ya quedó hecho (tareas, ramas, worktrees, pasos pendientes).",
                       "Don't propose them again. Check the output to see whether they worked, carry on with your task and clean up what is already done (tasks, branches, worktrees, pending steps)."),
 }

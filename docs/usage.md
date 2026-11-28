@@ -49,6 +49,7 @@ Changed from the panel: **Settings** in the sidebar (values every new agent star
 |---|---|---|
 | Engine | `claude` (Claude Code), `codex` (Codex CLI) or one of your own | When the agent is turned on |
 | Autonomy | `supervisada` (supervised), `equilibrada` (balanced), `autonoma` (autonomous) | When the agent is turned on |
+| After running in your terminal (key `relevo`) | `detalle` (commands and their output), `aviso` (only what ran), `nada` | Right away |
 | Subagents | allowed or not, and maximum open at a time (1 to 20) | Claude: immediately. Codex: when turned on |
 | Weekly and 5-hour session usage limit | percentage of the account; 0 = no limit | Claude: immediately. Codex: shown, not enforced |
 | Projects folder (Projects tab, key `carpeta_proyectos`) | a default folder you choose (unsaved, only the environment variable or `~/projects` is suggested), or none (each repository's path is asked for) | Immediately, no panel restart. Wins over the environment variable |

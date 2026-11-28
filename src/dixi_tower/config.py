@@ -38,9 +38,13 @@ HOME_AG = _carpeta_de_datos()
 MOTORES = ("claude", "codex")          # motores con soporte propio
 NOMBRE_MOTOR = re.compile(r"^[a-z0-9][a-z0-9_-]{0,29}$")
 AUTONOMIAS = ("supervisada", "equilibrada", "autonoma")
+# Qué se le cuenta al agente tras ejecutar sus comandos propuestos en tu terminal:
+# detalle (comandos y su salida), aviso (solo qué se ejecutó) o nada.
+RELEVOS = ("detalle", "aviso", "nada")
 PREDETERMINADA = {
     "motor": "claude",
     "autonomia": "equilibrada",
+    "relevo": "detalle",
     # Subagentes que el agente puede tener abiertos a la vez.
     "subagentes": {"permitidos": True, "max": 3},
     # Porcentajes de uso de la cuenta a partir de los cuales el agente deja de
@@ -68,6 +72,7 @@ def normalizar(datos, base=None):
     return {
         "motor": datos.get("motor") if datos.get("motor") in motores_disponibles() else base["motor"],
         "autonomia": datos.get("autonomia") if datos.get("autonomia") in AUTONOMIAS else base["autonomia"],
+        "relevo": datos.get("relevo") if datos.get("relevo") in RELEVOS else base.get("relevo", "detalle"),
         "subagentes": {
             "permitidos": bool(sub["permitidos"]) if "permitidos" in sub else base["subagentes"]["permitidos"],
             "max": _entero(sub.get("max"), 1, 20, base["subagentes"]["max"]),

@@ -10,6 +10,7 @@ No se escribe con el agente trabajando (le interrumpiría) ni con él esperando 
 respuesta en un menú (el texto elegiría una opción): solo en «en_pausa».
 Los relevos viven en memoria: si el panel se reinicia antes de entregarlos, se pierden.
 """
+import re
 import threading
 import time
 
@@ -23,7 +24,7 @@ QUIETA = 2.0                # segundos con la terminal libre para dar la cola po
 CADUCA = 24 * 3600          # un relevo que no se pudo entregar en un día se descarta
 
 _lock = threading.Lock()
-_pendientes = {}            # agente -> {"wid", "idioma", "items": [{"cmd", "marca", "salida"}], "ultimo", "libre_desde"}
+_pendientes = {}            # agente -> {"wid", "idioma", "detalle", "items": [{"cmd", "marca", "salida"}], "ultimo", "libre_desde"}
 
 
 def _linea_absoluta(wid):
@@ -40,19 +41,40 @@ def marca(wid):
     return _linea_absoluta(wid)
 
 
-def registrar(agente, wid, cmd, marca_inicio, idioma=None):
-    """El comando `cmd` se envió a la terminal `wid` del agente."""
+def registrar(agente, wid, cmd, marca_inicio, idioma=None, detalle=True):
+    """El comando `cmd` se envió a la terminal `wid` del agente.
+
+    detalle=False: el relevo solo dice qué se ejecutó, sin la salida (ajuste «relevo» = aviso).
+    """
     with _lock:
         p = _pendientes.get(agente)
         if not p or p["wid"] != wid:
-            p = _pendientes[agente] = {"wid": wid, "idioma": idioma, "items": [], "ultimo": 0, "libre_desde": None}
+            p = _pendientes[agente] = {"wid": wid, "idioma": idioma, "detalle": detalle, "items": [], "ultimo": 0, "libre_desde": None}
+        p["detalle"] = detalle
         p["items"].append({"cmd": cmd, "marca": marca_inicio, "salida": None})
         p["ultimo"] = time.time()
         p["libre_desde"] = None
 
 
-def _capturar(wid, desde, hasta):
-    """Líneas absolutas [desde, hasta) del panel, sin la primera (el prompt con el comando)."""
+def _sin_comando(lineas, cmd):
+    """Quita del principio las líneas que ocupa el prompt con el comando.
+
+    Un comando largo ocupa varias líneas de la terminal y la shell (zsh) no siempre las
+    marca como continuación, así que `capture-pane -J` no las une: se quitan líneas hasta
+    que el texto acumulado contiene el comando entero (sin contar espacios). Si no se
+    encuentra (la terminal lo redibujó), se quita solo la primera.
+    """
+    buscado = re.sub(r"\s", "", cmd)
+    acumulado = ""
+    for n, linea in enumerate(lineas):
+        acumulado += re.sub(r"\s", "", linea)
+        if buscado and buscado in acumulado:
+            return lineas[n + 1:]
+    return lineas[1:]
+
+
+def _capturar(wid, desde, hasta, cmd=""):
+    """Líneas absolutas [desde, hasta) del panel, sin el prompt con el comando."""
     v = shell._salida("display-message", "-p", "-t", wid, "#{history_size}").strip()
     try:
         historia = int(v)
@@ -62,7 +84,7 @@ def _capturar(wid, desde, hasta):
     if fin < inicio:
         return []
     texto = shell._salida("capture-pane", "-p", "-J", "-t", wid, "-S", str(inicio), "-E", str(fin))
-    lineas = texto.split("\n")[1:]
+    lineas = _sin_comando(texto.split("\n"), cmd)
     while lineas and not lineas[-1].strip():
         lineas.pop()
     return [l[:ANCHO_LINEA] for l in lineas[-LINEAS_SALIDA:]]
@@ -73,6 +95,9 @@ def _cerrar_salidas(p):
     items = p["items"]
     for n, it in enumerate(items):
         if it["salida"] is not None:
+            continue
+        if not p.get("detalle", True) and n + 1 < len(items):
+            it["salida"] = []        # en modo aviso la salida no se manda: solo hay que saber que terminó
             continue
         if it["marca"] is None:      # no se pudo leer la posición al enviarlo: va sin salida
             it["salida"] = []
@@ -86,22 +111,26 @@ def _cerrar_salidas(p):
                 it["salida"] = []
                 continue
             siguiente = ahora      # la línea del cursor es el prompt nuevo: queda fuera
-        it["salida"] = _capturar(p["wid"], it["marca"], siguiente)
+        it["salida"] = _capturar(p["wid"], it["marca"], siguiente, it["cmd"])
 
 
 def mensaje(p):
     """Texto del relevo para el agente."""
     i = p.get("idioma")
     partes = [t("relevo_cabecera", i)]
+    detalle = p.get("detalle", True)
     for n, it in enumerate(p["items"], 1):
         partes.append(f"{n}. `{it['cmd']}`")
+        if not detalle:
+            continue
         if it["salida"]:
             partes.append(t("relevo_salida", i) + "\n" + "\n".join("   " + l for l in it["salida"]))
         else:
             partes.append(t("relevo_sin_salida", i))
-    partes.append(t("relevo_cierre", i))
+    cierre = t("relevo_cierre" if detalle else "relevo_cierre_aviso", i)
+    partes.append(cierre)
     texto = "\n".join(partes)
-    return texto if len(texto) <= MAX_MENSAJE else texto[:MAX_MENSAJE - 20] + "\n[…]\n" + t("relevo_cierre", i)
+    return texto if len(texto) <= MAX_MENSAJE else texto[:MAX_MENSAJE - 20] + "\n[…]\n" + cierre
 
 
 def pendiente(agente):
