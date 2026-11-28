@@ -93,3 +93,8 @@ jobs:
         run: python3 site/build.py --out site/_dist
       - name: Pruebas del sitio
         run: python3 -m unittest discover -s tests/sitio -v
+      - name: Validar el HTML (Nu HTML Checker)
+        run: >
+          docker run --rm -v "$PWD/site/_dist:/dist:ro" ghcr.io/validator/validator:latest
+          vnu --Werror --also-check-css --filterpattern '.*Content Security Policy.*'
+          /dist/index.html /dist/404.html /dist/es/index.html /dist/en/index.html
