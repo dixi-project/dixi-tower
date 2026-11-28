@@ -29,6 +29,7 @@ It runs on the subscription you already have: no API keys, no cloud service, not
 - **Full session lifecycle**: launch, stop, turn back on (resuming the conversation) and delete.
 - **Bring your own agent**: besides Claude Code and Codex, define any terminal agent as an engine.
 - **Files and paths in the prompt**: drag or paste files and images, or pick a folder, and its path is inserted for the agent.
+- **A terminal per agent**: open a terminal in the agent's working folder and run the commands it proposes, after you tick and confirm them.
 - **Dictation**: hold the space bar to speak instead of typing (uses your browser's speech recognition).
 - **Per-agent settings**: engine, autonomy level, subagents allowed and how many, and account-usage limits.
 - **Guardrails**: an agent never merges, deploys, pushes to the base branch or reads secrets. It ends in a pull request (or in commits on its branch if the repository has no remote).

@@ -8,6 +8,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Una terminal propia por agente (botón **Terminal**): una ventana de tmux `~<agente>` con tu shell de login en el worktree del agente y sin sus variables. No cuenta como agente; detener el agente no la cierra y eliminarlo sí.
+- **Ejecutar en una terminal (N)**: el panel detecta los comandos que el agente propone en su último mensaje, los muestra con su texto exacto (con insignia de riesgo cuando borran, despliegan o reescriben historia) y solo los envía a la terminal tras marcarlos y confirmar, en cola de uno en uno. Pruebas: `tests/terminal.sh` y `tests/propuestos/`.
 - Configuración con pestañas (**Agentes**, **Proyectos** y **Tareas**), accesibles con teclado.
 - La carpeta de proyectos se elige en Configuración › Proyectos (con explorador «Elegir…»), se aplica sin reiniciar el panel y manda sobre `DIXI_TOWER_PROJECTS`. También puede quedar en «ninguna».
 - Lanzar un repositorio de cualquier sitio por su ruta absoluta: desde el panel («Otro repositorio (ruta)…») y desde la terminal (`dixi-tower launch /ruta/al/repo …`). La ruta se valida en el servidor.
