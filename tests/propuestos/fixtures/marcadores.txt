@@ -1,0 +1,12 @@
+❯ cómo traigo el PR
+
+⏺ Sustituye el valor entre ángulos antes de ejecutar:
+
+  gh pr checkout <numero>
+  git switch -c <nombre-de-rama>
+  cat a.txt > b.txt
+
+────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────
+  ? for shortcuts

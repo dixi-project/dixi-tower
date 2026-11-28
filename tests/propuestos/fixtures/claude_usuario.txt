@@ -1,0 +1,10 @@
+❯ quiero que revises esto:
+  git push origin main
+  y me dices si es seguro
+
+⏺ No lo ejecuté. Antes conviene revisar a dónde apunta el remoto y qué ramas hay.
+
+────────────────────────────────────────────────────────────────────────────────
+❯ git push origin feature
+────────────────────────────────────────────────────────────────────────────────
+  ? for shortcuts

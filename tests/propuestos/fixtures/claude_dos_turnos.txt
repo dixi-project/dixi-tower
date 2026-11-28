@@ -1,0 +1,26 @@
+❯ ¿en qué estado está la rama?
+
+⏺ Puedes verlo con:
+
+  git status
+
+────────────────────────────────────────────────────────────────────────────────
+
+❯ ahora muéstrame los cambios
+
+⏺ Bash(git diff --stat)
+  ⎿   README.md | 2 +-
+      1 file changed, 1 insertion(+), 1 deletion(-)
+
+⏺ Para ver el detalle de cada archivo ejecuta:
+
+  git diff --stat
+
+  Y para ver solo los nombres:
+
+  git diff --name-only
+
+────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────
+  ? for shortcuts

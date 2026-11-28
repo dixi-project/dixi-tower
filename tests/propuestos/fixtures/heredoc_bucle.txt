@@ -1,0 +1,17 @@
+❯ ¿cómo pruebo esto en local?
+
+⏺ Para probar localmente:
+
+  cat > /tmp/ejemplo.txt <<'EOF'
+  linea uno
+  linea dos
+  EOF
+  for f in *.md; do
+    echo "$f"
+  done
+  git status --short
+
+────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────
+  ? for shortcuts

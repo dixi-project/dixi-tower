@@ -1,0 +1,14 @@
+❯ ¿cómo reviso el pull request?
+
+⏺ Primero consulta el PR y luego revisa la última ejecución:
+
+  gh pr view 123 --json title,body,headRefName,baseRefName,statusCheckRollup,reviewDecision --repo example-org/example-repoxxxxxxxxx && gh
+  pr edit 123 --add-label ready --repo example-org/example-repo
+
+  gh run view $(gh run list --branch agente/ejemplo-uno --limit 1 --json databaseId --jq '.[0].databaseId') --repo example-org/ejemplo
+  --failed
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ? for shortcuts

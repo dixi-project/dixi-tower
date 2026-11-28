@@ -1,0 +1,12 @@
+❯ no puedo publicar
+
+⏺ Necesitas autenticarte. Escribe esto en el prompt de Claude Code:
+
+  ! gh auth login
+
+  y sigue las instrucciones.
+
+────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────
+  ? for shortcuts

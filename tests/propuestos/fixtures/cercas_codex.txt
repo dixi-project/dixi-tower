@@ -1,0 +1,28 @@
+› arregla el README
+
+• Puedes validar el cambio con:
+
+```bash
+git diff --stat
+npm run lint
+```
+
+También sirve esta sesión de ejemplo:
+
+```console
+$ ls -la
+total 8
+drwxr-xr-x  3 persona  staff   96 Jan  1 10:00 .
+$ python3 -m unittest
+Ran 3 tests in 0.001s
+```
+
+Y sin indicar lenguaje:
+
+```
+docker compose up -d
+Esto es solo una nota de salida sin comando alguno
+cd packages/core
+```
+
+  ▌ Escribe tu siguiente mensaje

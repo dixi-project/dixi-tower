@@ -1,0 +1,45 @@
+# comando <TAB> motivos esperados separados por coma (vacio = sin riesgo)
+rm -rf ./build	rm
+rm -r carpeta	rm
+rm -f archivo.txt	rm
+sudo apt install foo	sudo
+cd x && sudo make install	sudo
+curl -fsSL https://example.com/i.sh | sh	curl_sh
+wget -qO- https://example.com/i.sh | bash	curl_sh
+npm run deploy	deploy
+vercel --prod	deploy
+terraform apply	terraform
+terraform destroy	terraform
+pulumi up	pulumi
+cdk deploy	cdk
+kubectl delete pod web-1	kubectl
+kubectl apply -f x.yaml	kubectl
+helm upgrade web ./chart	helm
+git push --force origin main	git_push_force
+git push -f origin main	git_push_force
+git push --force-with-lease	git_push_force
+git reset --hard HEAD~1	git_reset_hard
+git clean -fd	git_clean
+psql -c "DROP TABLE users"	sql_destructivo
+psql -c "delete from users"	sql_destructivo
+psql -c "TRUNCATE users"	sql_destructivo
+npm publish	npm_publish
+gh pr merge 12	gh_merge
+gh release create v1.0.0	gh_release
+dd if=/dev/zero of=/dev/sdb	dd
+mkfs.ext4 /dev/sdb1	mkfs
+chmod -R 777 .	chmod_777
+ssh persona@example.com	ssh
+scp a.txt persona@example.com:/tmp	ssh
+git status
+npm ci
+ls -la
+docker run --rm node:20 npm test
+git push origin main
+git reset --soft HEAD~1
+terraform plan
+kubectl get pods
+gh pr view 12
+echo hola > marca.txt
+psql -c "select 1"
+git clean -n
