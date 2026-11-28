@@ -82,3 +82,14 @@ jobs:
       - uses: actions/checkout@v7
       - name: tests/linux.sh
         run: tests/linux.sh
+
+  sitio:
+    name: Sitio público (build y pruebas)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir el sitio
+        run: python3 site/build.py --out site/_dist
+      - name: Pruebas del sitio
+        run: python3 -m unittest discover -s tests/sitio -v
