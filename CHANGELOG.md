@@ -9,6 +9,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 ### Añadido
 
 - Sitio público estático en español e inglés (`site/`), con generador propio (`site/build.py`), pruebas (`tests/sitio`) y publicación en GitHub Pages al integrar en `main` (`.github/workflows/sitio.yml`). Los pasos de despliegue están en `site/README.md`.
+- Comparativa en el sitio público (`/es/comparativa/` y `/en/comparison/`): Dixi Tower frente a otros orquestadores de agentes y a las ofertas nativas, con fuente y fecha por dato, notas, límites de Dixi Tower y metodología. Los datos viven en `site/data/comparativa.json` y los textos en `site/locales/comparativa.{es,en}.json`; el build valida el esquema. Plantilla para proponer correcciones: `.github/ISSUE_TEMPLATE/correccion-comparativa.yml`.
 - Una terminal propia por agente (botón **Terminal**): una ventana de tmux `~<agente>` con tu shell de login en el worktree del agente y sin sus variables. No cuenta como agente; detener el agente no la cierra y eliminarlo sí.
 - **Ejecutar en una terminal (N)**: el panel detecta los comandos que el agente propone en su último mensaje, los muestra con su texto exacto (con insignia de riesgo cuando borran, despliegan o reescriben historia) y solo los envía a la terminal tras marcarlos y confirmar, en cola de uno en uno. Pruebas: `tests/terminal.sh` y `tests/propuestos/`.
 - Configuración con pestañas (**Agentes**, **Proyectos** y **Tareas**), accesibles con teclado.

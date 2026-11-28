@@ -12,6 +12,8 @@ site/
   sitio.json          URL base, idiomas, idioma por defecto, og:locale, páginas y enlaces del repo
   locales/{es,en}.json  catálogos de textos (mismas claves, redactados por idioma)
   data/funciones.json   tarjetas de funciones; estado "publicado" o "sin_publicar"
+  data/comparativa.json hechos de la comparativa (productos, criterios, fuentes y fecha)
+  locales/comparativa.{es,en}.json  textos de la comparativa (notas, resúmenes, posicionamiento)
   plantillas/         HTML con marcadores {{t:clave}}, {{v:variable}}, {{h:bloque}}
   assets/             CSS (se incrusta), imágenes, favicon e imagen social
   static/             plantilla de robots.txt
@@ -21,6 +23,17 @@ site/
 Cada página de idioma tiene su URL (`/es/`, `/en/`), `hreflang` con `x-default`, `canonical` propio, Open Graph, JSON-LD y 0 JavaScript. La raíz `/` solo redirige: usa `navigator.languages` y, si ninguno es compatible, `/en/`. El CSS va incrustado y la CSP (en `<meta>`) lo permite por hash.
 
 Las funciones que están en [`CHANGELOG.md`](../CHANGELOG.md) «Sin publicar» se marcan `sin_publicar` en `data/funciones.json` y llevan la insignia «En desarrollo». Al publicar una versión, pásalas a `publicado`.
+
+## Actualizar la comparativa
+
+La comparativa (`/es/comparativa/`, `/en/comparison/`) existe mientras exista `data/comparativa.json`; sin ese archivo el sitio se construye sin ella (y sin sus enlaces).
+
+- **Hechos** en `data/comparativa.json`: `verificado` (fecha ISO de la última revisión), `criterios`, `productos` (cada uno con todos los criterios en `valores`) y `fuentes` (`url` https y `consultado`, fecha ISO). Cada celda lleva `v` (`si`, `no`, `parcial`, `desconocido` o `texto`) y `fuentes` con ids de `fuentes`. Toda celda que no sea `desconocido` necesita al menos una fuente; lo que no se confirme en una fuente primaria queda `desconocido`, nunca se supone. `texto` exige `literal` (valor que no se traduce, como `MIT`) o una nota. `"estado": "en_desarrollo"` marca una función de Dixi Tower que aún no está en la última versión de PyPI y muestra la insignia; quítalo al publicarla.
+- **Textos** en `locales/comparativa.es.json` y `comparativa.en.json`, con las mismas claves y redactados por idioma (no traducciones literales): nombre y ayuda de cada criterio, resumen de cada producto, `notas` (clave `producto.criterio`; la celda enlaza a su nota), `metodologia`, `aviso`, `fortalezas`, `limitaciones` y `para_quien`. Sin comillas invertidas ni HTML. Mantén los matices: la barrera y los límites de Dixi Tower aplican de lleno con Claude Code; con Codex la barrera es su sandbox; con motores propios no aplican.
+- **Fecha**: al revisar la comparativa, actualiza `verificado` y el `consultado` de cada fuente que vuelvas a leer. La página muestra `verificado` como «Última verificación» (el mes se escribe con los catálogos, sin depender del locale del sistema).
+- Estrellas, precios y otras cifras que cambian a diario no se publican; si algún día se añaden, siempre con fecha.
+
+El build **falla (código 1)** si el esquema no se cumple: fecha no ISO o futura (compara con la fecha de hoy solo para validar; no entra en la salida, así que sigue siendo reproducible), valor fuera de `si|no|parcial|desconocido|texto`, celda sin fuente o con una fuente inexistente, URL que no sea https, producto sin todos los criterios, o catálogos `es` y `en` con claves distintas o vacías. Las correcciones llegan por la plantilla de issue `.github/ISSUE_TEMPLATE/correccion-comparativa.yml`.
 
 ## Construir y probar
 
@@ -35,7 +48,7 @@ python3 -m unittest discover -s tests/sitio -v
 
 ```sh
 python3 -m http.server 8000 -d site/_dist
-# http://localhost:8000/  ·  /es/  ·  /en/
+# http://localhost:8000/  ·  /es/  ·  /en/  ·  /es/comparativa/  ·  /en/comparison/
 ```
 
 ## Validar el HTML
@@ -45,7 +58,8 @@ La integración continua usa [Nu HTML Checker](https://validator.github.io/valid
 ```sh
 docker run --rm -v "$PWD/site/_dist:/dist:ro" ghcr.io/validator/validator:latest \
   vnu --Werror --also-check-css --filterpattern '.*Content Security Policy.*' \
-  /dist/index.html /dist/404.html /dist/es/index.html /dist/en/index.html
+  /dist/index.html /dist/404.html /dist/es/index.html /dist/en/index.html \
+  /dist/es/comparativa/index.html /dist/en/comparison/index.html
 ```
 
 El filtro quita los avisos informativos sobre la CSP: vnu no calcula los hashes de `style-src` y `script-src`. Esa parte la comprueban las pruebas de `tests/sitio`.
