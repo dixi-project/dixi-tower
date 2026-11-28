@@ -31,7 +31,7 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 - **Archivos y rutas en el mensaje**: arrastra o pega archivos e imágenes, o elige una carpeta, y su ruta se inserta para el agente.
 - **Dictado**: mantén presionada la barra espaciadora para hablar en vez de escribir (usa el reconocimiento de voz del navegador).
 - **Ajustes por agente**: motor, nivel de autonomía, subagentes permitidos y cuántos, y límites de uso de la cuenta.
-- **Barreras**: un agente nunca integra, despliega, publica en la rama base ni lee secretos. Termina en un pull request.
+- **Barreras**: un agente nunca integra, despliega, publica en la rama base ni lee secretos. Termina en un pull request (o en commits en su rama si el repo no tiene remoto).
 
 ## Requisitos
 

@@ -14,6 +14,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 - La dirección del tablero de tareas se edita en Configuración › Tareas.
 - Aviso de primera vez en la página principal cuando no has guardado una carpeta de proyectos y la sugerida no existe; su botón abre Configuración › Proyectos.
 - Pruebas de lo anterior (`tests/configuracion.sh`, `tests/aviso-carpeta.sh`) en la integración continua.
+- Lanzar un agente en una carpeta sin git: tras un aviso en el panel (o con `--iniciar-git`/`--init-git` en la terminal), la torre inicia git, hace un commit inicial con el contenido (respeta `.gitignore`; deja fuera `.env`, llaves y dependencias; hasta 5 000 archivos) y sigue el flujo normal. Si el commit falla, deshace el `git init`. Sin identidad de git usa `Dixi Tower <dixi-tower@example.invalid>` solo en ese commit.
+- Validaciones de la carpeta con mensaje propio: no existe, es tu carpeta personal o del sistema, contiene la carpeta de datos, es subcarpeta de un repo (se sugiere la raíz), contiene repos, es la carpeta de proyectos, sin permiso de escritura o demasiado grande.
+- Un agente en un repositorio sin remoto deja su trabajo commiteado en su rama y cierra con un mensaje, en vez de un pull request.
+- Pruebas de lo anterior (`tests/carpeta-sin-git.sh`) en la integración continua.
 
 ### Cambiado
 

@@ -155,7 +155,7 @@ Pulsa **＋ Nuevo agente**.
 
 ![Nuevo agente](img/es-new-agent.png)
 
-1. **Proyecto**: elige un repositorio de tu carpeta de proyectos. Si el tuyo está en otro sitio, elige **Otro repositorio (ruta)…**, escribe la ruta absoluta de su raíz (la carpeta que contiene `.git`) o pulsa **Elegir…**. Si pusiste **Ninguna** en Configuración › Proyectos, el formulario pide solo la ruta.
+1. **Proyecto**: elige un repositorio de tu carpeta de proyectos. Si el tuyo está en otro sitio, elige **Otra carpeta (ruta)…**, escribe la ruta absoluta de la carpeta o pulsa **Elegir…**. Puede ser la raíz de un repositorio git o una carpeta sin git: en ese caso el formulario avisa de que Dixi Tower iniciará git en ella y hará un commit inicial con lo que contenga (respeta tu `.gitignore` y deja fuera `.env`, llaves y dependencias; hasta 5 000 archivos). Si estás dentro de un repositorio, usa su raíz; no se aceptan tu carpeta personal, carpetas del sistema ni la carpeta de datos. Si pusiste **Ninguna** en Configuración › Proyectos, el formulario pide solo la ruta.
 2. **Instrucción**: lo que quieres que haga, con tus palabras.
 3. **Motor** y **Autonomía**: arrancan con tus valores de partida; cámbialos para este agente si quieres.
 4. **Lanzar agente**.
@@ -248,7 +248,7 @@ Los límites y los subagentes aplican de inmediato. El motor y la autonomía apl
 
 Un agente termina abriendo un pull request desde su rama hacia la rama base, con qué cambia, cómo se verificó y el estado de cada criterio de aceptación. Revísalo e intégralo como siempre: Dixi Tower nunca integra.
 
-Si el repositorio no tiene remoto o `gh` no tiene sesión iniciada, el agente lo dice y deja su trabajo con commit en su rama. Es lo que pasó en la captura de la sección 6: el repositorio de la demo no tiene remoto en GitHub, así que el agente pide que alguien abra el pull request y deja escrita su descripción.
+Si el repositorio no tiene remoto (como uno recién iniciado por la torre) o `gh` no tiene sesión iniciada, el agente lo dice y deja su trabajo con commit en su rama. Es lo que pasó en la captura de la sección 6: el repositorio de la demo no tiene remoto en GitHub, así que el agente pide que alguien abra el pull request y deja escrita su descripción.
 
 Su rama está en tu repositorio (`git branch --list 'agente/*' 'st/*'`), lista para que la publiques o abras el pull request.
 
