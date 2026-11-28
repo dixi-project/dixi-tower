@@ -532,13 +532,18 @@ class SitioTest(unittest.TestCase):
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
         arbol = ET.parse(self.dist / "sitemap.xml").getroot()
         urls = arbol.findall("s:url", ns)
-        self.assertEqual(len(urls), len(IDIOMAS), "una <url> por pagina de idioma")
-        self.assertEqual({u.find("s:loc", ns).text for u in urls}, {self.url("es"), self.url("en")})
+        por_loc = {u.find("s:loc", ns).text: u for u in urls}
+        self.assertTrue({self.url("es"), self.url("en")} <= set(por_loc), "las dos portadas deben estar")
         esperado = {"es": self.url("es"), "en": self.url("en"), "x-default": self.url()}
-        for u in urls:
-            links = {l.get("hreflang"): l.get("href") for l in u.findall("x:link", ns)
+        for loc in (self.url("es"), self.url("en")):
+            links = {l.get("hreflang"): l.get("href") for l in por_loc[loc].findall("x:link", ns)
                      if l.get("rel") == "alternate"}
             self.assertEqual(links, esperado)
+        for loc, u in por_loc.items():
+            links = {l.get("hreflang"): l.get("href") for l in u.findall("x:link", ns)
+                     if l.get("rel") == "alternate"}
+            self.assertEqual(set(links), set(IDIOMAS) | {"x-default"}, loc)
+            self.assertIn(loc, links.values(), "cada URL se incluye entre sus alternates")
             self.assertIsNone(u.find("s:lastmod", ns), "sin lastmod (reproducible)")
         robots = (self.dist / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("Sitemap: %s/sitemap.xml" % self.base, robots)
