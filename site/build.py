@@ -71,6 +71,14 @@ def sin_marcas(valor):
     return valor.replace("`", "")
 
 
+def minificar_css(css):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\s+", " ", css)
+    css = re.sub(r"\s*([{};,>])\s*", r"\1", css)
+    css = re.sub(r":\s+", ":", css)
+    return css.replace(";}", "}").strip()
+
+
 def hash_csp(texto):
     return "'sha256-%s'" % base64.b64encode(hashlib.sha256(texto.encode("utf-8")).digest()).decode()
 
@@ -227,7 +235,7 @@ class Sitio:
         self.defecto = self.cfg["idioma_por_defecto"]
         self.cat = {i: aplanar(leer_json(SITIO / "locales" / ("%s.json" % i))) for i in self.idiomas}
         self.version = version_paquete()
-        self.css = (SITIO / "assets" / "sitio.css").read_text(encoding="utf-8")
+        self.css = minificar_css((SITIO / "assets" / "sitio.css").read_text(encoding="utf-8"))
         self.salida = {}  # ruta relativa -> bytes
         self.comp = None
         self.comp_txt = {}
@@ -350,7 +358,7 @@ class Sitio:
                 cel = p["valores"][c]
                 clave = "%s.%s" % (p["id"], c)
                 v = cel["v"]
-                icono = "" if v == "texto" else '<span class="icono" aria-hidden="true">%s</span> ' % ICONOS[v]
+                icono = "" if v == "texto" else '<span aria-hidden="true">%s</span> ' % ICONOS[v]
                 texto = cel["literal"] if v == "texto" and "literal" in cel else (
                     "" if v == "texto" else self.t(idioma, CLAVE_VALOR[v]))
                 insignia = ""
@@ -360,14 +368,14 @@ class Sitio:
                 if clave in tx["notas"]:
                     ancla = "nota-%s-%s" % (p["id"], c)
                     notas.append((ancla, p["nombre"], tx["criterios"][c]["nombre"], tx["notas"][clave]))
-                    ref = ' <a class="ref" href="#%s">%s %d</a>' % (
+                    ref = ' <a href="#%s">%s %d</a>' % (
                         ancla, self.t(idioma, "comparativa.nota"), len(notas))
                 celdas.append(self.bloque("comparativa-celda.html", idioma, {
                     "criterio": c, "valor": v, "texto": texto,
                     "estado": ' data-estado="en_desarrollo"' if insignia else "",
                     "icono": icono, "insignia": insignia, "nota": ref}))
             filas.append(self.bloque("comparativa-fila.html", idioma, {
-                "id": p["id"], "nombre": p["nombre"], "celdas": "\n".join(celdas)}))
+                "id": p["id"], "nombre": p["nombre"], "celdas": "".join(celdas)}))
             repo = self.bloque("comparativa-repo.html", idioma, {"repo": p["repo"]}) if "repo" in p else ""
             productos.append(self.bloque("comparativa-producto.html", idioma, {
                 "nombre": p["nombre"], "resumen": tx["productos"][p["id"]]["resumen"],
@@ -384,23 +392,23 @@ class Sitio:
             for fid, f in datos["fuentes"].items()]
 
         def lista(items):
-            return "\n".join(self.bloque("comparativa-li.html", idioma, {"texto": x}) for x in items)
+            return "".join(self.bloque("comparativa-li.html", idioma, {"texto": x}) for x in items)
 
         def definiciones(pares):
-            return "\n".join(self.bloque("comparativa-dl.html", idioma, {"termino": a, "texto": b}) for a, b in pares)
+            return "".join(self.bloque("comparativa-dl.html", idioma, {"termino": a, "texto": b}) for a, b in pares)
         return {
             "verificado": datos["verificado"], "fecha": self.fecha_larga(idioma, datos["verificado"]),
             "aviso": tx["aviso"],
-            "columnas": "\n".join(self.bloque("comparativa-columna.html", idioma, {
+            "columnas": "".join(self.bloque("comparativa-columna.html", idioma, {
                 "id": c, "nombre": tx["criterios"][c]["nombre"]}) for c in criterios),
-            "filas": "\n".join(filas),
+            "filas": "".join(filas),
             "criterios": definiciones((tx["criterios"][c]["nombre"], tx["criterios"][c]["ayuda"]) for c in criterios),
-            "productos": "\n".join(productos),
-            "notas": "\n".join(self.bloque("comparativa-nota.html", idioma, {
+            "productos": "".join(productos),
+            "notas": "".join(self.bloque("comparativa-nota.html", idioma, {
                 "ancla": a, "producto": pr, "criterio": cr, "texto": tx_}) for a, pr, cr, tx_ in notas),
             "fortalezas": lista(tx["fortalezas"]), "limitaciones": lista(tx["limitaciones"]),
             "para_quien": definiciones((v["opcion"], v["texto"]) for v in tx["para_quien"].values()),
-            "metodologia": lista(tx["metodologia"]), "fuentes": "\n".join(fuentes),
+            "metodologia": lista(tx["metodologia"]), "fuentes": "".join(fuentes),
             "correcciones": tx["correcciones"], "url_correccion": self.cfg["urls"]["correccion"],
         }
 

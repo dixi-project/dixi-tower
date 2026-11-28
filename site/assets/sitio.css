@@ -93,9 +93,9 @@ table.comparativa { border-collapse: collapse; width: 100%; min-width: 64rem; fo
 .comparativa thead th { background: var(--surface); }
 .comparativa tbody th { position: sticky; left: 0; background: var(--bg); white-space: nowrap; }
 .comparativa td[data-valor="desconocido"] { color: var(--muted); }
-.icono { display: inline-block; min-width: 1.1em; text-align: center; font-weight: 700; }
+.comparativa td > [aria-hidden] { display: inline-block; min-width: 1.1em; text-align: center; font-weight: 700; }
 .comparativa .insignia { margin: 0 0 0 0.3rem; font-size: 0.75rem; }
-.ref { font-size: 0.8rem; white-space: nowrap; }
+.comparativa td > a { font-size: 0.8rem; white-space: nowrap; }
 .definiciones dt { font-weight: 700; margin-top: 0.6rem; }
 .definiciones dd { margin: 0 0 0.4rem; }
 .notas li { margin-bottom: 0.4rem; scroll-margin-top: 1rem; }

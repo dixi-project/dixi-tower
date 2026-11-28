@@ -26,7 +26,7 @@
        "gobierno": {"v": "desconocido", "fuentes": []},
        "terminal": {"v": "si", "fuentes": ["orca-repo"]},
        "remoto_movil": {"v": "si", "fuentes": ["orca-repo", "orca-web"]},
-       "gratuito": {"v": "parcial", "fuentes": ["orca-web", "orca-repo"]}
+       "gratuito": {"v": "si", "fuentes": ["orca-web", "orca-repo"]}
      }},
     {"id": "conductor", "nombre": "Conductor", "web": "https://www.conductor.build",
      "valores": {
@@ -39,7 +39,7 @@
        "gobierno": {"v": "parcial", "fuentes": ["cond-log-approval"]},
        "terminal": {"v": "si", "fuentes": ["cond-docs"]},
        "remoto_movil": {"v": "si", "fuentes": ["cond-web"]},
-       "gratuito": {"v": "desconocido", "fuentes": []}
+       "gratuito": {"v": "desconocido", "fuentes": ["cond-log-cloud"]}
      }},
     {"id": "paradev", "nombre": "Paradev", "web": "https://paradev.com", "repo": "https://github.com/ParadevAI/Paradev",
      "valores": {
@@ -201,9 +201,9 @@
     "copilot-agent": {"url": "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github", "consultado": "2026-11-28"},
     "copilot-3p": {"url": "https://docs.github.com/en/copilot/concepts/agents/about-third-party-coding-agents", "consultado": "2026-11-28"},
     "dt-manual": {"url": "https://github.com/dixi-project/dixi-tower/blob/main/docs/manual.es.md", "consultado": "2026-11-28"},
-    "cond-log-cloud": {"url": "https://www.conductor.build/changelog/page/4", "consultado": "2026-11-28"},
-    "cond-log-issues": {"url": "https://www.conductor.build/changelog/page/5", "consultado": "2026-11-28"},
-    "cond-log-approval": {"url": "https://www.conductor.build/changelog/page/8", "consultado": "2026-11-28"},
+    "cond-log-cloud": {"url": "https://www.conductor.build/changelog/page/4#0-78-0", "consultado": "2026-11-28"},
+    "cond-log-issues": {"url": "https://www.conductor.build/changelog/page/5#0-66-0", "consultado": "2026-11-28"},
+    "cond-log-approval": {"url": "https://www.conductor.build/changelog/page/8#0-41-0", "consultado": "2026-11-28"},
     "nimbalyst-pricing": {"url": "https://nimbalyst.com/pricing", "consultado": "2026-11-28"},
     "dmux-docs": {"url": "https://dmux.ai", "consultado": "2026-11-28"},
     "pc-kanban": {"url": "https://github.com/johannesjo/parallel-code/blob/main/docs/kanban.md", "consultado": "2026-11-28"},

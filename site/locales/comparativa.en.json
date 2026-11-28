@@ -46,17 +46,17 @@
     "dixi-tower.sandbox": "Isolation is by worktree and branch only: there is no container or VM.",
     "dixi-tower.revision_diffs": "Shows each agent's commits and uncommitted files; the diff is reviewed in the pull request.",
     "dixi-tower.issues": "It does not integrate with GitHub Issues, Linear or Jira. With a tasks/TASKS.md in sys_task format, it moves the cards through each task's branch.",
-    "dixi-tower.gobierno": "Three autonomy levels and its own barrier. With Claude Code, the agent does not merge, ship to production, publish to the base branch or read secrets. With Codex, the barrier is Codex's own sandbox. With your own engines none of this applies.",
+    "dixi-tower.gobierno": "Three autonomy levels and its own barrier with Claude Code: the agent does not merge, ship to production, publish to the base branch or read secrets. With Codex, the barrier is its sandbox; with your own engines, none.",
     "dixi-tower.terminal": "Not yet in the latest version published on PyPI: to try it, install from GitHub. Commands the agent proposes only run after you confirm them.",
     "dixi-tower.remoto_movil": "Local only today: the panel must not be exposed to the network. Mobile apps are on the ROADMAP.",
     "dixi-tower.gratuito": "The software is free; the engine (Claude Code, Codex) uses your subscription, which you pay for separately.",
     "orca.sandbox": "Optional cloud VM per worktree.",
     "orca.gobierno": "Its homepage does not document a permissions model.",
     "orca.remoto_movil": "SSH, a remote server, a cloud VM and a mobile app.",
-    "orca.gratuito": "Free and open source, per its website; the site links an Enterprise page we did not verify.",
+    "orca.gratuito": "Free and open source (MIT), per its website; its Enterprise page offers support without publishing prices.",
     "conductor.licencia": "Its website does not state the license and no public repository is listed.",
     "conductor.gobierno": "Tool approval as an Enterprise setting (0.41.0).",
-    "conductor.gratuito": "Its website does not state the price.",
+    "conductor.gratuito": "Conductor Cloud requires the Pro plan; its website does not publish prices or say whether a free plan exists.",
     "paradev.plataformas": "Windows is not yet available, according to its website.",
     "paradev.sandbox": "Cloud workspaces in a sandbox, in addition to local ones.",
     "paradev.gratuito": "There is a free plan and self-hosting; there are also paid and Enterprise plans, whose prices we did not verify.",
@@ -102,7 +102,7 @@
       "resumen": "A local control tower: it launches terminal agents in tmux, each in its own worktree and branch, and shows them in a web panel on 127.0.0.1. It is alpha. The per-agent terminal, launching in any folder and tabbed settings are in development and not yet in the latest PyPI release."
     },
     "orca": {
-      "resumen": "Desktop (macOS, Windows, Linux) and mobile (iOS, Android) app for any terminal agent: isolated worktrees, diffs with comments and GitHub and Linear tasks. It is the product of orca.dev and the stablyai/orca repository."
+      "resumen": "Desktop (macOS, Windows, Linux) and mobile (iOS, Android) app for any terminal agent: isolated worktrees, diffs with comments and GitHub and Linear tasks."
     },
     "conductor": {
       "resumen": "Desktop app for Mac with a workspace, branch, terminal and diff per task; it adds a cloud (Conductor Cloud, on isolated microVMs) and iOS. Its website is signed “Conductor from Meta”; it states neither license nor price."
@@ -162,15 +162,15 @@
   ],
   "correcciones": "Is a fact wrong or out of date? Open an issue with the source and we will review it.",
   "fortalezas": [
-    "Autonomy levels (supervised, balanced and autonomous) and its own barrier: with Claude Code, the agent does not merge, ship to production, publish to the base branch or read secrets. With Codex, the barrier is Codex's sandbox and usage limits are only displayed; with your own engines neither applies.",
+    "Autonomy levels (supervised, balanced and autonomous) and its own barrier with Claude Code: the agent does not merge, ship to production, publish to the base branch or read secrets. With Codex the barrier is its sandbox; with your own engines there is none.",
     "It does not touch your repository: permissions, hooks and rules are passed in from outside when the session opens.",
     "Everything is local: the panel listens only on 127.0.0.1, uses your subscription and needs no account or cloud.",
     "Few dependencies and always on: Python standard library, tmux and git; a launchd or systemd service; it works over SSH on a server without a desktop and on Windows through WSL2.",
     "An optional task board in the repository itself (tasks/TASKS.md), with one branch per task and a cap on tasks in review."
   ],
   "limitaciones": [
-    "It has no diff viewer or inline comments: the diff is reviewed in the pull request. Orca, Conductor, Paradev, Nimbalyst, Vibe Kanban, Parallel Code, Claude Squad, Claude Code (desktop and cloud) and Codex do include them.",
-    "It is a local web panel, not a desktop app, and offers no remote or mobile access: by design it must not be exposed to the network.",
+    "It has no diff viewer or inline comments: the diff is reviewed in the pull request. Orca, Conductor, GitHub Copilot, Paradev, Nimbalyst, Vibe Kanban, Parallel Code, Claude Squad, Claude Code (desktop and cloud) and Codex do include them.",
+    "It is a local web panel, not a desktop app, and offers no remote or mobile access: today it must not be exposed to the network.",
     "It does not integrate with GitHub Issues, Linear or Jira.",
     "Isolation is by worktree only: there is no container sandbox or VM, which Conductor, Parallel Code, Orca, Paradev and the cloud services do offer.",
     "It is alpha and was published recently: little track record and few real-world use cases.",
