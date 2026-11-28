@@ -26,7 +26,7 @@
     "para_quien": "It is for people who juggle several agents at once and can no longer tell which one is working, which one is done and which one is waiting on them. It runs on the subscription you already pay for: no API keys, no cloud service.",
     "instalar": "Install",
     "github": "View on GitHub",
-    "captura_alt": "The Dixi Tower panel with two sample agents: a Codex agent that needs your approval to go on, and a Claude Code agent that is paused. On the right, the live console of the agent that needs you.",
+    "captura_alt": "The Dixi Tower panel with two sample agents: a Codex agent (acme-api) that needs your approval to go on, and a Claude Code agent (acme-store) that is working. On the right, the live console of the agent that needs you.",
     "captura_pie": "The panel lists the agents that are waiting for your answer first. Screenshot with sample data."
   },
   "instalar": {
@@ -72,11 +72,11 @@
     },
     "autonomia": {
       "titulo": "Autonomy and guardrails",
-      "texto": "Set the engine, the autonomy level (supervised, balanced or autonomous), the subagents allowed and your account usage limits for each agent. At every level the agent cannot merge, deploy or read secrets."
+      "texto": "Set the engine, the autonomy level (supervised, balanced or autonomous), the subagents allowed and your account usage limits for each agent. With Claude Code, at every level the agent cannot merge, deploy or read secrets; with other engines the guardrail depends on the engine (see Security)."
     },
     "reglas": {
       "titulo": "Rules injected, your repo untouched",
-      "texto": "Permissions, hooks and agent rules are passed in from outside when the session opens. Your project repository is never modified."
+      "texto": "Permissions, hooks and agent rules are passed in from outside when the session opens. Rules are never written into your repository. The only exception is initializing git in a folder that does not use it, and only with your consent (a feature under development)."
     },
     "tareas": {
       "titulo": "Optional task board integration",
@@ -106,13 +106,13 @@
   "seguridad": {
     "titulo": "Security: autonomy on a short leash",
     "intro": "Dixi Tower gives agents room to work, but not the keys to the building.",
-    "agente": "An agent never merges pull requests, deploys, pushes to the base branch or reads secrets. Its work ends in a pull request or, when the repository has no remote, in commits on its own branch.",
+    "agente": "With Claude Code, an agent never merges pull requests, deploys, pushes to the base branch or reads secrets. Its work ends in a pull request. With other engines, that guarantee depends on the engine (see the note below).",
     "panel": "The panel listens on `127.0.0.1` only, rejects requests whose Host header is not local, and requires a token for every action that writes.",
     "tunel": "Anyone who can open the panel can give orders to your agents, so never expose it through a tunnel or a proxy.",
     "privacidad": "It runs on your subscription. No API keys, no cloud service, and nothing leaves your machine except what the agents themselves do.",
     "codex": {
-      "titulo": "What changes with each engine",
-      "texto": "Dixi Tower's own guardrail and the usage limits are enforced with Claude Code. With Codex, the guardrail is Codex's own sandbox, and usage limits are only displayed: they cannot be enforced.",
+      "titulo": "What changes with each engine (Codex and custom engines)",
+      "texto": "Dixi Tower's own guardrail and the usage limits are enforced with Claude Code. With Codex, the guardrail is Codex's own sandbox, and usage limits are only displayed: they cannot be enforced. With a custom engine, Dixi Tower's autonomy levels, subagents, usage limits and guardrail do not apply: it depends on what that engine does.",
       "enlace": "Engine differences, in the usage guide"
     },
     "alfa": {

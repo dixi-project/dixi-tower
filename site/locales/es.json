@@ -72,11 +72,11 @@
     },
     "autonomia": {
       "titulo": "Autonomía y barreras",
-      "texto": "Elige por agente el motor, la autonomía (supervisada, equilibrada o autónoma), los subagentes permitidos y los límites de uso de tu cuenta. En los tres niveles el agente no integra, no despliega y no lee secretos."
+      "texto": "Elige por agente el motor, la autonomía (supervisada, equilibrada o autónoma), los subagentes permitidos y los límites de uso de tu cuenta. Con Claude Code, en los tres niveles el agente no integra, no despliega y no lee secretos; con otros motores, la barrera depende del motor (ver Seguridad)."
     },
     "reglas": {
       "titulo": "Reglas inyectadas, sin tocar tu repositorio",
-      "texto": "Permisos, hooks y reglas del agente se pasan desde fuera al abrir la sesión. El repositorio del proyecto no se modifica nunca."
+      "texto": "Permisos, hooks y reglas del agente se pasan desde fuera al abrir la sesión. Las reglas nunca se escriben en tu repositorio. La única excepción es iniciar git en una carpeta que no lo usa, y solo con tu consentimiento (función en desarrollo)."
     },
     "tareas": {
       "titulo": "Integración opcional con tus tareas",
@@ -106,18 +106,18 @@
   "seguridad": {
     "titulo": "Seguridad: autonomía con correa corta",
     "intro": "Dixi Tower da margen a los agentes, pero no les entrega las llaves.",
-    "agente": "El agente nunca integra pull requests, ni despliega, ni empuja a la rama base, ni lee secretos. Su trabajo acaba en un pull request o, si el repositorio no tiene remoto, en commits sobre su propia rama.",
+    "agente": "Con Claude Code, el agente nunca integra pull requests, ni despliega, ni empuja a la rama base, ni lee secretos. Su trabajo acaba en un pull request. Con otros motores, esa garantía depende del motor (ver el matiz de abajo).",
     "panel": "El panel escucha solo en `127.0.0.1`, rechaza las peticiones cuyo encabezado Host no sea local y pide un token para cualquier acción que escribe.",
     "tunel": "Quien pueda abrir el panel puede dar órdenes a tus agentes: no lo expongas por un túnel ni por un proxy.",
     "privacidad": "Usa tu suscripción. No pide claves de API, no usa ningún servicio en la nube y nada sale de tu máquina salvo lo que hagan los propios agentes.",
     "codex": {
-      "titulo": "Matiz según el motor",
-      "texto": "La barrera propia de Dixi Tower y los límites de uso se aplican con Claude Code. Con Codex, la barrera es el sandbox del propio Codex, y los límites de uso solo se muestran: no se pueden aplicar.",
+      "titulo": "Matiz según el motor (Codex y motores propios)",
+      "texto": "La barrera propia de Dixi Tower y los límites de uso se aplican con Claude Code. Con Codex, la barrera es el sandbox del propio Codex, y los límites de uso solo se muestran: no se pueden aplicar. Con un motor propio no se aplican la autonomía, los subagentes, los límites ni la barrera de Dixi Tower: depende de lo que haga ese motor.",
       "enlace": "Diferencias entre motores, en la guía de uso"
     },
     "alfa": {
       "titulo": "Estado: alfa",
-      "texto": "Probado en macOS con Claude Code y Codex, y en Linux (Debian 12). En Windows corre dentro de WSL2, probado en Windows Server 2025 con Ubuntu. Espera cambios y aristas."
+      "texto": "Probado en macOS con Claude Code y Codex, y en Linux (Debian 12). En Windows corre dentro de WSL2, probado en Windows Server 2025 con Ubuntu. Puede cambiar y todavía tiene asperezas."
     }
   },
   "docs": {

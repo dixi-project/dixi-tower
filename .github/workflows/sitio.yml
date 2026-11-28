@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Construir el sitio
         run: python3 site/build.py --out site/_dist
       - name: Pruebas del sitio

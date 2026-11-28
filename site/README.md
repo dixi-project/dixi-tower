@@ -63,7 +63,7 @@ done
 
 (`cwebp` viene con `brew install webp`; `sips` es de macOS: en otro sistema, usa ImageMagick con `-resize 1200x -quality 72`.) Si cambia el tamaño, actualiza `ancho` y `alto` en `sitio.json`. `assets/favicon.svg` y `assets/social-preview.png` son copias de `docs/assets/`; la imagen social solo existe en inglés.
 
-La captura en español es anterior al botón **Terminal** y la de configuración; conviene rehacerla cuando se actualicen las capturas de los manuales.
+Las dos capturas (es y en) son anteriores al botón **Terminal**: conviene rehacerlas cuando se actualicen las capturas de los manuales.
 
 ## Desplegar (pasos humanos, una sola vez)
 
@@ -86,7 +86,7 @@ Revierte el merge en `main` y deja que el workflow republique. Para apagar el si
 La política (`00-governance/policies/i18n-policy.md` de `sys_iadev`) pide `es` como idioma de respaldo y una redirección 302 de `/` según `Accept-Language`. Aquí:
 
 - **Idioma de respaldo `en`**, no `es`: decisión del dueño, para que quien no hable ni español ni inglés caiga en la versión más difundida.
-- **Redirección de `/` en el navegador**, no en el servidor: GitHub Pages sirve archivos estáticos y no permite responder con 302 según `Accept-Language`. La raíz usa un script de 12 líneas con `navigator.languages`, un `<noscript>` con `meta refresh` a `/en/` y dos enlaces visibles, y lleva `hreflang` completo con `x-default`, sin `canonical` a un idioma. No guarda nada en `localStorage` ni en cookies.
+- **Redirección de `/` en el navegador**, no en el servidor: GitHub Pages sirve archivos estáticos y no permite responder con 302 según `Accept-Language`. La raíz usa un script de 11 líneas con `navigator.languages`, un `<noscript>` con `meta refresh` a `/en/` y dos enlaces visibles, y lleva `hreflang` completo con `x-default`, sin `canonical` a un idioma. No guarda nada en `localStorage` ni en cookies.
 
 Esta política exige un ADR para cada excepción; ese ADR corresponde a `sys_iadev` y no se creó en este repositorio.
 

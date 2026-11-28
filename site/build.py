@@ -23,6 +23,7 @@ from urllib.parse import urlsplit
 SITIO = Path(__file__).resolve().parent
 REPO = SITIO.parent
 MARCADOR = re.compile(r"\{\{(t|v|h):([^}\s]+)\}\}")
+MARCA_SALIDA = ".dixi-tower-sitio"
 
 
 class ErrorSitio(Exception):
@@ -177,7 +178,7 @@ class Sitio:
         captura = self.cfg["captura"][idioma]
         ctx["marca"] = self.plantilla("parciales/marca.html").strip()
         ctx["cabecera"] = self.render("parciales/cabecera.html", idioma, {
-            **ctx, **{"actual_" + i: (' aria-current="true"' if i == idioma else "") for i in self.idiomas}}).rstrip()
+            **ctx, **{"actual_" + i: (' aria-current="page"' if i == idioma else "") for i in self.idiomas}}).rstrip()
         ctx["pie"] = self.render("parciales/pie.html", idioma, ctx).rstrip()
         ctx["captura"] = self.render("parciales/captura.html", idioma, {
             "webp": "/%s.webp" % captura["archivo"], "jpg": "/%s.jpg" % captura["archivo"],
@@ -248,9 +249,10 @@ class Sitio:
         if destino == REPO or destino in REPO.parents or destino == SITIO:
             raise ErrorSitio("destino no permitido: %s" % destino)
         if destino.exists():
-            if any(destino.iterdir()) and not (destino / "sitemap.xml").exists():
+            if any(destino.iterdir()) and not (destino / MARCA_SALIDA).exists():
                 raise ErrorSitio("%s no parece una salida anterior; no se borra" % destino)
             shutil.rmtree(destino)
+        self.salida[MARCA_SALIDA] = b"Salida generada por site/build.py; se puede borrar y reconstruir.\n"
         for rel in sorted(self.salida):
             ruta = destino / rel
             ruta.parent.mkdir(parents=True, exist_ok=True)

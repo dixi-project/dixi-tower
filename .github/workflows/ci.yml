@@ -1,5 +1,6 @@
 # Integración continua: prueba de humo en Ubuntu y macOS, desde el repositorio y
 # contra el wheel instalado, y prueba en Debian con Docker (tests/linux.sh).
+# El job `sitio` construye y prueba el sitio público (site/), con el validador HTML.
 name: CI
 
 on:
