@@ -372,15 +372,14 @@ class Sitio:
             productos.append(self.bloque("comparativa-producto.html", idioma, {
                 "nombre": p["nombre"], "resumen": tx["productos"][p["id"]]["resumen"],
                 "web": p["web"], "repo": repo}))
-        usadas = {}
+        usadas = {}  # fuente -> producto -> nombres de los criterios que respalda
         for p in datos["productos"]:
-            for cel in p["valores"].values():
-                for f in cel.get("fuentes", []):
-                    nombres = usadas.setdefault(f, [])
-                    if p["nombre"] not in nombres:
-                        nombres.append(p["nombre"])
+            for c in criterios:
+                for f in p["valores"][c].get("fuentes", []):
+                    usadas.setdefault(f, {}).setdefault(p["nombre"], []).append(tx["criterios"][c]["nombre"])
         fuentes = [self.bloque("comparativa-fuente.html", idioma, {
-            "url": f["url"], "productos": ", ".join(usadas.get(fid, [])),
+            "url": f["url"], "productos": "; ".join(
+                "%s (%s)" % (n, ", ".join(cs)) for n, cs in usadas.get(fid, {}).items()),
             "consultado": f["consultado"], "fecha": self.fecha_larga(idioma, f["consultado"])})
             for fid, f in datos["fuentes"].items()]
 

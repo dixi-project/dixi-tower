@@ -187,8 +187,7 @@
     "para_quien_titulo": "Who each option is for",
     "metodologia_titulo": "Methodology",
     "fuentes_titulo": "Sources",
-    "fuentes_intro": "Each source lists the products that rely on it and the date we retrieved it.",
-    "consultado": "Retrieved:",
+    "fuentes_intro": "Each source lists the products and criteria it backs, and the date we retrieved it.",
     "correcciones_titulo": "Corrections",
     "correcciones_enlace": "Suggest a correction"
   }
