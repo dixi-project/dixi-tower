@@ -38,6 +38,8 @@ jobs:
         run: tests/smoke.sh
       - name: Pruebas de la configuración (carpeta de proyectos, tablero y lanzar por ruta)
         run: tests/configuracion.sh
+      - name: Lanzar un agente en una carpeta sin git (git init con consentimiento)
+        run: tests/carpeta-sin-git.sh
       - name: Carpeta de proyectos por defecto y aviso de primera vez
         run: tests/aviso-carpeta.sh
       - name: Construir el paquete

@@ -30,7 +30,8 @@ Por terminal:
 dixi-tower siguiente <proyecto>                    # candidatas del backlog
 dixi-tower lanzar <proyecto> <st-id> [--forzar]    # con tarea del tablero
 dixi-tower lanzar <proyecto> libre --instruccion <archivo>
-dixi-tower lanzar /ruta/al/repo libre --instruccion <archivo>   # un repo de cualquier sitio (ruta absoluta de su raíz)
+dixi-tower lanzar /ruta/carpeta libre --instruccion <archivo>   # un repo de cualquier sitio (ruta absoluta de su raíz)
+dixi-tower lanzar /ruta/carpeta libre --instruccion <archivo> --iniciar-git   # carpeta sin git: la torre inicia git y hace el commit inicial
 dixi-tower estado
 dixi-tower ver <agente> | decir <agente> "<msg>" | detener <agente>
 dixi-tower reanudar <agente>                       # encender uno cerrado y retomar su conversación
@@ -87,7 +88,7 @@ Qué esperar con Codex:
 | Pieza | Qué hace |
 |---|---|
 | `dixi-tower` | Crea el worktree y la rama, arma el prompt y abre el agente en una ventana de la sesión tmux `dixi-tower` |
-| `~/.dixi-tower/proyectos.json` | Registro de proyectos (repo, rama base y comando de flujo). Un repo de la carpeta de proyectos, o uno lanzado por su ruta absoluta, se da de alta solo al lanzarlo (`registro.py`); la clave de uno lanzado por ruta es su nombre de carpeta saneado (`-2`, `-3`… si ya la usa otro repo) |
+| `~/.dixi-tower/proyectos.json` | Registro de proyectos (repo, rama base y comando de flujo). Un repo de la carpeta de proyectos, o uno lanzado por su ruta absoluta, se da de alta solo al lanzarlo (`registro.py`); la clave de uno lanzado por ruta es su nombre de carpeta saneado (`-2`, `-3`… si ya la usa otro repo). En una carpeta sin git, `registro.py --iniciar-git` hace antes `git init` (rama de tu `init.defaultBranch` o `main`) y un commit inicial con `git add -A`; `.git/info/exclude` deja fuera `.env*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.keystore`, `*.jks`, `id_rsa*`, `id_ed25519*`, `.npmrc`, `.netrc`, `.pypirc`, `.aws/`, `.ssh/`, `.gnupg/`, `node_modules/`, `.venv/`, `venv/`, `__pycache__/` y `.DS_Store`, aunque tu `.gitignore` los reincluya con `!`; si no tienes `user.name`/`user.email`, el commit usa `Dixi Tower <dixi-tower@example.invalid>` solo para ese commit, sin tocar tu configuración de git |
 | `worker-settings.json` | Permisos y hooks que se inyectan al agente con `--settings`, sin tocar el repo del proyecto |
 | `worker-prompt.md` | Reglas del agente: una tarea, termina en PR, nunca integra ni despliega |
 | `hooks/estado-hook.py` | Escribe `~/.dixi-tower/estado/<agente>.json` en cada evento y avisa por macOS cuando el agente se detiene |
@@ -141,7 +142,7 @@ Usa el reconocimiento de voz del navegador, que **no es local**: en Chrome el au
 
 ## Reglas del agente
 
-Todo agente recibe las reglas de `worker-prompt.md`: un encargo, una rama, termina en un pull request, nunca integra, despliega ni lee secretos.
+Todo agente recibe las reglas de `worker-prompt.md`: un encargo, una rama, termina en un pull request (o en commits en su rama si el repositorio no tiene remoto), nunca integra, despliega ni lee secretos.
 
 Para añadir las tuyas, crea `~/.dixi-tower/reglas.md`. Su contenido se agrega al final de las reglas de cada agente la próxima vez que se enciende. Sirve para convenciones de tu equipo: idioma de los commits, tamaño máximo de un pull request, qué archivos no se tocan.
 
@@ -191,7 +192,7 @@ Los nombres anteriores (`DIXI_AGENTES_*`, `DIXI_PROYECTOS_DIR`) se siguen acepta
 
 ## Seguridad del panel
 
-Escucha solo en `127.0.0.1`, rechaza peticiones cuya cabecera `Host` no sea local y exige un token para toda acción que escribe (enviar texto o teclas, detener, lanzar, guardar adjuntos). El token se guarda en la carpeta de datos, legible solo por ti. Lanzar por ruta valida la ruta en el servidor: absoluta, sin caracteres de control, raíz de un repositorio git (con `.git`) y fuera de la carpeta de datos; el panel llama al lanzador sin shell. Quien pueda abrir el panel puede dar instrucciones a los agentes: no lo expongas por túnel ni proxy.
+Escucha solo en `127.0.0.1`, rechaza peticiones cuya cabecera `Host` no sea local y exige un token para toda acción que escribe (enviar texto o teclas, detener, lanzar, guardar adjuntos). El token se guarda en la carpeta de datos, legible solo por ti. Lanzar por ruta valida la ruta en el servidor: absoluta, sin caracteres de control, una carpeta que existe (no se crea), fuera de la carpeta de datos, que no sea tu carpeta personal ni una del sistema, y la raíz de un repositorio git (con `.git`) o una carpeta sin git (sin repositorios dentro, con escritura y hasta 5 000 archivos); iniciar git exige el consentimiento explícito del panel (`iniciar_git: true`) o de la terminal (`--iniciar-git`), y se hace bajo un cerrojo que evita iniciarla dos veces. Si tu carpeta personal es un repositorio (dotfiles), toda carpeta dentro de ella cuenta como subcarpeta y se rechaza sugiriendo la raíz; el panel llama al lanzador sin shell. Quien pueda abrir el panel puede dar instrucciones a los agentes: no lo expongas por túnel ni proxy.
 
 ## Links
 

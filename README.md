@@ -31,7 +31,7 @@ It runs on the subscription you already have: no API keys, no cloud service, not
 - **Files and paths in the prompt**: drag or paste files and images, or pick a folder, and its path is inserted for the agent.
 - **Dictation**: hold the space bar to speak instead of typing (uses your browser's speech recognition).
 - **Per-agent settings**: engine, autonomy level, subagents allowed and how many, and account-usage limits.
-- **Guardrails**: an agent never merges, deploys, pushes to the base branch or reads secrets. It ends in a pull request.
+- **Guardrails**: an agent never merges, deploys, pushes to the base branch or reads secrets. It ends in a pull request (or in commits on its branch if the repository has no remote).
 
 ## Requirements
 

@@ -51,7 +51,7 @@ PY
 # carpeta de proyectos de Configuración o del entorno) o la ruta absoluta de un repo.
 resolver_proyecto() {
   case "$1" in
-    /*) python3 "$DIR/registro.py" "$REG" --ruta "$1" "$HOME_AG" ;;
+    /*) python3 "$DIR/registro.py" "$REG" --ruta "$1" "$HOME_AG" ${2:+"$2"} ;;
     *) python3 "$DIR/registro.py" "$REG" "$(python3 "$DIR/config.py" proyectos)" "$1" && printf '%s\n' "$1" ;;
   esac
 }
@@ -92,10 +92,11 @@ cmd_siguiente() {
 
 cmd_lanzar() {
   local p="$1" id="$2"; shift 2
-  local forzar="" instr="" motor="" autonomia=""
+  local forzar="" instr="" motor="" autonomia="" iniciar_git=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --forzar|--force) forzar=1 ;;
+      --iniciar-git|--init-git) iniciar_git="--iniciar-git" ;;
       --motor|--engine) motor="${2:?falta el motor}"; shift ;;
       --autonomia|--autonomy) autonomia="${2:?falta el nivel (supervisada|equilibrada|autonoma)}"; shift ;;
       --instruccion|--instruction) instr="${2:?falta el archivo de la instrucción}"; shift ;;
@@ -105,7 +106,7 @@ cmd_lanzar() {
     shift
   done
 
-  p="$(resolver_proyecto "$p")" || exit 1
+  p="$(resolver_proyecto "$p" "$iniciar_git")" || exit 1
   local repo base comando max
   repo="$(campo "$p" repo)"; base="$(campo "$p" base)"
   comando="$(campo "$p" comando)"; max="$(python3 "$DIR/config.py" valor tope_revision)"
@@ -174,6 +175,7 @@ cmd_lanzar() {
       fi
     fi
     printf '%s' "$(m encargo_rama "rama=$rama" "ref=$ref")"
+    [ -n "$(git -C "$repo" remote)" ] || printf ' %s' "$(m encargo_sin_remoto)"
     [ "$id" = "libre" ] && printf '\n' || printf ' %s\n' "$(m encargo_ficha)"
   } > "$prompt"
 
@@ -472,7 +474,7 @@ primero se llama como el proyecto y los siguientes <proyecto>@2, <proyecto>@3…
   dixi-tower panel [puerto]                    panel web (http://localhost:4310/)
   dixi-tower servicio instalar|quitar|reiniciar|estado   panel siempre encendido (macOS, Linux, WSL)
   dixi-tower doctor                            revisa requisitos e instalación
-  dixi-tower lanzar <proyecto|/ruta/al/repo> libre --instruccion <archivo> [--motor M] [--autonomia A]
+  dixi-tower lanzar <proyecto|/ruta/carpeta> libre --instruccion <archivo> [--motor M] [--autonomia A] [--iniciar-git]
   dixi-tower lanzar <proyecto> <id-de-tarea> [--forzar] [--instruccion <archivo>]
   dixi-tower siguiente <proyecto>              tareas pendientes de un proyecto, por prioridad
   dixi-tower estado                            tabla de todos los agentes
@@ -496,7 +498,7 @@ named after the project, the next ones <project>@2, <project>@3…
   dixi-tower panel [port]                      web panel (http://localhost:4310/)
   dixi-tower service install|uninstall|restart|status   keep the panel always on (macOS, Linux, WSL)
   dixi-tower doctor                            check requirements and installation
-  dixi-tower launch <project|/path/to/repo> free --instruction <file> [--engine E] [--autonomy A]
+  dixi-tower launch <project|/path/to/folder> free --instruction <file> [--engine E] [--autonomy A] [--init-git]
   dixi-tower launch <project> <task-id> [--force] [--instruction <file>]
   dixi-tower next <project>                    pending tasks of a project, by priority
   dixi-tower status                            table of every agent

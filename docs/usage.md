@@ -30,7 +30,8 @@ From the terminal:
 dixi-tower next <project>                          # pending board tasks
 dixi-tower launch <project> <task-id> [--force]    # with a board task
 dixi-tower launch <project> free --instruction <file> [--engine E] [--autonomy A]
-dixi-tower launch /path/to/repo free --instruction <file>   # a repository from anywhere (absolute path of its root)
+dixi-tower launch /path/to/folder free --instruction <file>   # a repository from anywhere (absolute path of its root)
+dixi-tower launch /path/to/folder free --instruction <file> --init-git   # folder without git: the tower starts git and makes the initial commit
 dixi-tower status
 dixi-tower show <agent> | say <agent> "<msg>" | stop <agent>
 dixi-tower resume <agent>                          # turn a stopped agent back on, resuming its conversation
@@ -87,7 +88,7 @@ What to expect with Codex:
 | Piece | What it does |
 |---|---|
 | `dixi-tower` | Creates the worktree and the branch, builds the prompt and opens the agent in a window of the `dixi-tower` tmux session |
-| `~/.dixi-tower/proyectos.json` | Project registry (repository, base branch and workflow command). A repository in the projects folder, or one launched by absolute path, is registered the first time it is launched (`registro.py`); the key of a path-launched one is its sanitized folder name (`-2`, `-3`… if another repository already uses it) |
+| `~/.dixi-tower/proyectos.json` | Project registry (repository, base branch and workflow command). A repository in the projects folder, or one launched by absolute path, is registered the first time it is launched (`registro.py`); the key of a path-launched one is its sanitized folder name (`-2`, `-3`… if another repository already uses it). In a folder without git, `registro.py --iniciar-git` first runs `git init` (branch from your `init.defaultBranch`, or `main`) and an initial commit with `git add -A`; `.git/info/exclude` leaves out `.env*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.keystore`, `*.jks`, `id_rsa*`, `id_ed25519*`, `.npmrc`, `.netrc`, `.pypirc`, `.aws/`, `.ssh/`, `.gnupg/`, `node_modules/`, `.venv/`, `venv/`, `__pycache__/` and `.DS_Store`, even if your `.gitignore` re-includes them with `!`; if you have no `user.name`/`user.email`, the commit uses `Dixi Tower <dixi-tower@example.invalid>` for that commit only, without touching your git configuration |
 | `worker-settings.json` | Permissions and hooks injected into the agent with `--settings`, without touching the project repository |
 | `worker-prompt.md` | Agent rules: one task, ends in a pull request, never merges or deploys |
 | `hooks/estado-hook.py` | Writes `~/.dixi-tower/estado/<agent>.json` on every event and notifies you when the agent stops |
@@ -141,7 +142,7 @@ It uses the browser's speech recognition, which is **not local**: in Chrome the 
 
 ## Agent rules
 
-Every agent gets the rules in `worker-prompt.md`: one task, one branch, ends in a pull request, never merges, deploys or reads secrets.
+Every agent gets the rules in `worker-prompt.md`: one task, one branch, ends in a pull request (or in commits on its branch if the repository has no remote), never merges, deploys or reads secrets.
 
 To add your own, create `~/.dixi-tower/reglas.md`. Its content is appended to every agent's rules the next time it is turned on. Use it for your team's conventions: language of commits, maximum size of a pull request, files that must not be touched.
 
@@ -191,7 +192,7 @@ The former names (`DIXI_AGENTES_*`, `DIXI_PROYECTOS_DIR`) are still accepted.
 
 ## Panel security
 
-The panel listens on `127.0.0.1` only, rejects requests whose `Host` header is not local, and requires a token for every action that writes (sending text or keys, stopping, launching, saving attachments). The token is stored in the data folder, readable only by you. Launching by path validates the path on the server: absolute, no control characters, the root of a git repository (with `.git`) and outside the data folder; the panel calls the launcher without a shell. Anyone who can open the panel can give instructions to your agents: do not expose it through a tunnel or proxy.
+The panel listens on `127.0.0.1` only, rejects requests whose `Host` header is not local, and requires a token for every action that writes (sending text or keys, stopping, launching, saving attachments). The token is stored in the data folder, readable only by you. Launching by path validates the path on the server: absolute, no control characters, a folder that exists (it is not created), outside the data folder, not your home folder nor a system folder, and either the root of a git repository (with `.git`) or a folder without git (no repositories inside, writable, up to 5,000 files); starting git requires explicit consent from the panel (`iniciar_git: true`) or the terminal (`--init-git`), and happens under a lock so it is never started twice. If your home folder is a repository (dotfiles), every folder inside it counts as a subfolder and is rejected, suggesting the root; the panel calls the launcher without a shell. Anyone who can open the panel can give instructions to your agents: do not expose it through a tunnel or proxy.
 
 ## Links
 

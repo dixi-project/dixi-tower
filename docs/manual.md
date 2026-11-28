@@ -157,7 +157,7 @@ Press **＋ New agent**.
 
 ![New agent](img/en-new-agent.png)
 
-1. **Project**: pick a repository from your projects folder. If yours is elsewhere, choose **Another repository (path)…**, type the absolute path of its root (the folder that contains `.git`) or press **Choose…**. If you chose **None** in Settings › Projects, the form asks only for the path.
+1. **Project**: pick a repository from your projects folder. If yours is elsewhere, choose **Another folder (path)…**, type the absolute path of the folder or press **Choose…**. It can be the root of a git repository or a folder without git: in that case the form warns that Dixi Tower will start git in it and make an initial commit with its contents (it respects your `.gitignore` and leaves out `.env`, keys and dependencies; up to 5,000 files). If you are inside a repository, use its root; your home folder, system folders and the data folder are not accepted. If you chose **None** in Settings › Projects, the form asks only for the path.
 2. **Instruction**: what you want done, in your own words.
 3. **Engine** and **Autonomy**: they start with your defaults; change them for this agent if you like.
 4. **Launch agent**.
@@ -250,7 +250,7 @@ Limits and subagents apply right away. Engine and autonomy apply the next time y
 
 An agent finishes by opening a pull request from its branch to the base branch, with what changed, how it was verified and the status of each acceptance criterion. Review and merge it as you always do: Dixi Tower never merges.
 
-If the repository has no remote or `gh` is not signed in, the agent says so and leaves its work committed on its branch. This one ran in a repository without a GitHub remote:
+If the repository has no remote (like one the tower just initialised) or `gh` is not signed in, the agent says so and leaves its work committed on its branch. This one ran in a repository without a GitHub remote:
 
 ![An agent that finished and asks for the pull request](img/en-paused.jpg)
 
