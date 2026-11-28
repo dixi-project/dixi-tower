@@ -184,7 +184,7 @@
   "term_cancelar": "Cancel queue",
   "term_esperando": "Waiting for the previous command to finish…",
   "term_progreso": "Sending {n} of {m}…",
-  "term_cola_fin": "All the selected commands have been sent.",
+  "term_cola_fin": "Commands sent. Once they finish and the agent is paused, the panel will tell it what ran and how it went.",
   "term_cola_cancelada": "Queue cancelled.",
   "term_cola_error": "The queue stopped: {motivo}",
   "term_error": "The terminal action could not be completed.",

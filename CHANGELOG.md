@@ -8,6 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- **Relevo al agente**: tras ejecutar desde el panel comandos que el agente propuso, cuando terminan y el agente está en pausa, el panel le escribe qué se ejecutó y las últimas líneas de salida de cada uno, para que siga y limpie lo que ya quedó hecho. No escribe con el agente trabajando ni esperando en un menú. Pruebas: `tests/relevo.sh`.
 - Autonomía **Autónoma** sin preguntas: el agente recibe reglas propias (`worker-prompt.autonoma.md` / `.en.md`) para no preguntar ni ofrecer el siguiente paso de su encargo (commit, push de su rama, pull request, pruebas) y ejecutarlo; solo entrega un comando cuando su barrera lo prohíbe. Integrar y desplegar siguen siendo de la persona.
 - La ficha del agente avisa cuando su autonomía configurada no es la de la sesión en curso y explica cómo aplicarla (detener y volver a encender). El estado guarda `autonomia_sesion`; para sesiones anteriores se lee del guion de arranque.
 - Una terminal propia por agente (botón **Terminal**): una ventana de tmux `~<agente>` con tu shell de login en el worktree del agente y sin sus variables. No cuenta como agente; detener el agente no la cierra y eliminarlo sí.
@@ -25,6 +26,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Cambiado
 
+- **Ejecutar seleccionados** con comandos de riesgo: tras el primer clic el botón se pone en rojo y espera el segundo 10 s (antes 6 s y solo cambiaba el texto, así que parecía que no hacía nada).
 - Lanzar por ruta rechaza también repositorios existentes en la carpeta personal en sí, en carpetas del sistema (p. ej. bajo `/usr`) o en la carpeta de datos.
 - Configuración › Proyectos: un solo campo «Carpeta de proyectos por defecto» prellenado con una sugerencia, sin la opción «Usar la predeterminada»; la carpeta solo se guarda si cambias algo en la pestaña.
 - Guardar la configuración global conserva las claves que el panel no gestiona (motores propios, tablero, carpeta y cualquier otra).

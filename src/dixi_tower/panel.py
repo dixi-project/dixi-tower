@@ -31,6 +31,7 @@ from urllib.parse import quote, unquote
 import carpeta as revision
 import config
 import propuestos
+import relevo
 import shell
 from mensajes import t as tr
 
@@ -604,9 +605,12 @@ def accion_shell(datos):
         else:
             if op == "ejecutar" and not shell.libre(wid):
                 return 409, tr("p_term_ocupada", i)
+            inicio = relevo.marca(wid) if op == "ejecutar" else None
             enviado = shell.enviar_texto(wid, texto)
             if enviado and op == "ejecutar":
                 _enviados.setdefault(agente, set()).add(texto)
+                # Al terminar, el agente recibe qué se ejecutó y cómo salió (relevo.py).
+                relevo.registrar(agente, wid, texto, inicio, i)
     return (200, "enviado") if enviado else (409, tr("p_term_cerrada", i))
 
 
@@ -896,14 +900,32 @@ def accion(datos):
         return 200, "tecla enviada"
     texto = datos.get("texto")
     if isinstance(texto, str) and texto.strip() and len(texto) <= 8000:
-        limpio = "".join(ch for ch in texto.strip() if ch in "\n\t" or ord(ch) >= 32)
-        # Pegado entre corchetes: los saltos de línea llegan como texto, no como envíos.
-        subprocess.run(["tmux", "load-buffer", "-b", "panel-web", "-"], input=limpio, text=True, capture_output=True, timeout=5)
-        subprocess.run(["tmux", "paste-buffer", "-p", "-d", "-b", "panel-web", "-t", destino], capture_output=True, timeout=5)
-        time.sleep(0.3)
-        subprocess.run(["tmux", "send-keys", "-t", destino, "Enter"], capture_output=True, timeout=5)
+        escribir_agente(destino, texto)
         return 200, "texto enviado"
     return 400, tr("p_peticion", i)
+
+
+def escribir_agente(destino, texto, buffer="panel-web"):
+    """Escribe `texto` en la ventana del agente y lo envía. Devuelve si tmux lo aceptó."""
+    limpio = "".join(ch for ch in texto.strip() if ch in "\n\t" or ord(ch) >= 32)
+    # Pegado entre corchetes: los saltos de línea llegan como texto, no como envíos.
+    subprocess.run(["tmux", "load-buffer", "-b", buffer, "-"], input=limpio, text=True, capture_output=True, timeout=5)
+    r = subprocess.run(["tmux", "paste-buffer", "-p", "-d", "-b", buffer, "-t", destino], capture_output=True, timeout=5)
+    if r.returncode != 0:
+        return False
+    time.sleep(0.3)
+    return subprocess.run(["tmux", "send-keys", "-t", destino, "Enter"], capture_output=True, timeout=5).returncode == 0
+
+
+def estado_para_relevo(agente):
+    a = next((x for x in ligero() if x["agente"] == agente), None)
+    return (bool(a and a["viva"]), a["estado"] if a else None)
+
+
+def escribir_relevo(agente, texto):
+    # Por id de ventana: `sesion:nombre` en tmux se resuelve por prefijo y podría ir a otro agente.
+    wid = shell.ventana_agente(sesion(), agente)
+    return bool(wid) and escribir_agente(wid, texto, buffer="panel-relevo")
 
 
 CSS = """
@@ -986,6 +1008,7 @@ button.b:hover{border-color:var(--tenue)}
 button.primario{background:var(--azul);border-color:var(--azul);color:var(--sobre-azul);font-weight:600;padding:7px 18px}
 button.peligro{margin-left:auto;color:var(--rojo)}
 button.peligro.armado{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-azul)}
+#p-ejecutar.armado{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-azul);font-weight:700}
 :focus-visible{outline:2px solid var(--azul);outline-offset:1px}
 #term:focus{box-shadow:0 0 0 2px var(--azul)}
 #term a{color:inherit;text-decoration:underline;text-decoration-color:#79c0ff;text-underline-offset:2px}
@@ -1706,7 +1729,9 @@ JS = """
   pEj.addEventListener('click',function(){
     var l=elegidos();if(!l.length||cola.length)return;
     if(l.some(function(li){return li.dataset.riesgo==='1';})&&!armadoEj){
-      armarEj(true);tArm=setTimeout(function(){armarEj(false);contar();},6000);contar();return;
+      // Primer clic: el botón pasa a rojo y pide un segundo clic en 10 s; antes solo cambiaba
+      // el texto y pasaba desapercibido («no ejecuta nada»).
+      armarEj(true);tArm=setTimeout(function(){armarEj(false);contar();},10000);contar();return;
     }
     if(armadoEj&&Date.now()-tArmado<500)return;
     armarEj(false);
@@ -2076,6 +2101,7 @@ class Manejador(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     PUERTO = int(sys.argv[1]) if len(sys.argv) > 1 else int(config.entorno("DIXI_TOWER_PORT", "DIXI_AGENTES_PUERTO", "4310"))
     servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
+    threading.Thread(target=relevo.bucle, args=(estado_para_relevo, escribir_relevo), daemon=True).start()
     print(f"Panel de la torre en http://localhost:{PUERTO}/  (Ctrl-C para detener)")
     try:
         servidor.serve_forever()
