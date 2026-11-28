@@ -475,6 +475,7 @@ def terminal(idioma, proyecto):
 # ── Terminal propia del agente y comandos que propone ──────────────────────
 _enviados = {}              # agente → comandos propuestos que ya se mandaron a su terminal (memoria)
 _envio_lock = threading.Lock()
+_abrir_lock = threading.Lock()
 SIN_PROPUESTOS = {"comandos": [], "truncado": False}
 
 
@@ -550,7 +551,8 @@ def accion_shell(datos):
     ses = sesion()
     if op == "abrir":
         try:
-            shell.abrir(ses, agente)
+            with _abrir_lock:
+                shell.abrir(ses, agente)
         except shell.Rechazo as ex:
             return 409, tr(str(ex), i)
         return 200, "abierta"
@@ -1556,7 +1558,7 @@ JS = """
   var shSec=$('shell'),shTerm=$('sh-term'),shProps=$('sh-props'),shCerr=$('sh-cerrada'),shErr=$('sh-error'),shForm=$('sh-form'),
       shInput=$('sh-input'),bTerm=$('b-term'),bEj=$('b-ejecutar'),pEj=$('p-ejecutar'),pCan=$('p-cancelar'),pEst=$('p-estado'),
       bCer=$('sh-cerrar'),shAbierto=false,shTimer=null,shUltimo=null,propsHtml=null,marcados={},cola=[],colaId=0,colaAg=null,colaN=0,
-      armadoEj=false,tArm=null,tCer=null;
+      armadoEj=false,tArm=null,tCer=null,tArmado=0;
   function shPeticion(datos){
     return fetch('/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(datos)})
@@ -1623,7 +1625,7 @@ JS = """
     pEj.disabled=!l.length||cola.length>0;
     pEj.textContent=armadoEj?pEj.dataset.riesgo:pEj.dataset.plantilla.replace('{n}',l.length);
   }
-  function armarEj(si){armadoEj=si;pEj.classList.toggle('armado',si);clearTimeout(tArm);}
+  function armarEj(si){armadoEj=si;if(si)tArmado=Date.now();pEj.classList.toggle('armado',si);clearTimeout(tArm);}
   function armarCer(si){bCer.classList.toggle('armado',si);bCer.textContent=si?bCer.dataset.confirmar:bCer.dataset.normal;}
   function colaFin(clave,motivo){
     colaId++;cola=[];pCan.hidden=true;
@@ -1693,6 +1695,7 @@ JS = """
     if(l.some(function(li){return li.dataset.riesgo==='1';})&&!armadoEj){
       armarEj(true);tArm=setTimeout(function(){armarEj(false);contar();},6000);contar();return;
     }
+    if(armadoEj&&Date.now()-tArmado<500)return;
     armarEj(false);
     cola=l.map(function(li){return li.dataset.cmd;});colaAg=sel;colaN=cola.length;pCan.hidden=false;pEj.disabled=true;
     colaPaso(++colaId,0);

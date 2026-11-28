@@ -8,6 +8,7 @@ import json
 import os
 import pwd
 import subprocess
+import unicodedata
 
 import config
 
@@ -36,9 +37,15 @@ def _salida(*args):
 
 
 def texto_valido(texto):
-    """Una sola linea de 1 a 4000 caracteres, sin control, DEL ni C1."""
-    return (isinstance(texto, str) and 0 < len(texto) <= MAX_TEXTO and texto.strip() != ""
-            and not any(ord(c) < 32 or 0x7F <= ord(c) <= 0x9F for c in texto))
+    """Una sola linea de 1 a 4000 caracteres, sin control, DEL, C1 ni caracteres de formato (U+202E, U+200B...)."""
+    if not (isinstance(texto, str) and 0 < len(texto) <= MAX_TEXTO and texto.strip() != ""):
+        return False
+    try:
+        texto.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return not any(ord(c) < 32 or 0x7F <= ord(c) <= 0x9F or unicodedata.category(c) in ("Cf", "Zl", "Zp")
+                   for c in texto)
 
 
 def elegir_shell():
@@ -127,9 +134,14 @@ def libre(wid):
     return actual.lstrip("-") == os.path.basename(elegir_shell())
 
 
+def argumento_literal(texto):
+    """tmux toma un argv que termina en `;` como separador de comandos: se escapa para que llegue tal cual."""
+    return texto[:-1] + "\\;" if texto.endswith(";") else texto
+
+
 def enviar_texto(wid, texto):
     """Teclea el texto literal (sin interpretar teclas ni formatos) y pulsa Enter aparte."""
-    if _tmux("send-keys", "-t", wid, "-l", "--", texto).returncode != 0:
+    if _tmux("send-keys", "-t", wid, "-l", "--", argumento_literal(texto)).returncode != 0:
         return False
     return _tmux("send-keys", "-t", wid, "Enter").returncode == 0
 

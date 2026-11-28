@@ -5,8 +5,10 @@ detectados. Nada se ejecuta aqui; el panel los muestra y el usuario decide.
 Compatible con Python 3.9.
 """
 import re
+import unicodedata
 
 MAX_COMANDOS = 30
+MAX_LARGO = 4000
 
 MOTIVOS = ("rm", "sudo", "curl_sh", "deploy", "terraform", "pulumi", "cdk", "kubectl", "helm", "git_push_force",
            "git_reset_hard", "git_clean", "sql_destructivo", "npm_publish", "gh_merge", "gh_release", "dd",
@@ -23,7 +25,6 @@ _RIESGOS = (
     ("cdk", r"\bcdk\s+(?:deploy|destroy)\b"),
     ("kubectl", r"\bkubectl\s+(?:delete|apply)\b"),
     ("helm", r"\bhelm\s+(?:install|upgrade|uninstall|delete|rollback)\b"),
-    ("git_push_force", r"\bgit\s+(?:\S+\s+)*push\b[^;&|]*(?:\s(?:--force(?:-with-lease)?(?:=\S*)?|-f|\+\S+)(?:\s|$))"),
     ("git_reset_hard", r"\bgit\s+reset\b[^;&|]*--hard\b"),
     ("git_clean", r"\bgit\s+clean\b[^;&|]*\s(?:-[a-zA-Z]*f[a-zA-Z]*|--force)\b"),
     ("sql_destructivo", r"(?i)\bdrop\s+(?:table|database|schema|index|view|column)\b|\btruncate\s+(?:table\s+)?\w|\bdelete\s+from\b"),
@@ -38,8 +39,34 @@ _RIESGOS = (
 _RIESGOS = tuple((m, re.compile(p)) for m, p in _RIESGOS)
 
 
+_FLAG_FORZADO = re.compile(r"--force(?:-with-lease)?(?:=\S*)?$|-f$|\+\S+$")
+
+
+_OPCIONES_CON_VALOR = frozenset(("-C", "-c", "--git-dir", "--work-tree", "--namespace"))
+
+
+def _push_forzado(cmd):
+    """`git ... push` con flag de empuje forzado, por tokens (sin regex con retroceso)."""
+    for tramo in re.split(r"[;&|]", cmd):
+        tokens = tramo.replace("(", " ").replace(")", " ").split()
+        for i, t in enumerate(tokens):
+            if t == "git" or t.endswith("/git"):
+                j = i + 1
+                while j < len(tokens) and tokens[j].startswith("-"):
+                    j += 2 if tokens[j] in _OPCIONES_CON_VALOR else 1
+                if j < len(tokens) and tokens[j] == "push":
+                    if any(_FLAG_FORZADO.match(x) for x in tokens[j + 1:]):
+                        return True
+    return False
+
+
 def riesgos(cmd):
-    return [m for m, rx in _RIESGOS if rx.search(cmd)]
+    if len(cmd) > MAX_LARGO:
+        return list(MOTIVOS)
+    res = [m for m, rx in _RIESGOS if rx.search(cmd)]
+    if _push_forzado(cmd):
+        res.append("git_push_force")
+    return [m for m in MOTIVOS if m in res]
 
 
 _VOCABULARIO = frozenset("""
@@ -65,7 +92,7 @@ _ABRE = {"for": "done", "while": "done", "until": "done", "select": "done", "if"
 _ABRE_RX = re.compile(r"^(?:for\s.+(?:;\s*|\s)do|while\s.+(?:;\s*|\s)do|until\s.+(?:;\s*|\s)do|if\s.+;\s*then|case\s.+\sin)\b")
 _CIERRA_RX = re.compile(r"\b(?:done|fi|esac)\s*$")
 _RAYA = re.compile(r"^─{10,}")
-_HERRAMIENTA = re.compile(r"^[\w:.\-]+\(")
+_HERRAMIENTA = re.compile(r"^(?:[\w:.\-]+(?: [\w:.\-]+)* \(MCP\)|Web (?:Search|Fetch)|[\w:.\-]+)\(")
 _MODOS_CERCA = {"bash": "todo", "sh": "todo", "zsh": "todo", "shell": "todo", "console": "consola", "": "filtro"}
 
 
@@ -128,7 +155,7 @@ def _comandos(lineas, fuera):
         if not s:
             salida = False
             continue
-        if modo is None or s.startswith("#"):
+        if modo is None or s.startswith("#") or len(s) > MAX_LARGO:
             continue
         m = re.match(r"[$%] (.+)", s)
         if m:
@@ -149,6 +176,10 @@ def _comandos(lineas, fuera):
                 break
             cmd = (cmd[:-1].rstrip() if cmd.endswith("\\") else cmd) + " " + sig
             i += 1
+            if len(cmd) > MAX_LARGO:
+                break
+        if len(cmd) > MAX_LARGO:
+            continue
         extra = []
         h = _HEREDOC.search(cmd)
         palabra = cmd.split()[0] if cmd.split() else ""
@@ -195,9 +226,14 @@ def _bloques_claude(lineas):
             inicio = i
             break
     bloques, actual = [], None
-    for l in lineas[inicio:fin]:
-        if l and not l.startswith(" "):
-            texto = l.startswith("⏺ ") and not _HERRAMIENTA.match(l[2:])
+    tramo = lineas[inicio:fin]
+    for k, l in enumerate(tramo):
+        if l.startswith("  ") and l.lstrip().startswith("⎿"):
+            actual = None
+        elif l and not l.startswith(" "):
+            sig = next((x for x in tramo[k + 1:k + 3] if x.strip()), "")
+            herramienta = _HERRAMIENTA.match(l[2:]) or sig.lstrip().startswith("⎿")
+            texto = l.startswith("⏺ ") and not herramienta
             actual = [] if texto else None
             if texto:
                 bloques.append(actual)
@@ -221,6 +257,8 @@ def extraer(texto, ancho, motor="claude"):
         encontrados = _comandos(lineas[inicio:], False)
     vistos, unicos = set(), []
     for c in encontrados:
+        if len(c["texto"]) > MAX_LARGO or any(unicodedata.category(ch) == "Cf" for ch in c["texto"]):
+            continue
         if c["texto"] not in vistos:
             vistos.add(c["texto"])
             unicos.append(c)
