@@ -132,6 +132,7 @@ Each agent takes two lines: its name with its status and age, and below it "engi
 | **Autonomy** | **Supervised** asks before editing and before commands outside its list. **Balanced** edits without asking and checks in for other commands. **Autonomous** asks as little as possible |
 | **Subagents** | Whether the agent may open helpers, and how many at once |
 | **Usage limits** | Percentage of your account's weekly and 5-hour usage at which agents stop and tell you. 0 means no limit |
+| **Auto-continue** | Off by default. When on, the tower types a "continue" to an agent that stopped midway (see "Auto-continue" below). Maximum consecutive continuations (1 to 10, default 3) and the wait before sending (10 to 600 s, default 45) |
 
 **Projects**
 
@@ -250,7 +251,13 @@ Commands run on your machine, with your permissions. They come from what the age
 
 ![Agent settings](img/en-agent-settings.png)
 
-Limits and subagents apply right away. Engine and autonomy apply the next time you turn the agent on: stop it and turn it back on.
+Limits, subagents and auto-continue apply right away. Engine and autonomy apply the next time you turn the agent on: stop it and turn it back on.
+
+### Auto-continue
+
+Each agent's rules ask it to end **every** turn with a final line: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` or `[[dixi:sigo]]`. With **Auto-continue** on, only `[[dixi:sigo]]` makes the tower, after the wait, paste a "continue" (plus Enter) into the agent's session, in the language you launched it with. The detail card shows the countdown with a **Cancel** button (it applies to that turn) and the list shows a `↻ 30 s` or `auto 2/3` badge.
+
+It does not continue if the agent asks or needs you, if a permission or startup box is on screen, if there is text of yours in the input box, if the guard blocked a command during the turn, if the usage limit was reached, if there is no marker or if the maximum was hit. The counter resets with a message from you or a new commit, and never goes past 10 sends in a row without you. Every send and every refusal is logged in `~/.dixi-tower/auto/registro.log`. It works while the panel is running; with `DIXI_TOWER_AUTO=0` the panel does not start the thread. With Codex, what you type directly into its terminal does not reset the counter (a commit or a message from the panel does).
 
 ## 10. Stop, turn back on and delete
 
