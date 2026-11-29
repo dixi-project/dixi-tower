@@ -55,6 +55,8 @@ jobs:
         run: tests/terminal-lateral-estrecho.sh
       - name: Modelo de cada agente en la lista y la ficha, y densidad de la lista
         run: tests/modelo.sh
+      - name: Auto-continuar agentes que terminan el turno con [[dixi:sigo]]
+        run: tests/auto-continuar.sh
       - name: Construir el paquete
         run: uv build
       - name: Prueba de humo contra el wheel instalado
