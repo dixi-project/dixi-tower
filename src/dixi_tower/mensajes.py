@@ -184,6 +184,8 @@ CATALOGO = {
     "p_term_no_abre": ("No se pudo abrir la terminal.", "The terminal could not be opened."),
     "p_term_cerrada": ("La terminal no está abierta.", "The terminal is not open."),
     "p_term_ocupada": ("La terminal está ocupada con otro comando.", "The terminal is busy with another command."),
+    "auto_texto": ("[Dixi Tower · auto {n}/{max}] Continúa con el encargo. Si ya terminaste, ciérralo como indican tus reglas; si necesitas una decisión, pregúntala. Acaba el turno con tu línea de estado.",
+                   "[Dixi Tower · auto {n}/{max}] Continue with the task. If you are already done, close it as your rules say; if you need a decision, ask for it. End the turn with your status line."),
     "p_term_ya_no": ("Ese comando ya no aparece entre los propuestos por el agente.", "That command is no longer among the agent's proposals."),
 }
 

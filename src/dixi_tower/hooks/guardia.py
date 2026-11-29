@@ -20,8 +20,23 @@ except Exception:
 
 
 
+def marcar_bloqueo():
+    """Deja rastro para que la torre no auto-continúe un turno en el que la guardia bloqueó algo."""
+    try:
+        agente = os.environ.get("DIXI_AGENTE_ID") or os.environ.get("DIXI_AGENTE_PROYECTO") or ""
+        home = os.environ.get("DIXI_AGENTES_HOME") or os.environ.get("DIXI_TOWER_HOME")
+        if home and re.fullmatch(r"[\w@-][\w.@-]*", agente):
+            os.makedirs(os.path.join(home, "auto"), exist_ok=True)
+            ruta = os.path.join(home, "auto", agente + ".bloqueo")
+            open(ruta, "a").close()
+            os.utime(ruta, None)
+    except Exception:
+        pass
+
+
 def bloquear(clave):
     """Bloquea con el motivo en el idioma del agente. Si los textos no cargan, bloquea igual."""
+    marcar_bloqueo()
     try:
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         from mensajes import t

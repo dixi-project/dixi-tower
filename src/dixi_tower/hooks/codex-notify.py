@@ -9,6 +9,7 @@ Aquí se anota en el estado del agente y se avisa por macOS.
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -57,6 +58,16 @@ def guardar_modelo(home, agente, hilo, sesiones):
     os.replace(ruta + ".tmp", ruta)
 
 
+MARCA = re.compile(r"\[\[dixi:(terminado|pregunta|bloqueado|sigo)\]\]")
+
+
+def marca_fin(mensaje):
+    """Marcador de estado de la última línea no vacía del mensaje completo, o None."""
+    lineas = [l for l in (mensaje or "").splitlines() if l.strip()]
+    m = MARCA.fullmatch(lineas[-1].strip()) if lineas else None
+    return m.group(1) if m else None
+
+
 def main():
     agente, home = sys.argv[1], sys.argv[2]
     try:
@@ -87,7 +98,8 @@ def main():
     sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from mensajes import t
     d.update(estado="en_pausa", actualizado=time.time(), motor_sesion="codex",
-             detalle=(mensaje or t("aviso_fin"))[-300:])
+             detalle=(mensaje or t("aviso_fin"))[-300:],
+             fin_turno={"ts": time.time(), "marca": marca_fin(mensaje)})
     if hilo_valido:
         d["session_id"] = hilo
     with open(ruta + ".tmp", "w", encoding="utf-8") as fh:
