@@ -23,6 +23,7 @@ import re
 import secrets
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -323,10 +324,17 @@ def estado_codex(agente, pantalla=None):
             if previo.get("motor") != "codex":
                 previo = {}       # uso de otro motor: no se arrastra
             previo.update(uso)
-            tmp = f"{ruta}.{os.getpid()}.tmp"
-            with open(tmp, "w", encoding="utf-8") as fh:
-                json.dump(previo, fh)
-            os.replace(tmp, ruta)
+            fd, tmp = tempfile.mkstemp(dir=carpeta, suffix=".tmp")
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                    json.dump(previo, fh)
+                os.replace(tmp, ruta)
+            except BaseException:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+                raise
         except OSError:
             pass
     if any(p in cola for p in CODEX_ESPERA):
@@ -947,22 +955,31 @@ body{margin:0;background:var(--fondo);color:var(--texto);
 font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .app{display:grid;grid-template-columns:330px minmax(0,1fr) auto;height:100vh}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--borde)}
-.marca{padding:16px 16px 10px}
-h1{margin:0;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
-.marca p{margin:2px 0 0;color:var(--tenue);font-size:12.5px}
-.controles{display:grid;gap:8px;padding:0 16px 12px}
-input[type=search],input[type=text],input[type=url],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;
-background:var(--fondo);color:var(--texto);font:13.5px/1.4 inherit;font-family:inherit}
-.controles label{display:grid;gap:3px;color:var(--tenue);font-size:12px}
+.marca{padding:10px 12px 6px}
+h1{margin:0;font-size:16px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.marca p{margin:0;color:var(--tenue);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.controles{display:grid;gap:6px;padding:0 12px 8px}
+.cr{display:flex;gap:6px;align-items:stretch}
+.cr input,.cr .ord{min-height:28px}
+.cr input[type=search]{flex:1 1 0;min-width:0}
+.cr .ord{flex:0 0 auto;display:block;width:42%}
+.cr .ord select{height:100%}
+.cr button.b{min-height:28px;white-space:nowrap}
+.cr .primario{flex:1 1 auto;padding:5px 10px}
+.cr #abrir-config{padding:5px 10px}
+#densidad{min-width:28px;padding:5px 8px;line-height:1.2}
+input[type=search],input[type=text],input[type=url],select,textarea{width:100%;padding:5px 8px;border:1px solid var(--borde);border-radius:6px;
+background:var(--fondo);color:var(--texto);font:13px/1.4 inherit;font-family:inherit}
 #lado{flex:1;min-height:0;overflow-y:auto;padding:0 8px 12px;border-top:1px solid var(--borde)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 8px 10px}
-.chip{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--borde);background:transparent;color:var(--texto);cursor:pointer}
+.chips{display:flex;flex-wrap:nowrap;gap:4px;padding:6px 4px 6px;overflow-x:auto;scrollbar-width:thin}
+.chip{flex:0 0 auto;white-space:nowrap;min-height:24px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--borde);background:transparent;color:var(--texto);cursor:pointer}
 .chip b{color:var(--c,var(--texto));font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{background:var(--elegido);border-color:var(--azul)}
 #lado ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .item{--cs:color-mix(in srgb,var(--c) 70%,var(--texto));--tt:color-mix(in srgb,var(--tenue) 70%,var(--texto));
-display:grid;grid-template-columns:14px minmax(0,max-content) minmax(0,1fr) auto;grid-template-areas:"i n n s" "i m t t";
-gap:1px 8px;align-items:center;width:100%;min-height:44px;text-align:left;padding:5px 8px;
+display:grid;grid-template-columns:14px max-content minmax(0,1fr) auto;grid-template-areas:"i n n s" "i m t t";
+gap:1px 8px;align-items:center;width:100%;min-height:42px;text-align:left;padding:4px 8px;
 border:0;border-left:3px solid transparent;border-radius:6px;background:transparent;color:var(--texto);cursor:pointer;font:inherit;line-height:1.3}
 .item:hover{background:var(--fondo)}
 .item:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
@@ -970,7 +987,7 @@ border:0;border-left:3px solid transparent;border-radius:6px;background:transpar
 .item i{grid-area:i;align-self:start;width:9px;height:9px;border-radius:50%;background:var(--c);margin-top:5px}
 .item .n{grid-area:n;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .s{grid-area:s;font-size:12px;color:var(--cs);white-space:nowrap;font-variant-numeric:tabular-nums}
-.item .m{grid-area:m;font-size:12px;color:var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m{grid-area:m;font-size:12px;color:var(--texto);white-space:nowrap}
 .item .t{grid-area:t;font-size:12px;color:var(--tt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .t::before{content:"— "}
 .item .t:empty{display:none}
@@ -978,13 +995,14 @@ border:0;border-left:3px solid transparent;border-radius:6px;background:transpar
 .comodo .item i{margin-top:6px}
 .comodo .item .n{font-size:inherit}
 .comodo .item .t::before{content:none}
-#densidad{justify-self:start}
 .e-lanzando,.e-trabajando{--c:var(--azul)}.e-en_pausa{--c:var(--ambar)}
 .e-te_necesita{--c:var(--rojo)}.e-cerrado{--c:var(--gris)}
 .e-trabajando i,.e-lanzando i{animation:pulso 1.6s ease-in-out infinite}
 @keyframes pulso{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){i{animation:none!important}}
-.pie{padding:10px 16px;border-top:1px solid var(--borde);color:var(--tenue);font-size:12px;display:grid;gap:4px}
+.pie{padding:5px 12px;border-top:1px solid var(--borde);color:var(--tenue);font-size:11.5px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.pie .at{display:none}
+.comodo .pie .at{display:inline}
 .pie a{color:var(--azul);text-decoration:none}
 .pie nav a[aria-current]{color:var(--texto);font-weight:600}
 main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px 18px 14px}
@@ -1117,6 +1135,7 @@ JS = """
     panelAgentes.classList.toggle('comodo',comodo);
     densidad.setAttribute('aria-pressed',comodo?'true':'false');
     densidad.title=densidad.dataset.titulo+': '+(comodo?densidad.dataset.comoda:densidad.dataset.compacta);
+    densidad.setAttribute('aria-label',densidad.title);
   }
   densidadPuesta(localStorage.getItem('torre.densidad')==='comodo');
   densidad.addEventListener('click',function(){
@@ -1939,19 +1958,23 @@ def pagina(idioma):
 <body>
 <div class="app">
 <aside aria-label="{e(t["agentes"], quote=True)}">
-  <div class="marca"><h1><img src="/favicon.svg" alt="" width="22" height="22">{e(t["encabezado"])}</h1><p>{e(t["subtitulo"])}</p></div>
+  <div class="marca" title="{e(t["subtitulo"], quote=True)}"><h1><img src="/favicon.svg" alt="" width="22" height="22">{e(t["encabezado"])}</h1><p>{e(t["subtitulo"])}</p></div>
   <div class="controles">
-    <input type="search" id="filtro" placeholder="{e(t["filtro"], quote=True)}" aria-label="{e(t["filtro"], quote=True)}" autocomplete="off">
-    <label>{e(t["orden"])}<select id="orden">{opciones}</select></label>
-    <button type="button" class="b primario" id="abrir-nuevo">{e(t["nuevo"])}</button>
-    <button type="button" class="b" id="abrir-config">{e(t["config_boton"])}</button>
-    <button type="button" class="b" id="densidad" aria-pressed="false" title="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" data-titulo="{e(t["densidad"], quote=True)}" data-compacta="{e(t["densidad_compacta"], quote=True)}" data-comoda="{e(t["densidad_comoda"], quote=True)}">{e(t["densidad_comoda"])}</button>
+    <div class="cr">
+      <input type="search" id="filtro" placeholder="{e(t["filtro"], quote=True)}" aria-label="{e(t["filtro"], quote=True)}" autocomplete="off">
+      <label class="ord"><span class="vh">{e(t["orden"])}</span><select id="orden" title="{e(t["orden"], quote=True)}">{opciones}</select></label>
+    </div>
+    <div class="cr">
+      <button type="button" class="b primario" id="abrir-nuevo">{e(t["nuevo"])}</button>
+      <button type="button" class="b" id="abrir-config">{e(t["config_boton"])}</button>
+      <button type="button" class="b" id="densidad" aria-pressed="false" aria-label="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" title="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" data-titulo="{e(t["densidad"], quote=True)}" data-compacta="{e(t["densidad_compacta"], quote=True)}" data-comoda="{e(t["densidad_comoda"], quote=True)}"><span aria-hidden="true">☰</span></button>
+    </div>
   </div>
   <div id="lado">
 {lista(idioma)}
   </div>
   <div class="pie">
-    <span>{e(t["actualizado"])} <time id="reloj"></time> · {e(t["atajos"])}</span>
+    <span>{e(t["actualizado"])} <time id="reloj"></time><span class="at"> · {e(t["atajos"])}</span></span>
 {enlace_tablero}
     <nav>{selector}</nav>
   </div>

@@ -94,7 +94,10 @@ def main():
         json.dump(d, fh, ensure_ascii=False, indent=1)
     os.replace(ruta + ".tmp", ruta)
 
-    guardar_modelo(home, agente, hilo, sesiones)
+    try:
+        guardar_modelo(home, agente, hilo, sesiones)
+    except Exception:
+        pass
 
     if (os.environ.get("DIXI_TOWER_NOTIFY") or os.environ.get("DIXI_AGENTES_AVISOS") or "1") == "0":
         return
