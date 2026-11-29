@@ -152,7 +152,8 @@ def main():
         fh.write("\n".join(lineas) + "\n")
     os.chmod(ruta, 0o755)
 
-    estado.update(estado="lanzando", detalle="", actualizado=time.time(), config=conf, motor_sesion=motor)
+    estado.update(estado="lanzando", detalle="", actualizado=time.time(), config=conf, motor_sesion=motor,
+                  idioma=idioma())
     with open(ruta_estado + ".tmp", "w", encoding="utf-8") as fh:
         json.dump(estado, fh, ensure_ascii=False, indent=1)
     os.replace(ruta_estado + ".tmp", ruta_estado)

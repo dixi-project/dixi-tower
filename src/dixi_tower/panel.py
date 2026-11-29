@@ -29,6 +29,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
+import auto
 import carpeta as revision
 import config
 import propuestos
@@ -278,7 +279,7 @@ def estado_por_pantalla(agente):
 
 # Avisos de Claude Code antes de su primer hook (confiar en la carpeta, aceptar
 # condiciones): sin esto el panel lo dejaría en «lanzando» mientras te espera.
-CLAUDE_ARRANQUE = ("Yes, I trust this folder", "Enter to confirm", "Do you trust the files in this folder?")
+CLAUDE_ARRANQUE = auto.CLAUDE_ARRANQUE
 
 
 def espera_al_arrancar(agente, pantalla=None):
@@ -288,8 +289,7 @@ def espera_al_arrancar(agente, pantalla=None):
 
 
 # Textos con los que Codex pide una respuesta de la persona.
-CODEX_ESPERA = ("Would you like to run the following command?", "Would you like to make the following edits?",
-                "Press enter to confirm or esc to cancel", "Trust this folder?", "enter continue · esc")
+CODEX_ESPERA = auto.CODEX_ESPERA
 
 
 def estado_codex(agente, pantalla=None):
@@ -416,6 +416,10 @@ def lista(idioma):
         estado = f'{t["estado_" + a["estado"]]} · {hace(a["edad"], t)}'
         busca = f'{a["agente"]} {a["titulo"]} {a["tarea"]} {motor} {a["modelo"]}'.lower()
         completo = f'{a["agente"]}, {estado}, {motor_modelo}' + (f' — {a["titulo"]}' if a["titulo"] else "")
+        r = auto.resumen(a["agente"])
+        insignia = (t["auto_insignia_en"].format(s=r["segundos"]) if r["estado"] == "pendiente"
+                    else t["auto_insignia_usados"].format(n=r["usados"], max=r["max"])
+                    if r["usados"] and r["estado"] != "off" else "")
         out.append(
             f'<li><button type="button" class="item e-{a["estado"]}" data-p="{e(a["agente"], quote=True)}" '
             f'data-estado="{a["estado"]}" data-rango="{RANGO[a["estado"]]}" data-edad="{a["edad"]}" '
@@ -424,10 +428,23 @@ def lista(idioma):
             f'<i aria-hidden="true"></i><span class="n">{e(a["agente"])}</span>'
             f'<span class="s">{e(estado)}</span>'
             f'<span class="m">{e(motor_modelo)}</span>'
+            + (f'<span class="a">{e(insignia)}</span>' if insignia else '') +
             f'<span class="t">{e(a["titulo"])}</span></button></li>'
         )
     out.append(f'</ul><p id="nada" class="vacio" hidden>{e(t["sin_resultados"])}</p>')
     return "\n".join(out)
+
+
+def auto_html(t, agente):
+    """Valor de la fila «Auto-continuar» de la ficha."""
+    e = html.escape
+    r = auto.resumen(agente)
+    if r["estado"] == "pendiente":
+        return (f'{e(t["auto_en"].format(s=r["segundos"]))} '
+                f'<button type="button" class="b" data-auto-cancelar="{e(agente, quote=True)}">{e(t["auto_cancelar"])}</button>')
+    texto = {"off": t["auto_off"], "tope": t["auto_tope"], "sin_marca": t["auto_sin_marca"],
+             "limite": t["auto_no_limite"], "bloqueo": t["auto_no_bloqueo"]}.get(r["estado"])
+    return e(texto or t["auto_usados"].format(n=r["usados"], max=r["max"]))
 
 
 def ficha(idioma, agente):
@@ -481,6 +498,7 @@ def ficha(idioma, agente):
         clave = "modelo_pendiente" if conf["motor"] in config.MOTORES else "modelo_no_disponible"
         filas.append((t["modelo"], f'<span class="tenue">{e(t[clave])}</span>'))
     filas.append((t["autonomia"], e(t["autonomia_" + conf["autonomia"]])))
+    filas.append((t["auto_titulo"], auto_html(t, agente)))
     u = config.uso(agente) if conf["motor"] in config.MOTORES else {}
     partes = []
     for clave, tope in (("semana", conf["limites"]["semana"]), ("sesion", conf["limites"]["sesion"])):
@@ -918,6 +936,12 @@ def accion(datos):
             lineas = [l for l in r.stderr.strip().splitlines() if l.strip()]
             return 409, (lineas[-1] if lineas else tr("p_fallo", i))[:400]
         return 200, orden
+    if "auto_cancelar" in datos:
+        ag = datos["auto_cancelar"]
+        if not isinstance(ag, str) or not NOMBRE_OK.match(ag) or ag not in proyectos_con_estado():
+            return 404, tr("p_agente_desconocido", i)
+        auto.cancelar(ag)
+        return 200, "cancelado"
     p = datos.get("proyecto")
     if not isinstance(p, str) or p not in proyectos_con_estado() or p not in ventanas_vivas():
         return 404, tr("p_sin_ventana", i)
@@ -933,12 +957,12 @@ def accion(datos):
         return 200, "tecla enviada"
     texto = datos.get("texto")
     if isinstance(texto, str) and texto.strip() and len(texto) <= 8000:
-        limpio = "".join(ch for ch in texto.strip() if ch in "\n\t" or ord(ch) >= 32)
         # Pegado entre corchetes: los saltos de línea llegan como texto, no como envíos.
-        subprocess.run(["tmux", "load-buffer", "-b", "panel-web", "-"], input=limpio, text=True, capture_output=True, timeout=5)
-        subprocess.run(["tmux", "paste-buffer", "-p", "-d", "-b", "panel-web", "-t", destino], capture_output=True, timeout=5)
-        time.sleep(0.3)
-        subprocess.run(["tmux", "send-keys", "-t", destino, "Enter"], capture_output=True, timeout=5)
+        auto.enviar_texto(destino, texto)
+        try:
+            auto.humano(p)
+        except Exception:
+            pass
         return 200, "texto enviado"
     return 400, tr("p_peticion", i)
 
@@ -990,12 +1014,14 @@ border:0;border-left:3px solid transparent;border-radius:6px;background:transpar
 .item .s{order:1;flex:none;font-size:12px;color:var(--cs);white-space:nowrap;font-variant-numeric:tabular-nums}
 .item .m{order:3;flex:none;font-size:12px;color:var(--texto);white-space:nowrap}
 .item .t{order:3;flex:1 1 0;min-width:0;font-size:12px;color:var(--tt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .a{order:3;flex:none;font-size:11px;color:var(--ambar);white-space:nowrap;font-variant-numeric:tabular-nums}
 .item .t::before{content:"— "}
 .item .t:empty{display:none}
 .comodo .item{display:grid;grid-template-columns:14px minmax(0,1fr);grid-template-areas:"i n" "i s" "i m" "i t";padding:8px 10px;gap:1px 8px}
 .comodo .item::after{display:none}
 .comodo .item i{position:static;margin-top:6px;grid-area:i;align-self:start}
 .comodo .item .n{grid-area:n}.comodo .item .s{grid-area:s}.comodo .item .m{grid-area:m}.comodo .item .t{grid-area:t}
+.comodo .item .a{grid-area:auto;grid-column:2}
 .comodo .item .n{font-size:inherit}
 .comodo .item .t::before{content:none}
 .e-lanzando,.e-trabajando{--c:var(--azul)}.e-en_pausa{--c:var(--ambar)}
@@ -1548,6 +1574,9 @@ JS = """
       $('aj-sub').checked=c.subagentes.permitidos;$('aj-submax').value=c.subagentes.max;
       $('aj-submax').disabled=!c.subagentes.permitidos;
       $('aj-semana').value=c.limites.semana;$('aj-sesion').value=c.limites.sesion;
+      $('aj-auto').checked=c.auto_continuar.activo;$('aj-automax').value=c.auto_continuar.max;
+      $('aj-autoespera').value=c.auto_continuar.espera;
+      $('aj-automax').disabled=$('aj-autoespera').disabled=!c.auto_continuar.activo;
       $('aj-pestanas').hidden=!!agente;
       if(!agente){
         $('aj-tope').value=c.tope_revision||0;
@@ -1562,6 +1591,11 @@ JS = """
   $('aviso-carpeta-abrir').addEventListener('click',function(){abrirAjustes(null,'proyectos');});
   ficha.addEventListener('click',function(ev){if(ev.target.closest('[data-ajustes]')&&sel)abrirAjustes(sel);});
   $('aj-sub').addEventListener('change',function(){$('aj-submax').disabled=!$('aj-sub').checked;});
+  $('aj-auto').addEventListener('change',function(){$('aj-automax').disabled=$('aj-autoespera').disabled=!$('aj-auto').checked;});
+  ficha.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-auto-cancelar]');
+    if(b)accion({auto_cancelar:b.dataset.autoCancelar});
+  });
   $('aj-cancelar').addEventListener('click',function(){aj.close();});
   $('aj-carpeta').addEventListener('input',function(){document.querySelector('input[name=aj-cmodo][value=carpeta]').checked=true;});
   $('aj-elegir').addEventListener('click',function(){
@@ -1573,7 +1607,8 @@ JS = """
     ev.preventDefault();ajE.hidden=true;
     var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,
       subagentes:{permitidos:$('aj-sub').checked,max:parseInt($('aj-submax').value,10)||1},
-      limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0}};
+      limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0},
+      auto_continuar:{activo:$('aj-auto').checked,max:parseInt($('aj-automax').value,10)||3,espera:parseInt($('aj-autoespera').value,10)||45}};
     if(!ajAgente){
       c.tope_revision=parseInt($('aj-tope').value,10)||0;
       var cs=estadoCarpeta();
@@ -2120,6 +2155,12 @@ def pagina(idioma):
     </div>
     <p class="tenue">{e(t["limites_ayuda"])}</p>
     <p class="tenue">{e(t["codex_nota"])}</p>
+    <label class="fila"><input type="checkbox" id="aj-auto"> {e(t["auto_activar"])}</label>
+    <div class="par">
+      <label>{e(t["auto_max"])}<input type="number" id="aj-automax" min="1" max="10" step="1"></label>
+      <label>{e(t["auto_espera"])}<input type="number" id="aj-autoespera" min="10" max="600" step="1"></label>
+    </div>
+    <p class="tenue">{e(t["auto_ayuda"])}</p>
     </div>
     <div role="tabpanel" id="pan-proyectos" aria-labelledby="tab-proyectos" hidden>
       <fieldset>
@@ -2259,6 +2300,8 @@ if __name__ == "__main__":
     PUERTO = int(sys.argv[1]) if len(sys.argv) > 1 else int(config.entorno("DIXI_TOWER_PORT", "DIXI_AGENTES_PUERTO", "4310"))
     servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
     print(f"Panel de la torre en http://localhost:{PUERTO}/  (Ctrl-C para detener)")
+    if os.environ.get("DIXI_TOWER_AUTO") != "0":
+        threading.Thread(target=auto.bucle, name="auto-continuar", daemon=True).start()
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

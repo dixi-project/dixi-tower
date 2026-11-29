@@ -130,6 +130,7 @@ Cada agente ocupa dos líneas: su nombre con el estado y la antigüedad, y debaj
 | **Autonomía** | **Supervisada** pregunta antes de editar y antes de comandos fuera de su lista. **Equilibrada** edita sin preguntar y consulta los demás comandos. **Autónoma** pregunta lo mínimo |
 | **Subagentes** | Si el agente puede abrir ayudantes, y cuántos a la vez |
 | **Límites de uso** | Porcentaje del uso semanal y de 5 horas de tu cuenta en el que los agentes se detienen y te avisan. 0 es sin límite |
+| **Auto-continuar** | Apagado por defecto. Con él encendido, la torre escribe un «continúa» a un agente que se detuvo a mitad (ver «Auto-continuar» más abajo). Máximo de continuaciones seguidas (1 a 10, por defecto 3) y espera previa (10 a 600 s, por defecto 45) |
 
 **Proyectos**
 
@@ -248,7 +249,15 @@ Los comandos se ejecutan en tu máquina, con tus permisos. Provienen de lo que e
 
 ![Ajustes del agente](img/es-agent-settings.png)
 
-Los límites y los subagentes aplican de inmediato. El motor y la autonomía aplican la próxima vez que enciendas el agente: detenlo y enciéndelo de nuevo.
+Los límites, los subagentes y el auto-continuar aplican de inmediato. El motor y la autonomía aplican la próxima vez que enciendas el agente: detenlo y enciéndelo de nuevo.
+
+### Auto-continuar
+
+Las reglas de cada agente le piden cerrar **cada** turno con una última línea: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` o `[[dixi:sigo]]`. Con **Auto-continuar** encendido, solo `[[dixi:sigo]]` hace que la torre, pasada la espera, pegue un «continúa» (más Enter) en la sesión del agente, en el idioma con que lo lanzaste. La ficha muestra la cuenta atrás con un botón **Cancelar** (vale para ese turno) y la lista una insignia `↻ 30 s` o `auto 2/3`.
+
+No continúa si el agente pregunta o te necesita, si hay una caja de permiso o de arranque en pantalla, si hay texto tuyo en la caja de entrada, si la guardia bloqueó una orden en el turno, si llegó al límite de uso, si no hay marcador o si pasó el máximo. El contador vuelve a cero con un mensaje tuyo o con un commit nuevo, y nunca pasa de 10 envíos seguidos sin ti. Cada envío y cada rechazo queda en `~/.dixi-tower/auto/registro.log`. Funciona mientras el panel esté encendido; con `DIXI_TOWER_AUTO=0` el panel no arranca el hilo. Con Codex, lo que escribes directamente en su terminal no reinicia el contador (sí un commit o un mensaje desde el panel).
+
+Los agentes que crees después guardan su propia configuración de auto-continuar al lanzarse y no siguen los cambios posteriores de la global; ajústalos por agente en sus Ajustes.
 
 ## 10. Detener, encender de nuevo y eliminar
 

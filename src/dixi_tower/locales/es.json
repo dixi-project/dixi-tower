@@ -220,5 +220,20 @@
   "riesgo_mkfs": "formatea un disco",
   "riesgo_chmod_777": "abre los permisos a todo el mundo",
   "riesgo_ssh": "se conecta a otra máquina",
-  "riesgo_variable_sensible": "usa una variable sensible (PATH, claves o tokens)"
+  "riesgo_variable_sensible": "usa una variable sensible (PATH, claves o tokens)",
+  "auto_titulo": "Auto-continuar",
+  "auto_activar": "Continuar solo cuando el agente se detenga con [[dixi:sigo]]",
+  "auto_max": "Máximo de continuaciones seguidas (1 a 10)",
+  "auto_espera": "Espera antes de continuar, en segundos (10 a 600)",
+  "auto_ayuda": "Solo si el agente cierra su turno con la línea [[dixi:sigo]], con la caja de entrada vacía y sin pedir permiso, preguntar ni tropezar con un límite o un bloqueo. Durante la espera puedes cancelar. El contador se reinicia con un mensaje tuyo o un commit nuevo, y nunca pasa de 10 seguidas sin ti. Funciona mientras el panel esté encendido.",
+  "auto_en": "continuará en {s} s",
+  "auto_usados": "activado · {n}/{max}",
+  "auto_cancelar": "Cancelar",
+  "auto_tope": "tope alcanzado",
+  "auto_off": "desactivado",
+  "auto_sin_marca": "sin marcador: no continúa",
+  "auto_no_limite": "no continúa: límite de uso",
+  "auto_insignia_en": "↻ {s} s",
+  "auto_insignia_usados": "auto {n}/{max}",
+  "auto_no_bloqueo": "no continúa: la guardia bloqueó una orden"
 }
