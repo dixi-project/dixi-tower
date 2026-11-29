@@ -12,7 +12,10 @@
   "selector": {
     "etiqueta": "Idioma",
     "es": "Español",
-    "en": "English"
+    "en": "English",
+    "pt": "Português",
+    "fr": "Français",
+    "de": "Deutsch"
   },
   "meta": {
     "titulo": "Dixi Tower: controla tus agentes de código desde un panel local",
@@ -100,8 +103,8 @@
       "texto": "Además de Claude Code y Codex, cualquier agente que se abra desde una terminal (otro CLI, un modelo local, un guion tuyo) se define como motor en la configuración."
     },
     "idioma": {
-      "titulo": "En español y en inglés",
-      "texto": "El panel, los comandos, la ayuda y las reglas del agente salen en el idioma de tu sistema, o en el que fijes con DIXI_TOWER_LANG."
+      "titulo": "En cinco idiomas",
+      "texto": "El panel, los comandos y la ayuda salen en español, inglés, portugués, francés o alemán: el idioma de tu sistema, o el que fijes con DIXI_TOWER_LANG. Las reglas del agente van en inglés."
     },
     "comparar_texto": "Si ya conoces otras herramientas para orquestar agentes:",
     "comparar_enlace": "ver la comparativa, con fuentes y fecha"
