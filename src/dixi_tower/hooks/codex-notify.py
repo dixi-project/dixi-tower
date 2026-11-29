@@ -15,6 +15,48 @@ import sys
 import time
 
 
+def modelo_del_historial(hilo, sesiones):
+    """Último `turn_context.model` del historial del hilo, o "" si no hay."""
+    if not hilo:
+        return ""
+    archivos = glob.glob(os.path.join(sesiones, "**", f"rollout-*{hilo}.jsonl"), recursive=True)
+    if not archivos:
+        return ""
+    modelo = ""
+    with open(archivos[0], encoding="utf-8", errors="replace") as fh:
+        for linea in fh:
+            if '"turn_context"' not in linea:
+                continue
+            try:
+                m = (json.loads(linea).get("payload") or {}).get("model")
+            except ValueError:
+                continue
+            if isinstance(m, str) and m:
+                modelo = m
+    return modelo
+
+
+def guardar_modelo(home, agente, hilo, sesiones):
+    # Respaldo: el panel saca el modelo del pie de Codex; aquí no se pisa si ya lo dio.
+    ruta = os.path.join(home, "uso", f"{agente}.json")
+    try:
+        uso = json.load(open(ruta, encoding="utf-8"))
+        if not isinstance(uso, dict):
+            uso = {}
+    except Exception:
+        uso = {}
+    if uso.get("modelo") and uso.get("motor") == "codex":
+        return
+    modelo = modelo_del_historial(hilo, sesiones)
+    if not modelo:
+        return
+    uso.update(modelo=modelo, motor="codex")
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    with open(ruta + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump(uso, fh)
+    os.replace(ruta + ".tmp", ruta)
+
+
 def main():
     agente, home = sys.argv[1], sys.argv[2]
     try:
@@ -51,6 +93,8 @@ def main():
     with open(ruta + ".tmp", "w", encoding="utf-8") as fh:
         json.dump(d, fh, ensure_ascii=False, indent=1)
     os.replace(ruta + ".tmp", ruta)
+
+    guardar_modelo(home, agente, hilo, sesiones)
 
     if (os.environ.get("DIXI_TOWER_NOTIFY") or os.environ.get("DIXI_AGENTES_AVISOS") or "1") == "0":
         return
