@@ -1,6 +1,7 @@
 {
   "idioma_nombre": "Português",
   "idioma_etiqueta": "Idioma",
+  "idioma_actual": "Idioma: {nombre}",
   "voz_locale": "pt-BR",
   "titulo_pagina": "Dixi Tower — torre de controle local para agentes de programação",
   "descripcion": "Veja em tempo real os agentes de desenvolvimento locais: no que cada um está trabalhando, a branch, o progresso e a última ação.",

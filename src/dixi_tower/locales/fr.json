@@ -1,6 +1,7 @@
 {
   "idioma_nombre": "Français",
   "idioma_etiqueta": "Langue",
+  "idioma_actual": "Langue : {nombre}",
   "voz_locale": "fr-FR",
   "titulo_pagina": "Dixi Tower — tour de contrôle locale pour agents de programmation",
   "descripcion": "Suis en direct tes agents de développement locaux : sur quoi chacun travaille, sa branche, son avancement et sa dernière action.",
@@ -17,7 +18,7 @@
   "estado_lanzando": "Lancement",
   "estado_trabajando": "En cours",
   "estado_en_pausa": "En pause : tour terminé",
-  "estado_te_necesita": "T'attend",
+  "estado_te_necesita": "A besoin de toi",
   "estado_cerrado": "Fermé",
   "tarea": "Tâche",
   "rama": "Branche",

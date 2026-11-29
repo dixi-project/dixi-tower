@@ -253,5 +253,6 @@
   "auto_no_bloqueo": "not continuing: the guard blocked a command",
   "idioma_nombre": "English",
   "idioma_etiqueta": "Language",
+  "idioma_actual": "Language: {nombre}",
   "voz_locale": "en-US"
 }

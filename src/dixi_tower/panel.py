@@ -2099,8 +2099,7 @@ def pagina(idioma):
         + f">{e(CAT[i]['idioma_nombre'])}</a></li>"
         for i in IDIOMAS
     )
-    selector = (f'<details class="idioma" data-selector-idioma><summary aria-label="{e(t["idioma_etiqueta"], quote=True)}: '
-                f'{e(t["idioma_nombre"], quote=True)}">{idioma.upper()}</summary><ul>{items}</ul></details>')
+    selector = (f'<details class="idioma" data-selector-idioma><summary aria-label="{e(t["idioma_actual"].replace("{nombre}", t["idioma_nombre"]), quote=True)}">{idioma.upper()}</summary><ul>{items}</ul></details>')
     opciones = "".join(f'<option value="{v}">{e(t["orden_" + v])}</option>' for v in ("atencion", "nombre", "reciente"))
     op_motor = "".join(f'<option value="{m}">{e(nombre_motor(t, m))}</option>' for m in config.motores_disponibles())
     op_autonomia = "".join(f'<option value="{a}">{e(t["autonomia_" + a])}</option>' for a in config.AUTONOMIAS)

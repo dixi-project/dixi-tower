@@ -253,5 +253,6 @@
   "auto_no_bloqueo": "no continúa: la guardia bloqueó una orden",
   "idioma_nombre": "Español",
   "idioma_etiqueta": "Idioma",
+  "idioma_actual": "Idioma: {nombre}",
   "voz_locale": "es-ES"
 }
