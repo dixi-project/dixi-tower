@@ -47,6 +47,8 @@ jobs:
         run: python3 -m unittest discover -s tests/propuestos
       - name: Terminal propia por agente y comandos propuestos
         run: tests/terminal.sh
+      - name: Terminal lateral plegable (estructura, accesibilidad, CSS y JS)
+        run: tests/terminal-lateral.sh
       - name: Construir el paquete
         run: uv build
       - name: Prueba de humo contra el wheel instalado
