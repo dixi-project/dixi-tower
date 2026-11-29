@@ -112,6 +112,8 @@ Abre **http://localhost:4310/**. Se abre en el idioma de tu navegador; cámbialo
 
 La columna izquierda es tu lista de agentes; a la derecha está el agente elegido. El panel solo escucha en tu propia máquina. Sin agentes, la lista te invita a pulsar **＋ Nuevo agente**.
 
+Cada agente ocupa dos líneas: su nombre con el estado y la antigüedad, y debajo «motor · modelo» (por ejemplo, `Claude Code · Opus 5.5`) con el título de la tarea. El modelo es el que usa el agente en ese momento, también si lo cambias con `/model`; aparece tras el primer turno y la ficha lo muestra en la fila **Modelo**. El botón **Cómoda** (arriba, junto a **Configuración**) alterna entre la lista compacta, que cabe sin desplazarse con unas 14 filas o más, y la cómoda, con una línea por dato; la torre recuerda tu elección.
+
 ## 3. Fijar tus valores de partida
 
 **Configuración**, en la columna izquierda, fija los valores con los que nace cada agente nuevo. Tiene tres pestañas (se recorren con las flechas del teclado): **Agentes**, **Proyectos** y **Tareas**.
@@ -128,6 +130,7 @@ La columna izquierda es tu lista de agentes; a la derecha está el agente elegid
 | **Autonomía** | **Supervisada** pregunta antes de editar y antes de comandos fuera de su lista. **Equilibrada** edita sin preguntar y consulta los demás comandos. **Autónoma** pregunta lo mínimo |
 | **Subagentes** | Si el agente puede abrir ayudantes, y cuántos a la vez |
 | **Límites de uso** | Porcentaje del uso semanal y de 5 horas de tu cuenta en el que los agentes se detienen y te avisan. 0 es sin límite |
+| **Auto-continuar** | Apagado por defecto. Con él encendido, la torre escribe un «continúa» a un agente que se detuvo a mitad (ver «Auto-continuar» más abajo). Máximo de continuaciones seguidas (1 a 10, por defecto 3) y espera previa (10 a 600 s, por defecto 45) |
 
 **Proyectos**
 
@@ -156,6 +159,7 @@ Pulsa **＋ Nuevo agente**.
 ![Nuevo agente](img/es-new-agent.png)
 
 1. **Proyecto**: elige un repositorio de tu carpeta de proyectos. Si el tuyo está en otro sitio, elige **Otra carpeta (ruta)…**, escribe la ruta absoluta de la carpeta o pulsa **Elegir…**. Puede ser la raíz de un repositorio git o una carpeta sin git: en ese caso el formulario avisa de que Dixi Tower iniciará git en ella y hará un commit inicial con lo que contenga (respeta tu `.gitignore` y deja fuera `.env`, llaves y dependencias; hasta 5 000 archivos). Si estás dentro de un repositorio, usa su raíz; no se aceptan tu carpeta personal, carpetas del sistema ni la carpeta de datos. Si pusiste **Ninguna** en Configuración › Proyectos, el formulario pide solo la ruta.
+   Los proyectos con agentes abiertos salen primero, en el grupo **Con agentes abiertos**, con su número (`mi-app — 2 abiertos`); el resto, en **Otros proyectos**. Puedes abrir varios agentes en el mismo proyecto: cada uno trabaja en su propia rama y worktree, pero no pongas dos sobre la misma tarea.
 2. **Instrucción**: lo que quieres que haga, con tus palabras.
 3. **Motor** y **Autonomía**: arrancan con tus valores de partida; cámbialos para este agente si quieres.
 4. **Lanzar agente**.
@@ -231,9 +235,11 @@ Escribe en la caja bajo la consola y pulsa **Enter** para enviar (**Shift+Enter*
 
 **Terminal** (en la barra de la consola) abre una terminal propia de ese agente, en la carpeta de trabajo (worktree) donde él trabaja. Es una ventana de tmux más, llamada `~<agente>`, con tu shell de login y sin las variables del agente. No es un agente: no aparece en la lista ni en `dixi-tower status`. Funciona también con el agente detenido. **Detener** el agente no la cierra; **eliminarlo** sí. Reiniciar el panel la conserva. **Cerrar terminal** (con confirmación) la cierra; si la shell termina por su cuenta, aparece «Terminal cerrada» con **Abrir**.
 
+- **Panel lateral.** La terminal vive en un panel a la derecha, junto a la consola del agente (en pantallas estrechas se superpone). **Plegar** (o **Esc** dentro del panel) lo recoge en una pestaña vertical «Terminal» sin cerrar la terminal ni cancelar la cola; la pestaña muestra cuántos comandos hay propuestos. Arrastra el borde izquierdo del panel, o usa **←**/**→** (con **Mayús** salta más; **Inicio** y **Fin** van al mínimo y al máximo), para cambiar su ancho. El navegador recuerda el ancho y si lo dejaste abierto; al recordarlo solo consulta la terminal, nunca crea una nueva: si no existe verás «Terminal cerrada» con **Abrir**.
 - **Comandos propuestos.** Cuando el último mensaje del agente propone comandos, aparece **Ejecutar en una terminal (N)**. Abre la terminal y muestra la lista con el texto exacto de cada comando. Nada se ejecuta sin que lo marques y pulses **Ejecutar seleccionados**; las casillas vienen desmarcadas. **Marcar todos salvo los de riesgo** nunca marca los que tocan borrado, `sudo`, despliegues, empujes forzados de git, SQL destructivo, etc. (llevan una insignia «Riesgo: …» y, si los eliges, hay que confirmar una segunda vez).
 - **Cola.** Los comandos se envían de uno en uno: el panel espera a que la terminal quede libre antes del siguiente. «Libre» significa que el proceso en primer plano es la propia shell; si lanzaste un script con `source` o una subshell, la terminal puede verse libre aunque siga trabajando. **Cancelar cola** la detiene. Si un comando falla, los siguientes se envían igualmente.
-- **Los que no se ejecutan solos.** Los de varias líneas (heredocs, bucles) se muestran para que los copies tú; los que traen valores por completar (`<numero>`) tienen **Copiar al campo**, que los pasa a la caja de la terminal para editarlos.
+- **Los que no se ejecutan solos.** Los de varias líneas (heredocs, bucles) o con comillas sin cerrar se muestran para que los copies tú; los que traen valores por completar (`<numero>`) tienen **Copiar al campo**, que los pasa a la caja de la terminal para editarlos.
+- **Misma shell.** Todos los comandos van a la misma shell: las variables que fija un paso (`ZONE=$(...)`) sirven en el siguiente.
 - **Escribir tú.** La caja de la terminal envía una línea; **Enter**, **Ctrl+C**, **Ctrl+D**, **↑** y **↓** mandan esas teclas.
 
 Los comandos se ejecutan en tu máquina, con tus permisos. Provienen de lo que el agente escribió, que puede incluir texto de páginas web o archivos: léelos antes de ejecutarlos.
@@ -244,7 +250,15 @@ Los comandos se ejecutan en tu máquina, con tus permisos. Provienen de lo que e
 
 ![Ajustes del agente](img/es-agent-settings.png)
 
-Los límites y los subagentes aplican de inmediato. El motor y la autonomía aplican la próxima vez que enciendas el agente: detenlo y enciéndelo de nuevo.
+Los límites, los subagentes y el auto-continuar aplican de inmediato. El motor y la autonomía aplican la próxima vez que enciendas el agente: detenlo y enciéndelo de nuevo.
+
+### Auto-continuar
+
+Las reglas de cada agente le piden cerrar **cada** turno con una última línea: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` o `[[dixi:sigo]]`. Con **Auto-continuar** encendido, solo `[[dixi:sigo]]` hace que la torre, pasada la espera, pegue un «continúa» (más Enter) en la sesión del agente, en el idioma con que lo lanzaste. La ficha muestra la cuenta atrás con un botón **Cancelar** (vale para ese turno) y la lista una insignia `↻ 30 s` o `auto 2/3`.
+
+No continúa si el agente pregunta o te necesita, si hay una caja de permiso o de arranque en pantalla, si hay texto tuyo en la caja de entrada, si la guardia bloqueó una orden en el turno, si llegó al límite de uso, si no hay marcador o si pasó el máximo. El contador vuelve a cero con un mensaje tuyo o con un commit nuevo, y nunca pasa de 10 envíos seguidos sin ti. Cada envío y cada rechazo queda en `~/.dixi-tower/auto/registro.log`. Funciona mientras el panel esté encendido; con `DIXI_TOWER_AUTO=0` el panel no arranca el hilo. Con Codex, lo que escribes directamente en su terminal no reinicia el contador (sí un commit o un mensaje desde el panel).
+
+Los agentes que crees después guardan su propia configuración de auto-continuar al lanzarse y no siguen los cambios posteriores de la global; ajústalos por agente en sus Ajustes.
 
 ## 10. Detener, encender de nuevo y eliminar
 

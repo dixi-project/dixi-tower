@@ -114,6 +114,8 @@ Open **http://localhost:4310/**. It opens in your browser's language; switch wit
 
 The left column is your list of agents; the right side shows the selected agent. The panel only listens on your own machine.
 
+Each agent takes two lines: its name with its status and age, and below it "engine · model" (for example `Claude Code · Opus 5.5`) with the task title. The model is the one the agent is using right now, including after a `/model` change; it appears after the first turn and the agent's details show it in the **Model** row. The **Comfortable** button (at the top, next to **Settings**) switches between the compact list, which fits 14 or more rows without scrolling, and the comfortable one, with one line per item; the tower remembers your choice.
+
 ## 3. Set your defaults
 
 **Settings** in the left column sets the values every new agent starts with. It has three tabs (move between them with the arrow keys): **Agents**, **Projects** and **Tasks**.
@@ -130,6 +132,7 @@ The left column is your list of agents; the right side shows the selected agent.
 | **Autonomy** | **Supervised** asks before editing and before commands outside its list. **Balanced** edits without asking and checks in for other commands. **Autonomous** asks as little as possible |
 | **Subagents** | Whether the agent may open helpers, and how many at once |
 | **Usage limits** | Percentage of your account's weekly and 5-hour usage at which agents stop and tell you. 0 means no limit |
+| **Auto-continue** | Off by default. When on, the tower types a "continue" to an agent that stopped midway (see "Auto-continue" below). Maximum consecutive continuations (1 to 10, default 3) and the wait before sending (10 to 600 s, default 45) |
 
 **Projects**
 
@@ -158,6 +161,7 @@ Press **＋ New agent**.
 ![New agent](img/en-new-agent.png)
 
 1. **Project**: pick a repository from your projects folder. If yours is elsewhere, choose **Another folder (path)…**, type the absolute path of the folder or press **Choose…**. It can be the root of a git repository or a folder without git: in that case the form warns that Dixi Tower will start git in it and make an initial commit with its contents (it respects your `.gitignore` and leaves out `.env`, keys and dependencies; up to 5,000 files). If you are inside a repository, use its root; your home folder, system folders and the data folder are not accepted. If you chose **None** in Settings › Projects, the form asks only for the path.
+   Projects with open agents come first, in the **With open agents** group, with their count (`my-app — 2 open`); the rest are under **Other projects**. You can open several agents on the same project: each works on its own branch and worktree, but don't put two on the same task.
 2. **Instruction**: what you want done, in your own words.
 3. **Engine** and **Autonomy**: they start with your defaults; change them for this agent if you like.
 4. **Launch agent**.
@@ -233,9 +237,11 @@ Type in the box under the console and press **Enter** to send (**Shift+Enter** a
 
 **Terminal** (in the console bar) opens a terminal of its own for that agent, in the working folder (worktree) where the agent works. It is one more tmux window, named `~<agent>`, running your login shell without the agent's variables. It is not an agent: it does not show up in the list or in `dixi-tower status`. It also works while the agent is stopped. **Stopping** the agent does not close it; **deleting** the agent does. Restarting the panel keeps it. **Close terminal** (with confirmation) closes it; if the shell exits on its own, you will see "Terminal closed" with **Open**.
 
+- **Side panel.** The terminal lives in a panel on the right, next to the agent's console (on narrow screens it overlays it). **Collapse** (or **Esc** inside the panel) tucks it into a vertical "Terminal" tab without closing the terminal or cancelling the queue; the tab shows how many commands are proposed. Drag the panel's left edge, or use **←**/**→** (**Shift** jumps further; **Home** and **End** go to the minimum and maximum), to change its width. The browser remembers the width and whether you left it open; restoring it only looks at the terminal and never creates a new one: if none exists you will see "Terminal closed" with **Open**.
 - **Proposed commands.** When the agent's last message proposes commands, **Run in a terminal (N)** appears. It opens the terminal and lists each command with its exact text. Nothing runs unless you tick it and press **Run selected**; the boxes start unticked. **Select all except risky ones** never ticks those involving deletion, `sudo`, deployments, forced git pushes, destructive SQL, and so on (they carry a "Risk: …" badge and, if you pick them, you must confirm a second time).
 - **Queue.** Commands are sent one at a time: the panel waits for the terminal to be free before the next one. "Free" means the foreground process is the shell itself; a script run with `source` or inside a subshell can look free while it is still working. **Cancel queue** stops it. If a command fails, the next ones are still sent.
-- **Ones that do not run by themselves.** Multi-line commands (heredocs, loops) are shown for you to copy yourself; those with values to fill in (`<number>`) have **Copy to field**, which moves them to the terminal's input box so you can edit them.
+- **Ones that do not run by themselves.** Multi-line commands (heredocs, loops) and those with unclosed quotes are shown for you to copy yourself; those with values to fill in (`<number>`) have **Copy to field**, which moves them to the terminal's input box so you can edit them.
+- **Same shell.** All commands go to the same shell: variables set by one step (`ZONE=$(...)`) are available in the next.
 - **Type your own.** The terminal's input sends one line; **Enter**, **Ctrl+C**, **Ctrl+D**, **↑** and **↓** send those keys.
 
 Commands run on your machine, with your permissions. They come from what the agent wrote, which may include text from web pages or files: read them before running them.
@@ -246,7 +252,15 @@ Commands run on your machine, with your permissions. They come from what the age
 
 ![Agent settings](img/en-agent-settings.png)
 
-Limits and subagents apply right away. Engine and autonomy apply the next time you turn the agent on: stop it and turn it back on.
+Limits, subagents and auto-continue apply right away. Engine and autonomy apply the next time you turn the agent on: stop it and turn it back on.
+
+### Auto-continue
+
+Each agent's rules ask it to end **every** turn with a final line: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` or `[[dixi:sigo]]`. With **Auto-continue** on, only `[[dixi:sigo]]` makes the tower, after the wait, paste a "continue" (plus Enter) into the agent's session, in the language you launched it with. The detail card shows the countdown with a **Cancel** button (it applies to that turn) and the list shows a `↻ 30 s` or `auto 2/3` badge.
+
+It does not continue if the agent asks or needs you, if a permission or startup box is on screen, if there is text of yours in the input box, if the guard blocked a command during the turn, if the usage limit was reached, if there is no marker or if the maximum was hit. The counter resets with a message from you or a new commit, and never goes past 10 sends in a row without you. Every send and every refusal is logged in `~/.dixi-tower/auto/registro.log`. It works while the panel is running; with `DIXI_TOWER_AUTO=0` the panel does not start the thread. With Codex, what you type directly into its terminal does not reset the counter (a commit or a message from the panel does).
+
+Agents you create later store their own auto-continue settings when launched and do not follow later changes to the global ones; adjust them per agent in their Settings.
 
 ## 10. Stop, turn back on and delete
 

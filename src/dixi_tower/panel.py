@@ -23,11 +23,14 @@ import re
 import secrets
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
+import auto
 import carpeta as revision
 import config
 import propuestos
@@ -51,6 +54,29 @@ def sesion():
 
 def nombre_motor(t, motor):
     return t.get("motor_" + motor, motor)
+
+
+MODELO_VALIDO = re.compile(r"^[\w .:/()+-]{1,40}$")
+
+
+def limpiar_modelo(valor):
+    """Modelo apto para mostrar: sin el prefijo «Claude » y de 32 caracteres como máximo."""
+    if not isinstance(valor, str) or not MODELO_VALIDO.match(valor.strip()):
+        return ""
+    valor = valor.strip()
+    if valor.startswith("Claude ") and len(valor) > 7:
+        valor = valor[7:]
+    return valor[:32].strip()
+
+
+def modelo_de(agente, motor):
+    """Modelo que reportó la sesión del agente; "" si no hay o es de otro motor."""
+    if motor not in config.MOTORES:
+        return ""
+    u = config.uso(agente)
+    if (u.get("motor") or "claude") != motor:
+        return ""
+    return limpiar_modelo(u.get("modelo"))
 
 IDIOMAS = ("es", "en")
 COLUMNAS, FILAS = 140, 45
@@ -131,6 +157,23 @@ def ventanas_vivas():
 
 def proyectos_con_estado():
     return {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(HOME_AG, "estado", "*.json"))}
+
+
+def abiertos_por_proyecto():
+    """{proyecto: n} de agentes abiertos: con estado legible, en carpetas() y con ventana tmux viva."""
+    vivas, validos, cuenta = ventanas_vivas(), set(carpetas()), Counter()
+    for f in glob.glob(os.path.join(HOME_AG, "estado", "*.json")):
+        agente = os.path.basename(f)[:-5]
+        if agente not in vivas:
+            continue
+        try:
+            with open(f, encoding="utf-8") as fh:
+                proyecto = json.load(fh).get("proyecto")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(proyecto, str) and proyecto in validos:
+            cuenta[proyecto] += 1
+    return cuenta
 
 
 # ── Colores de la terminal: secuencias ANSI → HTML ─────────────────────────
@@ -254,7 +297,7 @@ def estado_por_pantalla(agente):
 
 # Avisos de Claude Code antes de su primer hook (confiar en la carpeta, aceptar
 # condiciones): sin esto el panel lo dejaría en «lanzando» mientras te espera.
-CLAUDE_ARRANQUE = ("Yes, I trust this folder", "Enter to confirm", "Do you trust the files in this folder?")
+CLAUDE_ARRANQUE = auto.CLAUDE_ARRANQUE
 
 
 def espera_al_arrancar(agente, pantalla=None):
@@ -264,8 +307,7 @@ def espera_al_arrancar(agente, pantalla=None):
 
 
 # Textos con los que Codex pide una respuesta de la persona.
-CODEX_ESPERA = ("Would you like to run the following command?", "Would you like to make the following edits?",
-                "Press enter to confirm or esc to cancel", "Trust this folder?", "enter continue · esc")
+CODEX_ESPERA = auto.CODEX_ESPERA
 
 
 def estado_codex(agente, pantalla=None):
@@ -277,16 +319,40 @@ def estado_codex(agente, pantalla=None):
     cola = "\n".join(pantalla.splitlines()[-30:])
     _, quieta = estado_por_pantalla(agente)
     sesion_5h, semana = re.search(r"5h (\d+)% left", cola), re.search(r"weekly (\d+)%", cola)
-    if sesion_5h or semana:
-        uso = {"actualizado": time.time()}
+    modelo = ""
+    for linea in reversed(cola.splitlines()):
+        if "· Ready ·" in linea or "· Working ·" in linea or re.search(r"5h \d+% left", linea):
+            primero = linea.split(" · ", 1)[0].strip()
+            if " · " in linea and "%" not in primero and primero not in ("Ready", "Working"):
+                modelo = limpiar_modelo(primero)
+            break
+    if sesion_5h or semana or modelo:
+        uso = {"actualizado": time.time(), "motor": "codex"}
         if sesion_5h:
             uso["sesion"] = 100 - int(sesion_5h.group(1))
         if semana:
             uso["semana"] = 100 - int(semana.group(1))
+        if modelo:
+            uso["modelo"] = modelo
+        carpeta = os.path.join(HOME_AG, "uso")
+        ruta = os.path.join(carpeta, f"{agente}.json")
         try:
-            os.makedirs(os.path.join(HOME_AG, "uso"), exist_ok=True)
-            with open(os.path.join(HOME_AG, "uso", f"{agente}.json"), "w", encoding="utf-8") as fh:
-                json.dump(uso, fh)
+            os.makedirs(carpeta, exist_ok=True)
+            previo = config.uso(agente)
+            if previo.get("motor") != "codex":
+                previo = {}       # uso de otro motor: no se arrastra
+            previo.update(uso)
+            fd, tmp = tempfile.mkstemp(dir=carpeta, suffix=".tmp")
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                    json.dump(previo, fh)
+                os.replace(tmp, ruta)
+            except BaseException:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+                raise
         except OSError:
             pass
     if any(p in cola for p in CODEX_ESPERA):
@@ -328,7 +394,8 @@ def ligero():
             "tarea": d.get("tarea") or "",
             "rama": d.get("rama") or "",
             "worktree": d.get("worktree") or "",
-            "motor": (d.get("config") or {}).get("motor") or "claude",
+            "motor": motor,
+            "modelo": modelo_de(ag, motor),
             "edad": edad,
         })
     agentes.sort(key=lambda a: (RANGO[a["estado"]], -a["edad"], a["agente"]))
@@ -362,13 +429,24 @@ def lista(idioma):
         out.append(f'<button type="button" class="chip e-{clase}" data-filtro="{filtro}" aria-pressed="false"><b>{n}</b> {e(t[clave])}</button>')
     out.append("</div><ul>")
     for a in agentes:
-        busca = f'{a["agente"]} {a["titulo"]} {a["tarea"]}'.lower()
+        motor = nombre_motor(t, a["motor"])
+        motor_modelo = f'{motor} · {a["modelo"]}' if a["modelo"] else motor
+        estado = f'{t["estado_" + a["estado"]]} · {hace(a["edad"], t)}'
+        busca = f'{a["agente"]} {a["titulo"]} {a["tarea"]} {motor} {a["modelo"]}'.lower()
+        completo = f'{a["agente"]}, {estado}, {motor_modelo}' + (f' — {a["titulo"]}' if a["titulo"] else "")
+        r = auto.resumen(a["agente"])
+        insignia = (t["auto_insignia_en"].format(s=r["segundos"]) if r["estado"] == "pendiente"
+                    else t["auto_insignia_usados"].format(n=r["usados"], max=r["max"])
+                    if r["usados"] and r["estado"] != "off" else "")
         out.append(
             f'<li><button type="button" class="item e-{a["estado"]}" data-p="{e(a["agente"], quote=True)}" '
             f'data-estado="{a["estado"]}" data-rango="{RANGO[a["estado"]]}" data-edad="{a["edad"]}" '
-            f'data-nombre="{e(a["agente"].lower(), quote=True)}" data-busca="{e(busca, quote=True)}">'
+            f'data-nombre="{e(a["agente"].lower(), quote=True)}" data-busca="{e(busca, quote=True)}" '
+            f'title="{e(completo, quote=True)}">'
             f'<i aria-hidden="true"></i><span class="n">{e(a["agente"])}</span>'
-            f'<span class="s">{e(t["estado_" + a["estado"]])} · {e(hace(a["edad"], t))} · {e(nombre_motor(t, a["motor"]))}</span>'
+            f'<span class="s">{e(estado)}</span>'
+            f'<span class="m">{e(motor_modelo)}</span>'
+            + (f'<span class="a">{e(insignia)}</span>' if insignia else '') +
             f'<span class="t">{e(a["titulo"])}</span></button></li>'
         )
     out.append(f'</ul><p id="nada" class="vacio" hidden>{e(t["sin_resultados"])}</p>')
@@ -393,6 +471,18 @@ def autonomia_de_sesion(agente):
         return None
     m = re.search(r"--permission-mode (\w+)", texto)
     return {"manual": "supervisada", "acceptEdits": "equilibrada", "auto": "autonoma"}.get(m.group(1)) if m else None
+
+
+def auto_html(t, agente):
+    """Valor de la fila «Auto-continuar» de la ficha."""
+    e = html.escape
+    r = auto.resumen(agente)
+    if r["estado"] == "pendiente":
+        return (f'{e(t["auto_en"].format(s=r["segundos"]))} '
+                f'<button type="button" class="b" data-auto-cancelar="{e(agente, quote=True)}">{e(t["auto_cancelar"])}</button>')
+    texto = {"off": t["auto_off"], "tope": t["auto_tope"], "sin_marca": t["auto_sin_marca"],
+             "limite": t["auto_no_limite"], "bloqueo": t["auto_no_bloqueo"]}.get(r["estado"])
+    return e(texto or t["auto_usados"].format(n=r["usados"], max=r["max"]))
 
 
 def ficha(idioma, agente):
@@ -439,11 +529,18 @@ def ficha(idioma, agente):
         filas.append((t["pr"], f'<span class="tenue">{e(t["pr_ninguno"])}</span>'))
     conf = config.de_agente(agente)
     filas.append((t["motor"], e(nombre_motor(t, conf["motor"]))))
+    modelo = modelo_de(agente, conf["motor"])
+    if modelo:
+        filas.append((t["modelo"], e(modelo)))
+    else:
+        clave = "modelo_pendiente" if conf["motor"] in config.MOTORES else "modelo_no_disponible"
+        filas.append((t["modelo"], f'<span class="tenue">{e(t[clave])}</span>'))
     sesion = autonomia_de_sesion(agente) if a["viva"] else None
     if sesion and sesion != conf["autonomia"]:
         filas.append((t["autonomia"], f'<span class="alerta">{e(t["autonomia_pendiente"].format(nueva=t["autonomia_" + conf["autonomia"]], sesion=t["autonomia_" + sesion]))}</span>'))
     else:
         filas.append((t["autonomia"], e(t["autonomia_" + conf["autonomia"]])))
+    filas.append((t["auto_titulo"], auto_html(t, agente)))
     u = config.uso(agente) if conf["motor"] in config.MOTORES else {}
     partes = []
     for clave, tope in (("semana", conf["limites"]["semana"]), ("sesion", conf["limites"]["sesion"])):
@@ -709,9 +806,20 @@ def validar_ruta(ruta, i):
 
 
 def opciones_proyecto(idioma):
-    e = html.escape
-    return (f'<option value="">{e(CAT[idioma]["elige_proyecto"])}</option>'
-            + "".join(f'<option value="{e(n, quote=True)}">{e(n)}</option>' for n in carpetas()))
+    e, t = html.escape, CAT[idioma]
+    nombres, abiertos = carpetas(), abiertos_por_proyecto()
+    opcion = lambda n, texto: f'<option value="{e(n, quote=True)}">{e(texto)}</option>'
+    cabeza = opcion("", t["elige_proyecto"])
+    if not abiertos:
+        return cabeza + "".join(opcion(n, n) for n in nombres)
+    def etiqueta(n):
+        cuantos = t["n_abiertos_uno" if abiertos[n] == 1 else "n_abiertos_varios"].replace("{n}", str(abiertos[n]))
+        return t["n_opcion_abiertos"].replace("{nombre}", n).replace("{n}", cuantos)
+    con = [n for n in nombres if abiertos[n]]
+    otros = [n for n in nombres if not abiertos[n]]
+    grupo = lambda rotulo, ops: f'<optgroup label="{e(rotulo, quote=True)}">{"".join(ops)}</optgroup>'
+    return (cabeza + grupo(t["n_grupo_abiertos"], [opcion(n, etiqueta(n)) for n in con])
+            + (grupo(t["n_grupo_otros"], [opcion(n, n) for n in otros]) if otros else ""))
 
 
 def opciones_tarea(idioma, repo):
@@ -881,6 +989,12 @@ def accion(datos):
             lineas = [l for l in r.stderr.strip().splitlines() if l.strip()]
             return 409, (lineas[-1] if lineas else tr("p_fallo", i))[:400]
         return 200, orden
+    if "auto_cancelar" in datos:
+        ag = datos["auto_cancelar"]
+        if not isinstance(ag, str) or not NOMBRE_OK.match(ag) or ag not in proyectos_con_estado():
+            return 404, tr("p_agente_desconocido", i)
+        auto.cancelar(ag)
+        return 200, "cancelado"
     p = datos.get("proyecto")
     if not isinstance(p, str) or p not in proyectos_con_estado() or p not in ventanas_vivas():
         return 404, tr("p_sin_ventana", i)
@@ -896,12 +1010,12 @@ def accion(datos):
         return 200, "tecla enviada"
     texto = datos.get("texto")
     if isinstance(texto, str) and texto.strip() and len(texto) <= 8000:
-        limpio = "".join(ch for ch in texto.strip() if ch in "\n\t" or ord(ch) >= 32)
         # Pegado entre corchetes: los saltos de línea llegan como texto, no como envíos.
-        subprocess.run(["tmux", "load-buffer", "-b", "panel-web", "-"], input=limpio, text=True, capture_output=True, timeout=5)
-        subprocess.run(["tmux", "paste-buffer", "-p", "-d", "-b", "panel-web", "-t", destino], capture_output=True, timeout=5)
-        time.sleep(0.3)
-        subprocess.run(["tmux", "send-keys", "-t", destino, "Enter"], capture_output=True, timeout=5)
+        auto.enviar_texto(destino, texto)
+        try:
+            auto.humano(p)
+        except Exception:
+            pass
         return 200, "texto enviado"
     return 400, tr("p_peticion", i)
 
@@ -916,35 +1030,61 @@ CSS = """
 html,body{height:100%}
 body{margin:0;background:var(--fondo);color:var(--texto);
 font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.app{display:grid;grid-template-columns:330px minmax(0,1fr);height:100vh}
+.app{display:grid;grid-template-columns:330px minmax(0,1fr) auto;height:100vh}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--borde)}
-.marca{padding:16px 16px 10px}
-h1{margin:0;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
-.marca p{margin:2px 0 0;color:var(--tenue);font-size:12.5px}
-.controles{display:grid;gap:8px;padding:0 16px 12px}
-input[type=search],input[type=text],input[type=url],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;
-background:var(--fondo);color:var(--texto);font:13.5px/1.4 inherit;font-family:inherit}
-.controles label{display:grid;gap:3px;color:var(--tenue);font-size:12px}
-#lado{flex:1;min-height:0;overflow-y:auto;padding:0 8px 12px;border-top:1px solid var(--borde)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 8px 10px}
-.chip{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--borde);background:transparent;color:var(--texto);cursor:pointer}
+.marca{padding:10px 12px 6px}
+h1{margin:0;font-size:16px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.marca p{margin:0;color:var(--tenue);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.controles{display:grid;gap:6px;padding:0 12px 8px}
+.cr{display:flex;gap:6px;align-items:stretch}
+.cr input,.cr .ord{min-height:28px}
+.cr input[type=search]{flex:1 1 0;min-width:0}
+.cr .ord{flex:0 0 auto;display:block;width:42%}
+.cr .ord select{height:100%}
+.cr button.b{min-height:28px;white-space:nowrap}
+.cr .primario{flex:1 1 auto;padding:5px 10px}
+.cr #abrir-config{padding:5px 10px}
+#densidad{min-width:28px;padding:5px 8px;line-height:1.2}
+input[type=search],input[type=text],input[type=url],select,textarea{width:100%;padding:5px 8px;border:1px solid var(--borde);border-radius:6px;
+background:var(--fondo);color:var(--texto);font:13px/1.4 inherit;font-family:inherit}
+#lado{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:0 8px 12px;border-top:1px solid var(--borde)}
+.chips{display:flex;flex-wrap:nowrap;gap:4px;padding:6px 4px 6px;overflow-x:auto;scrollbar-width:thin}
+.chip{flex:0 0 auto;white-space:nowrap;min-height:24px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--borde);background:transparent;color:var(--texto);cursor:pointer}
 .chip b{color:var(--c,var(--texto));font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{background:var(--elegido);border-color:var(--azul)}
-#lado ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.item{display:grid;grid-template-columns:14px minmax(0,1fr);gap:1px 8px;width:100%;text-align:left;padding:8px 10px;
-border:0;border-left:3px solid transparent;border-radius:6px;background:transparent;color:var(--texto);cursor:pointer;font:inherit}
+#lado ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.item{--cs:color-mix(in srgb,var(--c) 70%,var(--texto));--tt:color-mix(in srgb,var(--tenue) 70%,var(--texto));
+display:flex;flex-wrap:wrap;position:relative;
+gap:1px 8px;align-items:center;width:100%;min-height:42px;text-align:left;padding:4px 10px 4px 28px;
+border:0;border-left:3px solid transparent;border-radius:6px;background:transparent;color:var(--texto);cursor:pointer;font:inherit;line-height:1.3}
 .item:hover{background:var(--fondo)}
+.item:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
 .item[aria-current=true]{background:var(--elegido);border-left-color:var(--azul)}
-.item i{grid-row:1/4;width:9px;height:9px;border-radius:50%;background:var(--c);margin-top:6px}
-.item .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .s{font-size:12px;color:var(--c)}
-.item .t{font-size:12px;color:var(--tenue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item i{position:absolute;left:8px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.item::after{content:'';order:2;flex:0 0 100%;height:0}
+.item .n{order:1;flex:1 1 0;min-width:0;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .s{order:1;flex:none;font-size:12px;color:var(--cs);white-space:nowrap;font-variant-numeric:tabular-nums}
+.item .m{order:3;flex:none;font-size:12px;color:var(--texto);white-space:nowrap}
+.item .t{order:3;flex:1 1 0;min-width:0;font-size:12px;color:var(--tt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .a{order:3;flex:none;font-size:11px;color:var(--ambar);white-space:nowrap;font-variant-numeric:tabular-nums}
+.item .t::before{content:"— "}
+.item .t:empty{display:none}
+.comodo .item{display:grid;grid-template-columns:14px minmax(0,1fr);grid-template-areas:"i n" "i s" "i m" "i t";padding:8px 10px;gap:1px 8px}
+.comodo .item::after{display:none}
+.comodo .item i{position:static;margin-top:6px;grid-area:i;align-self:start}
+.comodo .item .n{grid-area:n}.comodo .item .s{grid-area:s}.comodo .item .m{grid-area:m}.comodo .item .t{grid-area:t}
+.comodo .item .a{grid-area:auto;grid-column:2}
+.comodo .item .n{font-size:inherit}
+.comodo .item .t::before{content:none}
 .e-lanzando,.e-trabajando{--c:var(--azul)}.e-en_pausa{--c:var(--ambar)}
 .e-te_necesita{--c:var(--rojo)}.e-cerrado{--c:var(--gris)}
 .e-trabajando i,.e-lanzando i{animation:pulso 1.6s ease-in-out infinite}
 @keyframes pulso{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){i{animation:none!important}}
-.pie{padding:10px 16px;border-top:1px solid var(--borde);color:var(--tenue);font-size:12px;display:grid;gap:4px}
+.pie{padding:5px 12px;border-top:1px solid var(--borde);color:var(--tenue);font-size:11.5px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.pie .at{display:none}
+.comodo .pie .at{display:inline}
 .pie a{color:var(--azul);text-decoration:none}
 .pie nav a[aria-current]{color:var(--texto);font-weight:600}
 main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px 18px 14px}
@@ -1027,8 +1167,18 @@ dialog fieldset{border:0;padding:0;margin:14px 0 0}dialog legend{padding:0;font-
 dialog .botones{justify-content:flex-end;margin-top:18px}
 button:disabled,select:disabled{opacity:.55;cursor:default}
 .term-botones{display:inline-flex;gap:8px;margin-left:auto}
-#shell{flex:0 1 auto;min-height:0;max-height:62vh;overflow:auto;margin-top:12px;padding:10px 12px;border:1px solid var(--borde);border-radius:8px;background:var(--panel)}
-#detalle.con-shell #term{min-height:70px}
+#lateral{display:flex;min-height:0;height:100vh}
+#shell{position:relative;display:flex;flex-direction:column;width:var(--sh-ancho,480px);min-width:320px;height:100vh;max-height:none;overflow:auto;padding:12px 14px;border-right:0;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
+@keyframes sh-entra{from{transform:translateX(24px);opacity:.4}}
+#sh-sep{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:2;touch-action:none}
+#sh-sep:hover,.arrastrando #sh-sep{background:var(--azul);opacity:.5}
+#sh-sep:focus-visible{background:var(--azul);opacity:1;outline:2px solid var(--azul)}
+.arrastrando{user-select:none;cursor:col-resize}
+.sh-pestana{writing-mode:vertical-rl;align-self:center;padding:12px 6px;border:1px solid var(--borde);border-right:0;border-radius:8px 0 0 8px;background:var(--panel);color:var(--texto);font-size:13px;line-height:1;font-family:inherit;cursor:pointer}
+.sh-pestana.en-cola{border-color:var(--azul)}
+.sh-pestana:hover{border-color:var(--tenue)}
+#sh-pestana-n{display:inline-block;min-width:18px;padding:3px 0;border-radius:999px;background:var(--azul);color:var(--sobre-azul);font-size:11px;font-weight:600;text-align:center;writing-mode:horizontal-tb}
+@media (prefers-reduced-motion:reduce){#shell{animation:none}}
 .sh-cab{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .sh-cab .b{margin-left:auto;padding:5px 10px;font-size:12px}
 .aviso-term{margin:8px 0;padding:8px 10px;border:1px solid var(--ambar);border-radius:6px;color:var(--ambar);font-size:12.5px}
@@ -1040,12 +1190,16 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 .p-meta:empty{display:none}
 .riesgo{color:var(--rojo);font-weight:600}
 .p-enviado{color:var(--tenue);font-style:italic}
-#sh-term{height:210px;margin:8px 0 0;padding:10px 12px;background:#0d1117;color:#d7dce4;border-radius:8px 8px 0 0;overflow:auto;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
+#sh-term{flex:1 1 240px;min-height:160px;margin:8px 0 0;padding:10px 12px;background:#0d1117;color:#d7dce4;border-radius:8px 8px 0 0;overflow:auto;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
 #sh-cerrada{display:flex;gap:12px;align-items:center;margin-top:8px}
 #sh-form{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px;background:var(--codigo);border-radius:0 0 8px 8px}
 #sh-input{flex:1 1 260px;width:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 #sh-error{color:var(--rojo)}
-@media (max-width:820px){.app{grid-template-columns:1fr;height:auto}aside{max-height:45vh}main{height:100vh}}
+@media (max-width:820px){.app{grid-template-columns:1fr;height:auto}aside{max-height:45vh}main{height:100vh}
+#lateral{height:auto}
+#shell{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px)!important;min-width:0;max-width:none;max-height:none;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}
+#sh-sep{display:none}
+.sh-pestana{position:fixed;right:0;bottom:16px;z-index:10}}
 """
 
 JS = """
@@ -1058,6 +1212,17 @@ JS = """
   var sel=null,borradores={},filtroEstado='',armado=false,temporizador=null,propuesta='',ultimo=null,pulsando=false,enfocar=false,
       tam=parseInt(localStorage.getItem('torre.letra')||'12',10)||12;
   orden.value=localStorage.getItem('torre.orden')||'atencion';
+  var densidad=$('densidad'),panelAgentes=document.querySelector('.app > aside');
+  function densidadPuesta(comodo){
+    panelAgentes.classList.toggle('comodo',comodo);
+    densidad.setAttribute('aria-pressed',comodo?'true':'false');
+    densidad.title=densidad.dataset.titulo+': '+(comodo?densidad.dataset.comoda:densidad.dataset.compacta);
+    densidad.setAttribute('aria-label',densidad.title);
+  }
+  densidadPuesta(localStorage.getItem('torre.densidad')==='comodo');
+  densidad.addEventListener('click',function(){
+    var si=densidad.getAttribute('aria-pressed')!=='true';
+    localStorage.setItem('torre.densidad',si?'comodo':'compacto');densidadPuesta(si);});
   if(!orden.value)orden.value='atencion';
 
   function hora(){reloj.textContent=new Intl.DateTimeFormat(lang,{timeStyle:'medium'}).format(new Date());}
@@ -1409,6 +1574,7 @@ JS = """
   });
   document.addEventListener('keydown',function(ev){
     if(!ev.altKey||(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'))return;
+    if(mq.matches&&shAbierto)return;
     var v=visibles();if(!v.length)return;
     ev.preventDefault();
     var i=v.map(function(b){return b.dataset.p;}).indexOf(sel);
@@ -1461,6 +1627,9 @@ JS = """
       $('aj-sub').checked=c.subagentes.permitidos;$('aj-submax').value=c.subagentes.max;
       $('aj-submax').disabled=!c.subagentes.permitidos;
       $('aj-semana').value=c.limites.semana;$('aj-sesion').value=c.limites.sesion;
+      $('aj-auto').checked=c.auto_continuar.activo;$('aj-automax').value=c.auto_continuar.max;
+      $('aj-autoespera').value=c.auto_continuar.espera;
+      $('aj-automax').disabled=$('aj-autoespera').disabled=!c.auto_continuar.activo;
       $('aj-pestanas').hidden=!!agente;
       if(!agente){
         $('aj-tope').value=c.tope_revision||0;
@@ -1475,6 +1644,11 @@ JS = """
   $('aviso-carpeta-abrir').addEventListener('click',function(){abrirAjustes(null,'proyectos');});
   ficha.addEventListener('click',function(ev){if(ev.target.closest('[data-ajustes]')&&sel)abrirAjustes(sel);});
   $('aj-sub').addEventListener('change',function(){$('aj-submax').disabled=!$('aj-sub').checked;});
+  $('aj-auto').addEventListener('change',function(){$('aj-automax').disabled=$('aj-autoespera').disabled=!$('aj-auto').checked;});
+  ficha.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-auto-cancelar]');
+    if(b)accion({auto_cancelar:b.dataset.autoCancelar});
+  });
   $('aj-cancelar').addEventListener('click',function(){aj.close();});
   $('aj-carpeta').addEventListener('input',function(){document.querySelector('input[name=aj-cmodo][value=carpeta]').checked=true;});
   $('aj-elegir').addEventListener('click',function(){
@@ -1486,7 +1660,8 @@ JS = """
     ev.preventDefault();ajE.hidden=true;
     var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,
       subagentes:{permitidos:$('aj-sub').checked,max:parseInt($('aj-submax').value,10)||1},
-      limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0}};
+      limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0},
+      auto_continuar:{activo:$('aj-auto').checked,max:parseInt($('aj-automax').value,10)||3,espera:parseInt($('aj-autoespera').value,10)||45}};
     if(!ajAgente){
       c.tope_revision=parseInt($('aj-tope').value,10)||0;
       var cs=estadoCarpeta();
@@ -1571,7 +1746,12 @@ JS = """
   var shSec=$('shell'),shTerm=$('sh-term'),shProps=$('sh-props'),shCerr=$('sh-cerrada'),shErr=$('sh-error'),shForm=$('sh-form'),
       shInput=$('sh-input'),bTerm=$('b-term'),bEj=$('b-ejecutar'),pEj=$('p-ejecutar'),pCan=$('p-cancelar'),pEst=$('p-estado'),
       bCer=$('sh-cerrar'),shAbierto=false,shTimer=null,shUltimo=null,propsHtml=null,marcados={},cola=[],colaId=0,colaAg=null,colaN=0,
-      armadoEj=false,tArm=null,tCer=null,tArmado=0;
+      armadoEj=false,tArm=null,tCer=null,tArmado=0,pideFoco=false,pestNum=0,
+      lat=$('lateral'),pest=$('sh-pestana'),pestN=$('sh-pestana-n'),sep=$('sh-sep'),plegar=$('sh-plegar'),
+      mq=matchMedia('(max-width:820px)'),shOrigen=null,arrastrando=false,
+      ancho=+localStorage.getItem('torre.sh.ancho')||480,anchoAct=ancho,
+      prefAbierto=localStorage.getItem('torre.sh.abierto')==='1';
+  function shPref(){return prefAbierto||localStorage.getItem('torre.sh.abierto')==='1';}
   function shPeticion(datos){
     return fetch('/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(datos)})
@@ -1586,22 +1766,65 @@ JS = """
   }
   function shFicha(){
     var f=ficha.firstElementChild,wt=f?(f.dataset.wt||''):'',c=$('sh-carpeta');
-    bTerm.hidden=!wt;
+    bTerm.hidden=!wt;lat.hidden=!wt;
     c.textContent=wt?c.dataset.plantilla.replace('{ruta}',function(){return wt;}):'';
-    if(!wt&&shAbierto)shMostrar(false);
+    if(!wt){
+      if(shAbierto){var dentro=shSec.contains(document.activeElement);shMostrar(false);if(dentro)shDevolverFoco();}
+    }
+    else if(shPref()&&!shAbierto&&!mq.matches)shMostrar(true);
   }
-  function shBoton(n){bEj.hidden=!n;bEj.textContent=bEj.dataset.plantilla.replace('{n}',n);}
-  function shMostrar(si){
-    shAbierto=si;shSec.hidden=!si;bTerm.setAttribute('aria-expanded',si?'true':'false');
-    detalle.classList.toggle('con-shell',si);
+  function shBoton(n){
+    bEj.hidden=!n;bEj.textContent=bEj.dataset.plantilla.replace('{n}',n);
+    pestN.hidden=!n;pestN.textContent=n;pestNum=n;shPestana();
+  }
+  function shPestana(){
+    var cur=cola.length>0,t=cur?pest.dataset.cola.replace('{n}',colaN-cola.length+1).replace('{m}',colaN)
+      :pestNum?pest.dataset.plantilla.replace('{n}',pestNum):pest.dataset.vacia;
+    pest.setAttribute('aria-label',t);pest.title=cur?t:'';pest.classList.toggle('en-cola',cur);
+  }
+  function shModal(){
+    var m=mq.matches&&shAbierto;
+    if(m){shSec.setAttribute('role','dialog');shSec.setAttribute('aria-modal','true');}
+    else{shSec.removeAttribute('role');shSec.removeAttribute('aria-modal');}
+    [document.querySelector('.app > aside'),document.querySelector('main')].forEach(function(el){
+      if(!el)return;if(m)el.setAttribute('inert','');else el.removeAttribute('inert');});
+  }
+  function shDevolverFoco(){
+    var d=[shOrigen,bTerm,term].filter(function(x){return x&&x.isConnected&&!x.hidden;})[0];
+    if(d)d.focus({preventScroll:true});
+  }
+  function shMostrar(si,o){
+    o=o||{};var antes=shAbierto;
+    shAbierto=si;shSec.hidden=!si;pest.hidden=si;
+    [bTerm,pest,plegar].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
+    if(o.usuario){prefAbierto=si;localStorage.setItem('torre.sh.abierto',si?'1':'0');}
+    shModal();
     clearInterval(shTimer);shTimer=null;
-    if(si){shTimer=setInterval(shTick,1500);shTick();propsCargar();}
+    if(si){shTimer=setInterval(shTick,1500);shTick();propsCargar();aplicarAncho(ancho);}
+    if(!o.usuario||si===antes)return;
+    if(si){pideFoco=true;shFoco();}
+    else{pideFoco=false;shDevolverFoco();}
   }
-  function shAbrir(){shMostrar(true);return shOp('abrir').then(function(){shTick();});}
+  function shFoco(){(shForm.hidden?$('sh-t'):shInput).focus({preventScroll:true});}
+  function shAbrir(origen){
+    shOrigen=origen||null;shMostrar(true,{usuario:true});
+    return shOp('abrir').then(function(){
+      if(document.activeElement===$('sh-t'))pideFoco=true;
+      shTick();
+    });
+  }
   function shReset(){
     colaId++;cola=[];pCan.hidden=true;pEst.textContent='';marcados={};propsHtml=null;shUltimo=null;
     shProps.innerHTML='';shTerm.innerHTML='';shErr.hidden=true;armarCer(false);armarEj(false);
-    shMostrar(false);bEj.hidden=true;bTerm.hidden=true;
+    shBoton(0);bTerm.hidden=true;
+  }
+  function aplicarAncho(px,guardar){
+    var max=Math.max(320,innerWidth-330-420);
+    anchoAct=Math.round(Math.min(max,Math.max(320,px)));
+    shSec.style.setProperty('--sh-ancho',anchoAct+'px');
+    sep.setAttribute('aria-valuenow',anchoAct);sep.setAttribute('aria-valuemax',max);
+    sep.setAttribute('aria-valuetext',sep.dataset.texto.replace('{n}',anchoAct));
+    if(guardar){ancho=anchoAct;localStorage.setItem('torre.sh.ancho',ancho);}
   }
   function shTick(){
     if(!shAbierto||!sel)return;var p=sel;
@@ -1611,15 +1834,18 @@ JS = """
       return r.text().then(function(h){return [h,a];});
     }).then(function(par){
       if(p!==sel||!shAbierto)return;
+      var a=document.activeElement,perdido=!a||a===document.body||a===$('sh-t')||a===shInput;
       shCerr.hidden=par[1];shForm.hidden=!par[1];shTerm.hidden=!par[1];
+      // El foco se pidio antes de saber si la terminal esta abierta: al ocultarse la caja se perderia.
+      if(pideFoco||(a===shInput&&shForm.hidden)){if(perdido)shFoco();pideFoco=false;}
       if(par[0]===shUltimo)return;shUltimo=par[0];
       var pegado=shTerm.scrollHeight-shTerm.scrollTop-shTerm.clientHeight<40;
       shTerm.innerHTML=par[0];if(pegado)shTerm.scrollTop=shTerm.scrollHeight;
     }).catch(mal);
   }
   function propsCargar(){
-    if(!shAbierto||!sel)return;var p=sel;
-    traer('propuestos/'+encodeURIComponent(p)).then(function(h){
+    if(!shAbierto||!sel)return Promise.resolve();var p=sel;
+    return traer('propuestos/'+encodeURIComponent(p)).then(function(h){
       if(p!==sel||!shAbierto)return;
       if(h!==propsHtml){
         propsHtml=h;shProps.innerHTML=h;
@@ -1643,13 +1869,14 @@ JS = """
   function colaFin(clave,motivo){
     colaId++;cola=[];pCan.hidden=true;
     pEst.textContent=(pEst.dataset[clave]||'').replace('{motivo}',function(){return motivo||'';});
-    contar();propsCargar();
+    shPestana();contar();propsCargar();
   }
   function colaPaso(id,intentos){
     if(id!==colaId)return;
     if(!cola.length){colaFin('fin');return;}
     var ag=colaAg,cmd=cola[0];
     pEst.textContent=pEst.dataset.progreso.replace('{n}',colaN-cola.length+1).replace('{m}',colaN);
+    shPestana();
     shPeticion({shell:ag,op:'ejecutar',texto:cmd}).then(function(r){
       if(id!==colaId)return;
       if(r.ok){
@@ -1679,12 +1906,45 @@ JS = """
       setTimeout(function(){esperarLibre(id,libre?n+1:0);},400);
     }).catch(function(){colaFin('error','');mal();});
   }
-  bTerm.addEventListener('click',function(){if(shAbierto){shMostrar(false);}else shAbrir();});
-  $('sh-plegar').addEventListener('click',function(){shMostrar(false);bTerm.focus();});
-  bEj.addEventListener('click',function(){
-    if(shAbierto){propsCargar();shSec.scrollIntoView({block:'nearest'});return;}
-    shAbrir().then(function(){shSec.scrollIntoView({block:'nearest'});});
+  bTerm.addEventListener('click',function(ev){
+    if(shAbierto){shOrigen=ev.currentTarget;shMostrar(false,{usuario:true});}else shAbrir(ev.currentTarget);
   });
+  pest.addEventListener('click',function(ev){shAbrir(ev.currentTarget);});
+  plegar.addEventListener('click',function(){shMostrar(false,{usuario:true});});
+  shSec.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
+    ev.preventDefault();shMostrar(false,{usuario:true});
+  });
+  bEj.addEventListener('click',function(ev){
+    shOrigen=ev.currentTarget;
+    (shAbierto?Promise.resolve():shAbrir(bEj)).then(propsCargar).then(function(){
+      var c=shProps.querySelector('.p-sel:not(:disabled)');
+      (c||$('sh-t')).focus({preventScroll:true});
+    });
+  });
+  function finArrastre(){
+    if(!arrastrando)return;
+    arrastrando=false;document.body.classList.remove('arrastrando');
+    aplicarAncho(anchoAct,true);
+  }
+  sep.addEventListener('pointerdown',function(ev){
+    if(ev.button)return;
+    arrastrando=true;sep.setPointerCapture(ev.pointerId);document.body.classList.add('arrastrando');ev.preventDefault();
+  });
+  sep.addEventListener('pointermove',function(ev){if(arrastrando)aplicarAncho(innerWidth-ev.clientX);});
+  sep.addEventListener('pointerup',finArrastre);
+  sep.addEventListener('pointercancel',finArrastre);
+  sep.addEventListener('keydown',function(ev){
+    var paso=ev.shiftKey?96:24,n=null;
+    if(ev.key==='ArrowLeft')n=anchoAct+paso;
+    else if(ev.key==='ArrowRight')n=anchoAct-paso;
+    else if(ev.key==='Home')n=0;
+    else if(ev.key==='End')n=1e5;
+    if(n===null)return;
+    ev.preventDefault();aplicarAncho(n,true);
+  });
+  window.addEventListener('resize',function(){aplicarAncho(ancho);});
+  mq.addEventListener('change',shModal);
   $('sh-abrir').addEventListener('click',function(){shOp('abrir').then(function(){shTick();});});
   shProps.addEventListener('change',function(ev){
     var c=ev.target.closest('.p-sel');if(!c)return;
@@ -1711,6 +1971,7 @@ JS = """
     if(armadoEj&&Date.now()-tArmado<500)return;
     armarEj(false);
     cola=l.map(function(li){return li.dataset.cmd;});colaAg=sel;colaN=cola.length;pCan.hidden=false;pEj.disabled=true;
+    if(!shAbierto)shMostrar(true,{usuario:true});
     colaPaso(++colaId,0);
   });
   pCan.addEventListener('click',function(){colaFin('cancelada');});
@@ -1731,7 +1992,7 @@ JS = """
 
   // Arranque: va al final porque elegir() llama a shReset(), que usa las variables
   // de la terminal declaradas arriba; antes de asignarlas valen undefined y el script se cae.
-  letra(0);aplicar();
+  letra(0);aplicar();aplicarAncho(ancho);
   var inicial=decodeURIComponent(location.hash.slice(1)),v0=visibles();
   if(items().some(function(b){return b.dataset.p===inicial;}))elegir(inicial);
   else if(v0.length)elegir(v0[0].dataset.p);
@@ -1788,18 +2049,23 @@ def pagina(idioma):
 <body>
 <div class="app">
 <aside aria-label="{e(t["agentes"], quote=True)}">
-  <div class="marca"><h1><img src="/favicon.svg" alt="" width="22" height="22">{e(t["encabezado"])}</h1><p>{e(t["subtitulo"])}</p></div>
+  <div class="marca" title="{e(t["subtitulo"], quote=True)}"><h1><img src="/favicon.svg" alt="" width="22" height="22">{e(t["encabezado"])}</h1><p>{e(t["subtitulo"])}</p></div>
   <div class="controles">
-    <input type="search" id="filtro" placeholder="{e(t["filtro"], quote=True)}" aria-label="{e(t["filtro"], quote=True)}" autocomplete="off">
-    <label>{e(t["orden"])}<select id="orden">{opciones}</select></label>
-    <button type="button" class="b primario" id="abrir-nuevo">{e(t["nuevo"])}</button>
-    <button type="button" class="b" id="abrir-config">{e(t["config_boton"])}</button>
+    <div class="cr">
+      <input type="search" id="filtro" placeholder="{e(t["filtro"], quote=True)}" aria-label="{e(t["filtro"], quote=True)}" autocomplete="off">
+      <label class="ord"><span class="vh">{e(t["orden"])}</span><select id="orden" title="{e(t["orden"], quote=True)}">{opciones}</select></label>
+    </div>
+    <div class="cr">
+      <button type="button" class="b primario" id="abrir-nuevo">{e(t["nuevo"])}</button>
+      <button type="button" class="b" id="abrir-config">{e(t["config_boton"])}</button>
+      <button type="button" class="b" id="densidad" aria-pressed="false" aria-label="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" title="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" data-titulo="{e(t["densidad"], quote=True)}" data-compacta="{e(t["densidad_compacta"], quote=True)}" data-comoda="{e(t["densidad_comoda"], quote=True)}"><span aria-hidden="true">☰</span></button>
+    </div>
   </div>
   <div id="lado">
 {lista(idioma)}
   </div>
   <div class="pie">
-    <span>{e(t["actualizado"])} <time id="reloj"></time> · {e(t["atajos"])}</span>
+    <span>{e(t["actualizado"])} <time id="reloj"></time><span class="at"> · {e(t["atajos"])}</span></span>
 {enlace_tablero}
     <nav>{selector}</nav>
   </div>
@@ -1843,11 +2109,16 @@ def pagina(idioma):
       <button type="button" class="b peligro" id="eliminar" data-normal="{e(t["eliminar"], quote=True)}" data-confirmar="{e(t["confirmar"], quote=True)}">{e(t["eliminar"])}</button>
       <span id="r-error" role="alert" data-generico="{e(t["error_reanudar"], quote=True)}" hidden></span>
     </div>
-    <section id="shell" role="region" aria-labelledby="sh-t" hidden>
+  </div>
+</main>
+<div id="lateral" hidden>
+  <button type="button" class="sh-pestana" id="sh-pestana" aria-controls="shell" aria-expanded="false" aria-label="{e(t["term_pestana_aria_vacia"], quote=True)}" data-plantilla="{e(t["term_pestana_aria"], quote=True)}" data-vacia="{e(t["term_pestana_aria_vacia"], quote=True)}" data-cola="{e(t["term_pestana_aria_cola"], quote=True)}">{e(t["term_boton"])} <span id="sh-pestana-n" hidden></span></button>
+  <aside id="shell" aria-labelledby="sh-t" hidden>
+    <div id="sh-sep" role="separator" aria-orientation="vertical" aria-controls="shell" tabindex="0" aria-label="{e(t["term_ancho"], quote=True)}" aria-valuemin="320" aria-valuemax="900" aria-valuenow="480" data-texto="{e(t["term_ancho_valor"], quote=True)}" title="{e(t["term_ancho_ayuda"], quote=True)}"></div>
       <header class="sh-cab">
-        <h3 id="sh-t">{e(t["term_titulo"])}</h3>
+        <h3 id="sh-t" tabindex="-1">{e(t["term_titulo"])}</h3>
         <span class="tenue" id="sh-carpeta" data-plantilla="{e(t["term_carpeta"], quote=True)}"></span>
-        <button type="button" class="b" id="sh-plegar">{e(t["term_plegar"])}</button>
+        <button type="button" class="b" id="sh-plegar" aria-controls="shell" aria-expanded="true" title="{e(t["term_plegar_ayuda"], quote=True)}">{e(t["term_plegar"])}</button>
       </header>
       <p class="aviso-term">{e(t["term_aviso"])}</p>
       <div id="sh-props" role="group" aria-label="{e(t["term_comandos"], quote=True)}"></div>
@@ -1876,15 +2147,14 @@ def pagina(idioma):
         <button type="button" class="b peligro" id="sh-cerrar" data-normal="{e(t["term_cerrar"], quote=True)}" data-confirmar="{e(t["term_cerrar_confirmar"], quote=True)}">{e(t["term_cerrar"])}</button>
       </form>
       <p id="sh-error" role="alert" data-generico="{e(t["term_error"], quote=True)}" hidden></p>
-    </section>
-  </div>
-</main>
+  </aside>
+</div>
 </div>
 <dialog id="nuevo" aria-labelledby="nuevo-t">
   <form id="form-nuevo">
     <h2 id="nuevo-t">{e(t["nuevo_titulo"])}</h2>
     <p class="tenue">{e(t["nuevo_nota"])}</p>
-    <label id="n-lbl-proyecto" data-otra="{e(t["n_otra_ruta"], quote=True)}">{e(t["proyecto"])}<select id="n-proyecto"></select></label>
+    <label id="n-lbl-proyecto" data-otra="{e(t["n_otra_ruta"], quote=True)}">{e(t["proyecto"])}<select id="n-proyecto"></select><span>{e(t["n_proyecto_ayuda"])}</span></label>
     <div id="n-bloque-ruta" hidden>
       <p class="tenue" id="n-sin-carpeta" hidden>{e(t["n_sin_carpeta"])}</p>
       <label>{e(t["n_ruta_label"])}<span class="ruta-fila"><input type="text" id="n-ruta" autocomplete="off" spellcheck="false"><button type="button" class="b" id="n-elegir">{e(t["carpeta_elegir"])}</button></span><span>{e(t["n_ruta_ayuda"])}</span></label>
@@ -1938,6 +2208,12 @@ def pagina(idioma):
     </div>
     <p class="tenue">{e(t["limites_ayuda"])}</p>
     <p class="tenue">{e(t["codex_nota"])}</p>
+    <label class="fila"><input type="checkbox" id="aj-auto"> {e(t["auto_activar"])}</label>
+    <div class="par">
+      <label>{e(t["auto_max"])}<input type="number" id="aj-automax" min="1" max="10" step="1"></label>
+      <label>{e(t["auto_espera"])}<input type="number" id="aj-autoespera" min="10" max="600" step="1"></label>
+    </div>
+    <p class="tenue">{e(t["auto_ayuda"])}</p>
     </div>
     <div role="tabpanel" id="pan-proyectos" aria-labelledby="tab-proyectos" hidden>
       <fieldset>
@@ -2077,6 +2353,8 @@ if __name__ == "__main__":
     PUERTO = int(sys.argv[1]) if len(sys.argv) > 1 else int(config.entorno("DIXI_TOWER_PORT", "DIXI_AGENTES_PUERTO", "4310"))
     servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
     print(f"Panel de la torre en http://localhost:{PUERTO}/  (Ctrl-C para detener)")
+    if os.environ.get("DIXI_TOWER_AUTO") != "0":
+        threading.Thread(target=auto.bucle, name="auto-continuar", daemon=True).start()
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

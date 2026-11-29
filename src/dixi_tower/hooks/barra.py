@@ -28,7 +28,8 @@ if agente:
             "sesion": sesion.get("used_percentage"),
             "sesion_vence": sesion.get("resets_at"),
             "contexto_libre": (datos.get("context_window") or {}).get("remaining_percentage"),
-            "modelo": (datos.get("model") or {}).get("display_name"),
+            "modelo": (datos.get("model") or {}).get("display_name") or (datos.get("model") or {}).get("id"),
+            "motor": "claude",
             "actualizado": time.time(),
         }
         home = os.environ.get("DIXI_AGENTES_HOME", os.path.expanduser("~/.agentes"))

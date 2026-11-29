@@ -1,0 +1,45 @@
+name: Corrección de la comparativa / Comparison correction
+description: Un dato de la comparativa del sitio es incorrecto o está desactualizado / A fact in the site comparison is wrong or out of date
+title: "[Comparativa] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudarnos a mantener la comparativa exacta. Cada dato debe apoyarse en una fuente primaria (sitio oficial, repositorio, documentación o registro de cambios).
+
+        Thanks for helping keep the comparison accurate. Every fact must rely on a primary source (official website, repository, documentation or changelog).
+  - type: input
+    id: producto
+    attributes:
+      label: Producto y criterio / Product and criterion
+      description: Por ejemplo, «Orca, revisión de diffs» / For example, "Orca, diff review"
+    validations:
+      required: true
+  - type: textarea
+    id: dato-actual
+    attributes:
+      label: Qué dice ahora la comparativa y qué debería decir / What the comparison says now and what it should say
+    validations:
+      required: true
+  - type: input
+    id: fuente
+    attributes:
+      label: Enlace a la fuente primaria / Link to the primary source
+      description: Una URL https que muestre el dato / An https URL that shows the fact
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: fecha-fuente
+    attributes:
+      label: Fecha en que consultaste la fuente / Date you checked the source
+      placeholder: AAAA-MM-DD / YYYY-MM-DD
+    validations:
+      required: false
+  - type: checkboxes
+    id: interes
+    attributes:
+      label: Transparencia / Disclosure
+      options:
+        - label: Soy parte del producto corregido o trabajo en él / I am part of, or work on, the product being corrected
+          required: false

@@ -9,10 +9,13 @@ import unicodedata
 
 MAX_COMANDOS = 30
 MAX_LARGO = 4000
+# wrap-ansi llena la linea exactamente hasta el ancho antes de partir un token; cualquier margen
+# solo convierte cortes suaves (entre palabras) en falsos cortes duros y pega tokens que van separados.
+MARGEN_CORTE = 0
 
 MOTIVOS = ("rm", "sudo", "curl_sh", "deploy", "terraform", "pulumi", "cdk", "kubectl", "helm", "git_push_force",
            "git_reset_hard", "git_clean", "sql_destructivo", "npm_publish", "gh_merge", "gh_release", "dd",
-           "mkfs", "chmod_777", "ssh")
+           "mkfs", "chmod_777", "ssh", "variable_sensible")
 
 _INICIO = r"(?:^|[\s;&|(])"
 _RIESGOS = (
@@ -60,12 +63,29 @@ def _push_forzado(cmd):
     return False
 
 
+_NOMBRE_VARIABLE = re.compile(r"[A-Za-z_]\w*")
+_VARIABLES_SENSIBLES = frozenset(("PATH", "PYTHONPATH", "NODE_OPTIONS", "BASH_ENV", "ENV", "PROMPT_COMMAND"))
+
+
+def _variable_sensible(cmd):
+    """Algun token `NOMBRE=valor` cambia una variable que altera la ejecucion o guarda un secreto."""
+    for t in cmd.split():
+        nombre, igual, _ = t.lstrip("(").partition("=")
+        if igual and _NOMBRE_VARIABLE.fullmatch(nombre):
+            if (nombre in _VARIABLES_SENSIBLES or nombre.startswith(("LD_", "DYLD_"))
+                    or nombre.endswith(("_KEY", "_TOKEN", "_SECRET", "_PASSWORD"))):
+                return True
+    return False
+
+
 def riesgos(cmd):
     if len(cmd) > MAX_LARGO:
         return list(MOTIVOS)
     res = [m for m, rx in _RIESGOS if rx.search(cmd)]
     if _push_forzado(cmd):
         res.append("git_push_force")
+    if _variable_sensible(cmd):
+        res.append("variable_sensible")
     return [m for m in MOTIVOS if m in res]
 
 
@@ -83,6 +103,9 @@ _AMBIGUOS = frozenset("make find open test time watch go fly code date screen se
                       "head tail kill source which tee diff file".split())
 _RASGO = re.compile(r"""(?:^|\s)--?[\w]|[/=|$"'`]|&&""")
 _ASIGNACIONES = re.compile(r"^(?:[A-Za-z_]\w*=\S*\s+)+")
+_ASIGNACION_SOLA = re.compile(r"^([A-Za-z_]\w*)=(.*)$")
+_SUSTITUCION = re.compile(r'^"?\$\((.+)\)"?$|^`(.+)`$')
+_VALOR_SIMPLE = re.compile(r"""^(?:"[^"]*"|'[^']*'|[^\s"'`;&|<>()]+)$""")
 _ACENTOS = re.compile(r"[áéíóúñüÁÉÍÓÚÑÜ¿¡«»]")
 _COMILLAS = re.compile(r"\"[^\"]*\"|'[^']*'")
 _LISTA = re.compile(r"^(?:[-*•]\s|\d+[.)]\s)")
@@ -110,9 +133,23 @@ def _es_prosa(s):
     return len(s.split()) >= 8 and re.search(r",(?:\s|$)", fuera) is not None
 
 
-def _es_comando(s):
+def _es_asignacion(s):
+    """Una asignacion con sustitucion solo se mira un nivel: lo de dentro no puede ser otra (sin recursion)."""
+    m = _ASIGNACION_SOLA.match(s)
+    if not m:
+        return False
+    nombre, valor = m.groups()
+    sub = _SUSTITUCION.match(valor)
+    if sub:
+        return _es_comando((sub.group(1) or sub.group(2)).strip(), anidado=True)
+    return re.fullmatch(r"[A-Z_][A-Z0-9_]*", nombre) is not None and _VALOR_SIMPLE.match(valor) is not None
+
+
+def _es_comando(s, anidado=False):
     if _es_prosa(s):
         return False
+    if not anidado and _es_asignacion(s):
+        return True
     resto = _ASIGNACIONES.sub("", s)
     palabras = resto.split()
     if not palabras:
@@ -129,12 +166,32 @@ def _es_comando(s):
     return True
 
 
+def _comillas_abiertas(texto):
+    estado, i, n = None, 0, len(texto)
+    while i < n:
+        c = texto[i]
+        if estado == "'":
+            if c == "'":
+                estado = None
+        elif c == "\\":
+            i += 1
+        elif estado == '"':
+            if c == '"':
+                estado = None
+        elif c in "'\"":
+            estado = c
+        i += 1
+    return estado is not None
+
+
 def _texto_comando(cmd, extra, multilinea):
     cmd = cmd.rstrip()
     if cmd.endswith("\\"):
         cmd = cmd[:-1].rstrip()
     texto = "\n".join([cmd] + extra).strip()
     aviso = "copialo" if multilinea else None
+    if aviso is None and _comillas_abiertas(texto):
+        aviso = "copialo"
     if aviso is None and _MARCADOR.search(texto):
         aviso = "completalo"
     return {"texto": texto, "riesgo": riesgos(texto), "ejecutable": aviso is None, "aviso": aviso}
@@ -206,7 +263,11 @@ def _unir_cortes(lineas, ancho):
         sangria = len(l) - len(l.lstrip())
         if out and prev.strip() and l.strip() and sangria == len(prev) - len(prev.lstrip()) \
                 and len(prev) + 2 + 1 + len(l.split()[0]) > ancho:
-            out[-1] += " " + l.strip()
+            # Corte duro: la terminal solo parte un token si no cabe en toda la linea, y llena la
+            # linea hasta el borde; un token que cabria entero no se parte, asi que ahi si hay espacio.
+            duro = (len(prev) + 2 >= ancho - MARGEN_CORTE
+                    and len(prev.split()[-1]) + len(l.split()[0]) > ancho - 2 - MARGEN_CORTE)
+            out[-1] += ("" if duro else " ") + l.strip()
         else:
             out.append(l)
         prev = l
