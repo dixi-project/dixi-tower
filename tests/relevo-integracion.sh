@@ -122,8 +122,8 @@ def _():
 @caso("3. el relevo tiene prioridad sobre auto-continuar")
 def _():
     debe("auto.retener existe y por defecto no retiene", callable(POR_DEFECTO) and POR_DEFECTO("ag") is False)
-    debe("el panel enlaza auto.retener a relevo.pendiente", getattr(auto, "retener", None) is relevo.pendiente)
-    auto.retener = relevo.pendiente        # el resto del caso no depende del enlace del panel
+    debe("el panel enlaza auto.retener a relevo.listo", getattr(auto, "retener", None) is relevo.listo)
+    auto.retener = relevo.listo        # el resto del caso no depende del enlace del panel
     fts = time.time() - 100
     est = estado_json(fin_turno={"ts": fts, "marca": "sigo"}, actualizado=5)
     conf = {"activo": True, "max": 3, "espera": 0}
@@ -133,6 +133,9 @@ def _():
     envios.clear()
     relevo._pendientes.clear()
     relevo.registrar("ag", wid_ag, "echo x", None, "es")
+    relevo._pendientes["ag"]["libre_desde"] = fts
+    for it in relevo._pendientes["ag"]["items"]:
+        it["salida"] = []
     a = {"pendiente": dict(pend)}
     auto._avanzar("ag", est, conf, a, fts, time.time())
     debe("con relevo pendiente no se envía el «continúa»", envios == [])
