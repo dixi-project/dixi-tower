@@ -971,14 +971,14 @@ h1{margin:0;font-size:16px;letter-spacing:-.01em;display:flex;align-items:center
 #densidad{min-width:28px;padding:5px 8px;line-height:1.2}
 input[type=search],input[type=text],input[type=url],select,textarea{width:100%;padding:5px 8px;border:1px solid var(--borde);border-radius:6px;
 background:var(--fondo);color:var(--texto);font:13px/1.4 inherit;font-family:inherit}
-#lado{flex:1;min-height:0;overflow-y:auto;padding:0 8px 12px;border-top:1px solid var(--borde)}
+#lado{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:0 8px 12px;border-top:1px solid var(--borde)}
 .chips{display:flex;flex-wrap:nowrap;gap:4px;padding:6px 4px 6px;overflow-x:auto;scrollbar-width:thin}
 .chip{flex:0 0 auto;white-space:nowrap;min-height:24px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--borde);background:transparent;color:var(--texto);cursor:pointer}
 .chip b{color:var(--c,var(--texto));font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{background:var(--elegido);border-color:var(--azul)}
 #lado ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .item{--cs:color-mix(in srgb,var(--c) 70%,var(--texto));--tt:color-mix(in srgb,var(--tenue) 70%,var(--texto));
-display:grid;grid-template-columns:14px max-content minmax(0,1fr) auto;grid-template-areas:"i n n s" "i m t t";
+display:grid;grid-template-columns:14px minmax(0,max-content) minmax(0,1fr) auto;grid-template-areas:"i n n s" "i m t t";
 gap:1px 8px;align-items:center;width:100%;min-height:42px;text-align:left;padding:4px 8px;
 border:0;border-left:3px solid transparent;border-radius:6px;background:transparent;color:var(--texto);cursor:pointer;font:inherit;line-height:1.3}
 .item:hover{background:var(--fondo)}
@@ -986,7 +986,7 @@ border:0;border-left:3px solid transparent;border-radius:6px;background:transpar
 .item[aria-current=true]{background:var(--elegido);border-left-color:var(--azul)}
 .item i{grid-area:i;align-self:start;width:9px;height:9px;border-radius:50%;background:var(--c);margin-top:5px}
 .item .n{grid-area:n;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .s{grid-area:s;font-size:12px;color:var(--cs);white-space:nowrap;font-variant-numeric:tabular-nums}
+.item .s{grid-area:s;flex:none;font-size:12px;color:var(--cs);white-space:nowrap;font-variant-numeric:tabular-nums}
 .item .m{grid-area:m;font-size:12px;color:var(--texto);white-space:nowrap}
 .item .t{grid-area:t;font-size:12px;color:var(--tt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .t::before{content:"— "}
