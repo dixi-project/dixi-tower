@@ -978,14 +978,14 @@ background:var(--fondo);color:var(--texto);font:13px/1.4 inherit;font-family:inh
 .chip[aria-pressed=true]{background:var(--elegido);border-color:var(--azul)}
 #lado ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .item{--cs:color-mix(in srgb,var(--c) 70%,var(--texto));--tt:color-mix(in srgb,var(--tenue) 70%,var(--texto));
-display:grid;grid-template-columns:14px minmax(0,max-content) minmax(0,1fr) auto;grid-template-areas:"i n n s" "i m t t";
+display:grid;grid-template-columns:14px max-content minmax(0,1fr) auto;grid-template-areas:"i n n s" "i m t t";
 gap:1px 8px;align-items:center;width:100%;min-height:42px;text-align:left;padding:4px 8px;
 border:0;border-left:3px solid transparent;border-radius:6px;background:transparent;color:var(--texto);cursor:pointer;font:inherit;line-height:1.3}
 .item:hover{background:var(--fondo)}
 .item:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
 .item[aria-current=true]{background:var(--elegido);border-left-color:var(--azul)}
 .item i{grid-area:i;align-self:start;width:9px;height:9px;border-radius:50%;background:var(--c);margin-top:5px}
-.item .n{grid-area:n;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .n{grid-area:n;min-width:0;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .s{grid-area:s;flex:none;font-size:12px;color:var(--cs);white-space:nowrap;font-variant-numeric:tabular-nums}
 .item .m{grid-area:m;font-size:12px;color:var(--texto);white-space:nowrap}
 .item .t{grid-area:t;font-size:12px;color:var(--tt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
