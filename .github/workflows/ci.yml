@@ -57,6 +57,8 @@ jobs:
         run: tests/modelo.sh
       - name: Auto-continuar agentes que terminan el turno con [[dixi:sigo]]
         run: tests/auto-continuar.sh
+      - name: Robustez de auto-continuar (gracia, pegado, rotación, pantallas)
+        run: tests/auto-continuar-robustez.sh
       - name: Construir el paquete
         run: uv build
       - name: Prueba de humo contra el wheel instalado
