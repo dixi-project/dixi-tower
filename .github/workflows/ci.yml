@@ -53,6 +53,8 @@ jobs:
         run: tests/terminal-lateral-restauracion.sh
       - name: Terminal lateral (pantalla estrecha y cola plegada)
         run: tests/terminal-lateral-estrecho.sh
+      - name: Modelo de cada agente en la lista y la ficha, y densidad de la lista
+        run: tests/modelo.sh
       - name: Construir el paquete
         run: uv build
       - name: Prueba de humo contra el wheel instalado
