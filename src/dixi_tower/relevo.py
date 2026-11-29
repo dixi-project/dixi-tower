@@ -143,6 +143,16 @@ def pendiente(agente):
         return agente in _pendientes
 
 
+def listo(agente):
+    """True si el relevo del agente ya puede entregarse: salidas cerradas y terminal quieta.
+
+    Con un comando que no termina (p. ej. `npm run dev`) es False, y no debe retener nada.
+    """
+    with _lock:
+        p = _pendientes.get(agente)
+        return bool(p) and p["libre_desde"] is not None and all(it["salida"] is not None for it in p["items"])
+
+
 def tick(estado_de, escribir, ahora=None):
     """Una pasada: cierra salidas y entrega los relevos listos.
 

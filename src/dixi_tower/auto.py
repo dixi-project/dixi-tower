@@ -42,8 +42,9 @@ _cerrojo = threading.RLock()
 _cerrojo_envio = threading.Lock()
 _ultimo_error = {}
 
-# El panel lo enlaza a relevo.pendiente: un relevo por entregar tiene prioridad sobre auto-continuar.
+# El panel lo enlaza a relevo.listo: un relevo listo para entregarse tiene prioridad sobre auto-continuar.
 retener = lambda agente: False
+_retenido = {}
 
 
 def _carpeta():
@@ -291,6 +292,9 @@ def _avanzar(agente, estado, conf, auto, fts, ahora):
         auto["pendiente"] = {"turno_ts": fts, "enviar_en": max(ahora, fts) + _espera(conf), "actualizado": estado.get("actualizado")}
     elif accion == "enviar":
         if retener(agente):
+            if _retenido.get(agente) != fts:     # una línea por turno, no una por pasada
+                _retenido[agente] = fts
+                _registrar(agente, motor, n, tope, "sigo", "espera", "relevo")
             return      # se reintenta en la siguiente pasada, con el pendiente intacto
         # `decidir` acaba de comprobar las condiciones con la pantalla y el estado de este mismo instante.
         enviado = enviar_texto(wid, t("auto_texto", estado.get("idioma"), n=n, max=tope))

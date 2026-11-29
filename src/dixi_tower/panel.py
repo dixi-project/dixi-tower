@@ -38,7 +38,7 @@ import relevo
 import shell
 from mensajes import t as tr
 
-auto.retener = relevo.pendiente
+auto.retener = relevo.listo
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 HOME_AG = config.HOME_AG
@@ -1033,10 +1033,23 @@ def estado_para_relevo(agente):
     return (bool(a and a["viva"]), a["estado"] if a else None)
 
 
+def _pantalla_ocupada(wid, agente):
+    """Borrador en la caja, menú o caja de permiso: escribir ahí lo mezclaría o elegiría una opción."""
+    pantalla = auto._capturar(wid) or ""
+    motor = (config.de_agente(agente) or {}).get("motor") or "claude"
+    motivo = auto._pantalla_libre(pantalla, motor)
+    if motivo == "caja":
+        # Sin caja de entrada reconocible (terminal propia) no hay borrador que proteger.
+        return auto._caja(auto._cola(pantalla)) is not None
+    return bool(motivo)
+
+
 def escribir_relevo(agente, texto):
     # Por id de ventana: `sesion:nombre` en tmux se resuelve por prefijo y podría ir a otro agente.
     wid = shell.ventana_agente(sesion(), agente)
-    ok = bool(wid) and auto.enviar_texto(wid, texto)
+    if not wid or _pantalla_ocupada(wid, agente):
+        return False        # el relevo sigue pendiente y se reintenta en la siguiente pasada
+    ok = auto.enviar_texto(wid, texto)
     if ok:
         try:
             auto.humano(agente)
