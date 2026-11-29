@@ -220,5 +220,18 @@
   "riesgo_mkfs": "formats a disk",
   "riesgo_chmod_777": "opens permissions to everyone",
   "riesgo_ssh": "connects to another machine",
-  "riesgo_variable_sensible": "sets a sensitive variable (PATH, keys or tokens)"
+  "riesgo_variable_sensible": "sets a sensitive variable (PATH, keys or tokens)",
+  "auto_titulo": "Auto-continue",
+  "auto_activar": "Keep going on its own when the agent stops with [[dixi:sigo]]",
+  "auto_max": "Maximum consecutive continuations (1 to 10)",
+  "auto_espera": "Wait before continuing, in seconds (10 to 600)",
+  "auto_ayuda": "Only if the agent ends its turn with the line [[dixi:sigo]], with an empty input box and no permission request, question, usage limit or guard block. You can cancel during the wait. The counter resets with a message from you or a new commit, and never goes past 10 in a row without you. It works while the panel is running.",
+  "auto_en": "continues in {s} s",
+  "auto_usados": "on · {n}/{max}",
+  "auto_cancelar": "Cancel",
+  "auto_tope": "limit reached",
+  "auto_off": "off",
+  "auto_sin_marca": "no marker: will not continue",
+  "auto_no_limite": "not continuing: usage limit",
+  "auto_no_bloqueo": "not continuing: the guard blocked a command"
 }
