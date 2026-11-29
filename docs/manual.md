@@ -114,6 +114,8 @@ Open **http://localhost:4310/**. It opens in your browser's language; switch wit
 
 The left column is your list of agents; the right side shows the selected agent. The panel only listens on your own machine.
 
+Each agent takes two lines: its name with its status and age, and below it "engine · model" (for example `Claude Code · Opus 5.5`) with the task title. The model is the one the agent is using right now, including after a `/model` change; it appears after the first turn and the agent's details show it in the **Model** row. The **Comfortable** button (at the top, next to **Settings**) switches between the compact list, which fits 14 or more rows without scrolling, and the comfortable one, with one line per item; the tower remembers your choice.
+
 ## 3. Set your defaults
 
 **Settings** in the left column sets the values every new agent starts with. It has three tabs (move between them with the arrow keys): **Agents**, **Projects** and **Tasks**.

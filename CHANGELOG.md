@@ -8,6 +8,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Modelo de cada agente en la lista y la ficha (`Claude Code · Opus 5.5`, `Codex · gpt-5.5`): `barra.py` lo guarda junto al motor, el panel lo lee del pie de Codex y `codex-notify.py` lo recupera del historial de Codex si el pie no lo trae. Los motores propios no tienen modelo. Pruebas: `tests/modelo.sh`.
+- Interruptor de densidad de la lista (**Cómoda**): compacta por defecto (dos líneas por agente) o cómoda; se recuerda en el navegador.
 - Comandos propuestos: insignia de riesgo «variable sensible» cuando un comando asigna o exporta `PATH`, `LD_*`, `DYLD_*`, `PYTHONPATH`, `NODE_OPTIONS`, `BASH_ENV`, `ENV`, `PROMPT_COMMAND` o nombres terminados en `_KEY`, `_TOKEN`, `_SECRET` o `_PASSWORD`.
 - Sitio público estático en español e inglés (`site/`), con generador propio (`site/build.py`), pruebas (`tests/sitio`) y publicación en GitHub Pages al integrar en `main` (`.github/workflows/sitio.yml`). Los pasos de despliegue están en `site/README.md`.
 - Comparativa en el sitio público (`/es/comparativa/` y `/en/comparison/`): Dixi Tower frente a otros orquestadores de agentes y a las ofertas nativas, con fuente y fecha por dato, notas, límites de Dixi Tower y metodología. Los datos viven en `site/data/comparativa.json` y los textos en `site/locales/comparativa.{es,en}.json`; el build valida el esquema. Plantilla para proponer correcciones: `.github/ISSUE_TEMPLATE/correccion-comparativa.yml`.
@@ -26,6 +28,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Cambiado
 
+- La lista de agentes es compacta por defecto: dos líneas (~44 px) por agente en vez de ~73 px, con el estado siempre escrito y la ficha completa en el `title`.
 - La terminal del agente pasa a un panel lateral plegable y redimensionable (arrastre y teclado) que comparte ancho con la consola y se superpone en pantallas estrechas. Recuerda el ancho y si estaba abierto sin crear terminales al restaurarse; plegar no cierra la terminal ni cancela la cola, y Esc pliega solo dentro del panel.
 - Lanzar por ruta rechaza también repositorios existentes en la carpeta personal en sí, en carpetas del sistema (p. ej. bajo `/usr`) o en la carpeta de datos.
 - Configuración › Proyectos: un solo campo «Carpeta de proyectos por defecto» prellenado con una sugerencia, sin la opción «Usar la predeterminada»; la carpeta solo se guarda si cambias algo en la pestaña.
@@ -36,6 +39,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Corregido
 
+- Con Codex, el panel sobrescribía el archivo de uso entero (y sin archivo temporal) cada vez que leía el pie; ahora lee, actualiza y escribe de forma atómica, y conserva las claves que no son suyas.
 - Comandos propuestos: una asignación con sustituciones anidadas cientos de veces (`A=$(A=$(…))`) ya no provoca un error de recursión; el margen de corte es exacto, así que un token que cabía entero no se pega al anterior.
 - Comandos propuestos: ya no se inserta un espacio en un token que la terminal partió a mitad (`{"Name ":` o `dixi-tower.dixi-project.co m`); las asignaciones en línea propia (`ZONE=$(...)`) se detectan como paso; y los comandos con comillas sin cerrar se muestran para copiar en vez de poder enviarse.
 - Al hacer clic en un agente, la consola y su ficha se quedaban en negro y el panel dejaba de refrescarse: el script elegía el agente inicial antes de preparar la terminal por agente y se caía al cargar la página. El arranque ahora va al final del script.

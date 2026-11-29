@@ -112,6 +112,8 @@ Abre **http://localhost:4310/**. Se abre en el idioma de tu navegador; cámbialo
 
 La columna izquierda es tu lista de agentes; a la derecha está el agente elegido. El panel solo escucha en tu propia máquina. Sin agentes, la lista te invita a pulsar **＋ Nuevo agente**.
 
+Cada agente ocupa dos líneas: su nombre con el estado y la antigüedad, y debajo «motor · modelo» (por ejemplo, `Claude Code · Opus 5.5`) con el título de la tarea. El modelo es el que usa el agente en ese momento, también si lo cambias con `/model`; aparece tras el primer turno y la ficha lo muestra en la fila **Modelo**. El botón **Cómoda** (arriba, junto a **Configuración**) alterna entre la lista compacta, que cabe sin desplazarse con unas 14 filas o más, y la cómoda, con una línea por dato; la torre recuerda tu elección.
+
 ## 3. Fijar tus valores de partida
 
 **Configuración**, en la columna izquierda, fija los valores con los que nace cada agente nuevo. Tiene tres pestañas (se recorren con las flechas del teclado): **Agentes**, **Proyectos** y **Tareas**.

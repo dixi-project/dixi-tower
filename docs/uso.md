@@ -94,7 +94,7 @@ Qué esperar con Codex:
 | `hooks/estado-hook.py` | Escribe `~/.dixi-tower/estado/<agente>.json` en cada evento y avisa por macOS cuando el agente se detiene |
 | `config.py` | Configuración global y por agente, y comprobación de límites |
 | `arranque.py` | Escribe el script que abre o retoma la sesión según motor y autonomía |
-| `hooks/barra.py` | Barra de estado del agente: guarda el uso de la cuenta en `~/.dixi-tower/uso/` y muestra la barra propia del usuario |
+| `hooks/barra.py` | Barra de estado del agente: guarda el uso de la cuenta y el modelo en `~/.dixi-tower/uso/` y muestra la barra propia del usuario |
 | `hooks/control.py` | Antes de cada herramienta: aplica los límites de uso y el tope de subagentes |
 | `hooks/avisos.py` | Avisos de escritorio: terminal-notifier u osascript en macOS, notify-send en Linux, notificaciones de Windows con PowerShell en WSL |
 | `hooks/codex-notify.py` | Fin de turno de un agente Codex: actualiza su estado y avisa |

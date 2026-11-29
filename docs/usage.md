@@ -94,7 +94,7 @@ What to expect with Codex:
 | `hooks/estado-hook.py` | Writes `~/.dixi-tower/estado/<agent>.json` on every event and notifies you when the agent stops |
 | `config.py` | Global and per-agent settings, and limit checks |
 | `arranque.py` | Writes the script that opens or resumes a session for the agent's engine and autonomy |
-| `hooks/barra.py` | The agent's status line: stores account usage in `~/.dixi-tower/uso/` and shows your own status line |
+| `hooks/barra.py` | The agent's status line: stores account usage and the model in `~/.dixi-tower/uso/` and shows your own status line |
 | `hooks/control.py` | Before each tool call: enforces usage limits and the subagent cap |
 | `hooks/avisos.py` | Desktop notifications: terminal-notifier or osascript on macOS, notify-send on Linux, Windows notifications through PowerShell on WSL |
 | `hooks/codex-notify.py` | End of a Codex turn: updates its state and notifies you |
