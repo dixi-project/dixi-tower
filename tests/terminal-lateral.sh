@@ -178,8 +178,9 @@ def caso_css(_):
     css = re.sub(r"\s+", "", panel.CSS)
     assert "max-height:62vh" not in css, "CSS conserva max-height:62vh"
     assert "con-shell#term" not in css, "CSS conserva #detalle.con-shell #term"
-    assert "grid-template-columns:330px minmax(0,1fr) auto".replace(" ", "") in css, \
-        "CSS sin grid-template-columns:330px minmax(0,1fr) auto"
+    assert any(g.replace(" ", "") in css for g in ("grid-template-columns:330px minmax(0,1fr) auto",
+                                                   "grid-template-columns:var(--lado-ancho,330px) minmax(0,1fr) auto")), \
+        "CSS sin grid-template-columns:330px (o var(--lado-ancho,330px)) minmax(0,1fr) auto"
     rm = bloques(css, "@media(prefers-reduced-motion:reduce){")
     assert any("#shell{animation:none" in b for b in rm), "sin prefers-reduced-motion que anule la animación de #shell"
     est = bloques(css, "@media(max-width:820px){")
