@@ -892,7 +892,7 @@ CSS = """
 html,body{height:100%}
 body{margin:0;background:var(--fondo);color:var(--texto);
 font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.app{display:grid;grid-template-columns:330px minmax(0,1fr);height:100vh}
+.app{display:grid;grid-template-columns:330px minmax(0,1fr) auto;height:100vh}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--borde)}
 .marca{padding:16px 16px 10px}
 h1{margin:0;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
@@ -1003,8 +1003,16 @@ dialog fieldset{border:0;padding:0;margin:14px 0 0}dialog legend{padding:0;font-
 dialog .botones{justify-content:flex-end;margin-top:18px}
 button:disabled,select:disabled{opacity:.55;cursor:default}
 .term-botones{display:inline-flex;gap:8px;margin-left:auto}
-#shell{flex:0 1 auto;min-height:0;max-height:62vh;overflow:auto;margin-top:12px;padding:10px 12px;border:1px solid var(--borde);border-radius:8px;background:var(--panel)}
-#detalle.con-shell #term{min-height:70px}
+#lateral{display:flex;min-height:0;height:100vh}
+#shell{position:relative;display:flex;flex-direction:column;width:var(--sh-ancho,480px);min-width:320px;height:100vh;max-height:none;overflow:auto;padding:12px 14px;border-right:0;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
+@keyframes sh-entra{from{transform:translateX(24px);opacity:.4}}
+#sh-sep{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:2;touch-action:none}
+#sh-sep:hover,#sh-sep:focus-visible,.arrastrando #sh-sep{background:var(--azul);opacity:.5}
+.arrastrando{user-select:none;cursor:col-resize}
+.sh-pestana{writing-mode:vertical-rl;align-self:center;padding:12px 6px;border:1px solid var(--borde);border-right:0;border-radius:8px 0 0 8px;background:var(--panel);color:var(--texto);font:13px/1 inherit;font-family:inherit;cursor:pointer}
+.sh-pestana:hover{border-color:var(--tenue)}
+#sh-pestana-n{display:inline-block;min-width:18px;padding:3px 0;border-radius:999px;background:var(--azul);color:var(--sobre-azul);font-size:11px;font-weight:600;text-align:center;writing-mode:horizontal-tb}
+@media (prefers-reduced-motion:reduce){#shell{animation:none}}
 .sh-cab{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .sh-cab .b{margin-left:auto;padding:5px 10px;font-size:12px}
 .aviso-term{margin:8px 0;padding:8px 10px;border:1px solid var(--ambar);border-radius:6px;color:var(--ambar);font-size:12.5px}
@@ -1016,12 +1024,16 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 .p-meta:empty{display:none}
 .riesgo{color:var(--rojo);font-weight:600}
 .p-enviado{color:var(--tenue);font-style:italic}
-#sh-term{height:210px;margin:8px 0 0;padding:10px 12px;background:#0d1117;color:#d7dce4;border-radius:8px 8px 0 0;overflow:auto;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
+#sh-term{flex:1 1 240px;min-height:160px;margin:8px 0 0;padding:10px 12px;background:#0d1117;color:#d7dce4;border-radius:8px 8px 0 0;overflow:auto;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
 #sh-cerrada{display:flex;gap:12px;align-items:center;margin-top:8px}
 #sh-form{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px;background:var(--codigo);border-radius:0 0 8px 8px}
 #sh-input{flex:1 1 260px;width:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 #sh-error{color:var(--rojo)}
-@media (max-width:820px){.app{grid-template-columns:1fr;height:auto}aside{max-height:45vh}main{height:100vh}}
+@media (max-width:820px){.app{grid-template-columns:1fr;height:auto}aside{max-height:45vh}main{height:100vh}
+#lateral{height:auto}
+#shell{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px)!important;min-width:0;max-width:none;max-height:none;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}
+#sh-sep{display:none}
+.sh-pestana{position:fixed;right:0;bottom:16px;z-index:10}}
 """
 
 JS = """
@@ -1547,7 +1559,11 @@ JS = """
   var shSec=$('shell'),shTerm=$('sh-term'),shProps=$('sh-props'),shCerr=$('sh-cerrada'),shErr=$('sh-error'),shForm=$('sh-form'),
       shInput=$('sh-input'),bTerm=$('b-term'),bEj=$('b-ejecutar'),pEj=$('p-ejecutar'),pCan=$('p-cancelar'),pEst=$('p-estado'),
       bCer=$('sh-cerrar'),shAbierto=false,shTimer=null,shUltimo=null,propsHtml=null,marcados={},cola=[],colaId=0,colaAg=null,colaN=0,
-      armadoEj=false,tArm=null,tCer=null,tArmado=0;
+      armadoEj=false,tArm=null,tCer=null,tArmado=0,
+      lat=$('lateral'),pest=$('sh-pestana'),pestN=$('sh-pestana-n'),sep=$('sh-sep'),plegar=$('sh-plegar'),
+      mq=matchMedia('(max-width:820px)'),shOrigen=null,arrastrando=false,
+      ancho=+localStorage.getItem('torre.sh.ancho')||480,anchoAct=ancho,
+      prefAbierto=localStorage.getItem('torre.sh.abierto')==='1';
   function shPeticion(datos){
     return fetch('/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(datos)})
@@ -1562,22 +1578,55 @@ JS = """
   }
   function shFicha(){
     var f=ficha.firstElementChild,wt=f?(f.dataset.wt||''):'',c=$('sh-carpeta');
-    bTerm.hidden=!wt;
+    bTerm.hidden=!wt;lat.hidden=!wt;
     c.textContent=wt?c.dataset.plantilla.replace('{ruta}',function(){return wt;}):'';
-    if(!wt&&shAbierto)shMostrar(false);
+    if(!wt){if(shAbierto)shMostrar(false);}
+    else if(prefAbierto&&!shAbierto)shMostrar(true);
   }
-  function shBoton(n){bEj.hidden=!n;bEj.textContent=bEj.dataset.plantilla.replace('{n}',n);}
-  function shMostrar(si){
-    shAbierto=si;shSec.hidden=!si;bTerm.setAttribute('aria-expanded',si?'true':'false');
-    detalle.classList.toggle('con-shell',si);
+  function shBoton(n){
+    bEj.hidden=!n;bEj.textContent=bEj.dataset.plantilla.replace('{n}',n);
+    pestN.hidden=!n;pestN.textContent=n;
+    pest.setAttribute('aria-label',pest.dataset.plantilla.replace('{n}',n));
+  }
+  function shModal(){
+    var m=mq.matches&&shAbierto;
+    if(m){shSec.setAttribute('role','dialog');shSec.setAttribute('aria-modal','true');}
+    else{shSec.removeAttribute('role');shSec.removeAttribute('aria-modal');}
+    [document.querySelector('.app > aside'),document.querySelector('main')].forEach(function(el){
+      if(!el)return;if(m)el.setAttribute('inert','');else el.removeAttribute('inert');});
+  }
+  function shDevolverFoco(){
+    var d=[shOrigen,bTerm,term].filter(function(x){return x&&x.isConnected&&!x.hidden;})[0];
+    if(d)d.focus({preventScroll:true});
+  }
+  function shMostrar(si,o){
+    o=o||{};var antes=shAbierto;
+    shAbierto=si;shSec.hidden=!si;pest.hidden=si;
+    [bTerm,pest,plegar].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
+    if(o.usuario){prefAbierto=si;localStorage.setItem('torre.sh.abierto',si?'1':'0');}
+    shModal();
     clearInterval(shTimer);shTimer=null;
-    if(si){shTimer=setInterval(shTick,1500);shTick();propsCargar();}
+    if(si){shTimer=setInterval(shTick,1500);shTick();propsCargar();aplicarAncho(ancho);}
+    if(!o.usuario||si===antes)return;
+    if(si)(shForm.hidden?$('sh-t'):shInput).focus({preventScroll:true});
+    else shDevolverFoco();
   }
-  function shAbrir(){shMostrar(true);return shOp('abrir').then(function(){shTick();});}
+  function shAbrir(origen){
+    shOrigen=origen||null;shMostrar(true,{usuario:true});
+    return shOp('abrir').then(function(){shTick();});
+  }
   function shReset(){
     colaId++;cola=[];pCan.hidden=true;pEst.textContent='';marcados={};propsHtml=null;shUltimo=null;
     shProps.innerHTML='';shTerm.innerHTML='';shErr.hidden=true;armarCer(false);armarEj(false);
-    shMostrar(false);bEj.hidden=true;bTerm.hidden=true;
+    shBoton(0);bTerm.hidden=true;
+  }
+  function aplicarAncho(px,guardar){
+    var max=Math.max(320,innerWidth-330-420);
+    anchoAct=Math.round(Math.min(max,Math.max(320,px)));
+    shSec.style.setProperty('--sh-ancho',anchoAct+'px');
+    sep.setAttribute('aria-valuenow',anchoAct);sep.setAttribute('aria-valuemax',max);
+    sep.setAttribute('aria-valuetext',sep.dataset.texto.replace('{n}',anchoAct));
+    if(guardar){ancho=anchoAct;localStorage.setItem('torre.sh.ancho',ancho);}
   }
   function shTick(){
     if(!shAbierto||!sel)return;var p=sel;
@@ -1594,8 +1643,8 @@ JS = """
     }).catch(mal);
   }
   function propsCargar(){
-    if(!shAbierto||!sel)return;var p=sel;
-    traer('propuestos/'+encodeURIComponent(p)).then(function(h){
+    if(!shAbierto||!sel)return Promise.resolve();var p=sel;
+    return traer('propuestos/'+encodeURIComponent(p)).then(function(h){
       if(p!==sel||!shAbierto)return;
       if(h!==propsHtml){
         propsHtml=h;shProps.innerHTML=h;
@@ -1625,6 +1674,7 @@ JS = """
     if(id!==colaId)return;
     if(!cola.length){colaFin('fin');return;}
     var ag=colaAg,cmd=cola[0];
+    if(!shAbierto&&ag===sel)shMostrar(true);
     pEst.textContent=pEst.dataset.progreso.replace('{n}',colaN-cola.length+1).replace('{m}',colaN);
     shPeticion({shell:ag,op:'ejecutar',texto:cmd}).then(function(r){
       if(id!==colaId)return;
@@ -1655,12 +1705,45 @@ JS = """
       setTimeout(function(){esperarLibre(id,libre?n+1:0);},400);
     }).catch(function(){colaFin('error','');mal();});
   }
-  bTerm.addEventListener('click',function(){if(shAbierto){shMostrar(false);}else shAbrir();});
-  $('sh-plegar').addEventListener('click',function(){shMostrar(false);bTerm.focus();});
-  bEj.addEventListener('click',function(){
-    if(shAbierto){propsCargar();shSec.scrollIntoView({block:'nearest'});return;}
-    shAbrir().then(function(){shSec.scrollIntoView({block:'nearest'});});
+  bTerm.addEventListener('click',function(ev){
+    if(shAbierto){shOrigen=ev.currentTarget;shMostrar(false,{usuario:true});}else shAbrir(ev.currentTarget);
   });
+  pest.addEventListener('click',function(ev){shAbrir(ev.currentTarget);});
+  plegar.addEventListener('click',function(){shMostrar(false,{usuario:true});});
+  shSec.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
+    ev.preventDefault();shMostrar(false,{usuario:true});
+  });
+  bEj.addEventListener('click',function(ev){
+    shOrigen=ev.currentTarget;
+    (shAbierto?Promise.resolve():shAbrir(bEj)).then(propsCargar).then(function(){
+      var c=shProps.querySelector('.p-sel:not(:disabled)');
+      (c||$('sh-t')).focus({preventScroll:true});
+    });
+  });
+  function finArrastre(){
+    if(!arrastrando)return;
+    arrastrando=false;document.body.classList.remove('arrastrando');
+    aplicarAncho(anchoAct,true);
+  }
+  sep.addEventListener('pointerdown',function(ev){
+    if(ev.button)return;
+    arrastrando=true;sep.setPointerCapture(ev.pointerId);document.body.classList.add('arrastrando');ev.preventDefault();
+  });
+  sep.addEventListener('pointermove',function(ev){if(arrastrando)aplicarAncho(innerWidth-ev.clientX);});
+  sep.addEventListener('pointerup',finArrastre);
+  sep.addEventListener('pointercancel',finArrastre);
+  sep.addEventListener('keydown',function(ev){
+    var paso=ev.shiftKey?96:24,n=null;
+    if(ev.key==='ArrowLeft')n=anchoAct+paso;
+    else if(ev.key==='ArrowRight')n=anchoAct-paso;
+    else if(ev.key==='Home')n=0;
+    else if(ev.key==='End')n=1e5;
+    if(n===null)return;
+    ev.preventDefault();aplicarAncho(n,true);
+  });
+  window.addEventListener('resize',function(){aplicarAncho(ancho);});
+  mq.addEventListener('change',shModal);
   $('sh-abrir').addEventListener('click',function(){shOp('abrir').then(function(){shTick();});});
   shProps.addEventListener('change',function(ev){
     var c=ev.target.closest('.p-sel');if(!c)return;
@@ -1692,10 +1775,12 @@ JS = """
   pCan.addEventListener('click',function(){colaFin('cancelada');});
   shForm.addEventListener('submit',function(ev){
     ev.preventDefault();var v=shInput.value;if(!sel||!v.trim())return;
+    if(!shAbierto)shMostrar(true);
     shOp('texto',{texto:v}).then(function(r){if(r.ok){shInput.value='';setTimeout(shTick,200);}});
   });
   shForm.addEventListener('click',function(ev){
     var b=ev.target.closest('[data-sh-tecla]');if(!b||!sel)return;
+    if(!shAbierto)shMostrar(true);
     shOp('tecla',{tecla:b.dataset.shTecla}).then(function(){setTimeout(shTick,200);});
   });
   bCer.addEventListener('click',function(){
@@ -1707,7 +1792,7 @@ JS = """
 
   // Arranque: va al final porque elegir() llama a shReset(), que usa las variables
   // de la terminal declaradas arriba; antes de asignarlas valen undefined y el script se cae.
-  letra(0);aplicar();
+  letra(0);aplicar();aplicarAncho(ancho);
   var inicial=decodeURIComponent(location.hash.slice(1)),v0=visibles();
   if(items().some(function(b){return b.dataset.p===inicial;}))elegir(inicial);
   else if(v0.length)elegir(v0[0].dataset.p);
@@ -1819,11 +1904,16 @@ def pagina(idioma):
       <button type="button" class="b peligro" id="eliminar" data-normal="{e(t["eliminar"], quote=True)}" data-confirmar="{e(t["confirmar"], quote=True)}">{e(t["eliminar"])}</button>
       <span id="r-error" role="alert" data-generico="{e(t["error_reanudar"], quote=True)}" hidden></span>
     </div>
-    <section id="shell" role="region" aria-labelledby="sh-t" hidden>
+  </div>
+</main>
+<div id="lateral" hidden>
+  <button type="button" class="sh-pestana" id="sh-pestana" aria-controls="shell" aria-expanded="false" aria-label="{e(t["term_pestana_aria"].format(n=0), quote=True)}" data-plantilla="{e(t["term_pestana_aria"], quote=True)}">{e(t["term_boton"])} <span id="sh-pestana-n" hidden></span></button>
+  <aside id="shell" aria-labelledby="sh-t" hidden>
+    <div id="sh-sep" role="separator" aria-orientation="vertical" aria-controls="shell" tabindex="0" aria-label="{e(t["term_ancho"], quote=True)}" aria-valuemin="320" aria-valuemax="900" aria-valuenow="480" data-texto="{e(t["term_ancho_valor"], quote=True)}" title="{e(t["term_ancho_ayuda"], quote=True)}"></div>
       <header class="sh-cab">
-        <h3 id="sh-t">{e(t["term_titulo"])}</h3>
+        <h3 id="sh-t" tabindex="-1">{e(t["term_titulo"])}</h3>
         <span class="tenue" id="sh-carpeta" data-plantilla="{e(t["term_carpeta"], quote=True)}"></span>
-        <button type="button" class="b" id="sh-plegar">{e(t["term_plegar"])}</button>
+        <button type="button" class="b" id="sh-plegar" aria-controls="shell" aria-expanded="true" title="{e(t["term_plegar_ayuda"], quote=True)}">{e(t["term_plegar"])}</button>
       </header>
       <p class="aviso-term">{e(t["term_aviso"])}</p>
       <div id="sh-props" role="group" aria-label="{e(t["term_comandos"], quote=True)}"></div>
@@ -1852,9 +1942,8 @@ def pagina(idioma):
         <button type="button" class="b peligro" id="sh-cerrar" data-normal="{e(t["term_cerrar"], quote=True)}" data-confirmar="{e(t["term_cerrar_confirmar"], quote=True)}">{e(t["term_cerrar"])}</button>
       </form>
       <p id="sh-error" role="alert" data-generico="{e(t["term_error"], quote=True)}" hidden></p>
-    </section>
-  </div>
-</main>
+  </aside>
+</div>
 </div>
 <dialog id="nuevo" aria-labelledby="nuevo-t">
   <form id="form-nuevo">
