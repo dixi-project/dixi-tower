@@ -26,6 +26,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Cambiado
 
+- La terminal del agente pasa a un panel lateral plegable y redimensionable (arrastre y teclado) que comparte ancho con la consola y se superpone en pantallas estrechas. Recuerda el ancho y si estaba abierto sin crear terminales al restaurarse; plegar no cierra la terminal ni cancela la cola, y Esc pliega solo dentro del panel.
 - Lanzar por ruta rechaza también repositorios existentes en la carpeta personal en sí, en carpetas del sistema (p. ej. bajo `/usr`) o en la carpeta de datos.
 - Configuración › Proyectos: un solo campo «Carpeta de proyectos por defecto» prellenado con una sugerencia, sin la opción «Usar la predeterminada»; la carpeta solo se guarda si cambias algo en la pestaña.
 - Guardar la configuración global conserva las claves que el panel no gestiona (motores propios, tablero, carpeta y cualquier otra).
