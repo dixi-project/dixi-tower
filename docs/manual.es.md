@@ -69,7 +69,7 @@ Instalación
 Todo lo imprescindible está.
 ```
 
-Una línea con ✗ te dice qué falta. Ejecuta `dixi-tower` sin argumentos para ver todos los comandos. Todo sale en el idioma de tu sistema; para fijarlo, usa `DIXI_TOWER_LANG=es`.
+Una línea con ✗ te dice qué falta. Ejecuta `dixi-tower` sin argumentos para ver todos los comandos. Todo sale en el idioma de tu sistema; para fijarlo, usa `DIXI_TOWER_LANG=es` (también `en`, `pt`, `fr` o `de`; cualquier otro valor cae a inglés).
 
 ### En Windows (WSL2)
 
@@ -108,7 +108,7 @@ dixi-tower servicio instalar   # siempre encendido, arranca con tu sesión (macO
 dixi-tower panel               # cualquier sistema: el panel dentro de tmux
 ```
 
-Abre **http://localhost:4310/**. Se abre en el idioma de tu navegador; cámbialo con **ES · EN**, abajo a la izquierda.
+Abre **http://localhost:4310/**. Se abre en el idioma de tu navegador; cámbialo con el selector de idioma (**ES**, **EN**, **PT**, **FR**, **DE**), abajo a la izquierda del panel lateral: cada idioma tiene su propia dirección (`/es/`, `/en/`, `/pt/`, `/fr/`, `/de/`) y la elección queda en la URL. Idiomas disponibles: español, inglés, portugués de Brasil, francés y alemán. El agente te responde en el idioma con que lo lanzaste, pero sus reglas y los mensajes que lee se quedan en inglés para pt, fr y de.
 
 La columna izquierda es tu lista de agentes; a la derecha está el agente elegido. El panel solo escucha en tu propia máquina. Sin agentes, la lista te invita a pulsar **＋ Nuevo agente**.
 
