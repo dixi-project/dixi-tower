@@ -26,6 +26,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
@@ -156,6 +157,23 @@ def ventanas_vivas():
 
 def proyectos_con_estado():
     return {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(HOME_AG, "estado", "*.json"))}
+
+
+def abiertos_por_proyecto():
+    """{proyecto: n} de agentes abiertos: con estado legible, en carpetas() y con ventana tmux viva."""
+    vivas, validos, cuenta = ventanas_vivas(), set(carpetas()), Counter()
+    for f in glob.glob(os.path.join(HOME_AG, "estado", "*.json")):
+        agente = os.path.basename(f)[:-5]
+        if agente not in vivas:
+            continue
+        try:
+            with open(f, encoding="utf-8") as fh:
+                proyecto = json.load(fh).get("proyecto")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(proyecto, str) and proyecto in validos:
+            cuenta[proyecto] += 1
+    return cuenta
 
 
 # ── Colores de la terminal: secuencias ANSI → HTML ─────────────────────────
@@ -764,9 +782,20 @@ def validar_ruta(ruta, i):
 
 
 def opciones_proyecto(idioma):
-    e = html.escape
-    return (f'<option value="">{e(CAT[idioma]["elige_proyecto"])}</option>'
-            + "".join(f'<option value="{e(n, quote=True)}">{e(n)}</option>' for n in carpetas()))
+    e, t = html.escape, CAT[idioma]
+    nombres, abiertos = carpetas(), abiertos_por_proyecto()
+    opcion = lambda n, texto: f'<option value="{e(n, quote=True)}">{e(texto)}</option>'
+    cabeza = opcion("", t["elige_proyecto"])
+    if not abiertos:
+        return cabeza + "".join(opcion(n, n) for n in nombres)
+    def etiqueta(n):
+        cuantos = t["n_abiertos_uno" if abiertos[n] == 1 else "n_abiertos_varios"].replace("{n}", str(abiertos[n]))
+        return t["n_opcion_abiertos"].replace("{nombre}", n).replace("{n}", cuantos)
+    con = [n for n in nombres if abiertos[n]]
+    otros = [n for n in nombres if not abiertos[n]]
+    grupo = lambda rotulo, ops: f'<optgroup label="{e(rotulo, quote=True)}">{"".join(ops)}</optgroup>'
+    return (cabeza + grupo(t["n_grupo_abiertos"], [opcion(n, etiqueta(n)) for n in con])
+            + (grupo(t["n_grupo_otros"], [opcion(n, n) for n in otros]) if otros else ""))
 
 
 def opciones_tarea(idioma, repo):
@@ -2101,7 +2130,7 @@ def pagina(idioma):
   <form id="form-nuevo">
     <h2 id="nuevo-t">{e(t["nuevo_titulo"])}</h2>
     <p class="tenue">{e(t["nuevo_nota"])}</p>
-    <label id="n-lbl-proyecto" data-otra="{e(t["n_otra_ruta"], quote=True)}">{e(t["proyecto"])}<select id="n-proyecto"></select></label>
+    <label id="n-lbl-proyecto" data-otra="{e(t["n_otra_ruta"], quote=True)}">{e(t["proyecto"])}<select id="n-proyecto"></select><span>{e(t["n_proyecto_ayuda"])}</span></label>
     <div id="n-bloque-ruta" hidden>
       <p class="tenue" id="n-sin-carpeta" hidden>{e(t["n_sin_carpeta"])}</p>
       <label>{e(t["n_ruta_label"])}<span class="ruta-fila"><input type="text" id="n-ruta" autocomplete="off" spellcheck="false"><button type="button" class="b" id="n-elegir">{e(t["carpeta_elegir"])}</button></span><span>{e(t["n_ruta_ayuda"])}</span></label>
