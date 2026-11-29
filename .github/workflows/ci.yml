@@ -69,6 +69,10 @@ jobs:
         run: tests/relevo-pantalla.sh
       - name: Ajustes del panel (lista, letra de la terminal, ayuda y barra de agentes)
         run: tests/ajustes-panel.sh
+      - name: Catálogos del panel en 5 idiomas (paridad, mensajes y reglas del agente)
+        run: python3 -m unittest tests/idiomas_catalogos.py
+      - name: Panel en 5 idiomas (rutas, hreflang, selector compacto y redirección de la raíz)
+        run: tests/panel-idiomas.sh
       - name: Construir el paquete
         run: uv build
       - name: Prueba de humo contra el wheel instalado

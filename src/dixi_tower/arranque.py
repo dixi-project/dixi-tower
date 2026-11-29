@@ -37,6 +37,13 @@ CODEX_OPCIONES = {
 }
 
 
+def reglas_de(base):
+    """worker-prompt.<idioma>.md si existe; si no, la versión en inglés."""
+    i = idioma()
+    nombre = base + (".md" if i == "es" else f".{i}.md")
+    return nombre if os.path.exists(os.path.join(DIR, nombre)) else base + ".en.md"
+
+
 def opciones_codex(agente, autonomia, subagentes, reglas):
     """Flags de Codex para un agente. Todo va por línea de comandos (`-c`): no se
     toca ~/.codex/config.toml ni el repositorio del proyecto."""
@@ -81,12 +88,12 @@ def main():
         except Exception:
             base = None
     # Reglas del agente: las de Dixi Tower más las que el usuario haya añadido.
-    nombre = "worker-prompt.md" if idioma() == "es" else "worker-prompt.en.md"
+    nombre = reglas_de("worker-prompt")
     texto = open(os.path.join(DIR, nombre), encoding="utf-8").read()
     if autonomia == "autonoma":
         # El modo de permisos solo quita las preguntas del motor; estas reglas quitan las
         # del modelo («¿quieres que abra el PR?»), que en Autónoma sobran.
-        extra = "worker-prompt.autonoma.md" if idioma() == "es" else "worker-prompt.autonoma.en.md"
+        extra = reglas_de("worker-prompt.autonoma")
         texto = texto.rstrip() + "\n\n" + open(os.path.join(DIR, extra), encoding="utf-8").read()
     try:
         propias = open(config.ruta_reglas_propias(), encoding="utf-8").read().strip()

@@ -1,13 +1,19 @@
-"""Mensajes del lanzador y sus programas auxiliares, en español e inglés.
+"""Mensajes del lanzador y sus programas auxiliares, en es, en, pt, fr y de.
 
 El idioma sale de DIXI_TOWER_LANG o, si no está, del idioma del sistema
-(LC_ALL, LC_MESSAGES, LANG): español si empieza por «es», inglés en otro caso.
+(LC_ALL, LC_MESSAGES, LANG): el prefijo de dos letras si es uno de IDIOMAS, inglés
+en otro caso. pt, fr y de viven en locales/mensajes.<idioma>.json y respaldan por
+clave en inglés; lo dirigido al agente no se traduce.
 
 Como programa, para los guiones de bash:
   mensajes.py <clave> [nombre=valor ...]
 """
+import json
 import os
 import sys
+
+IDIOMAS = ("es", "en", "pt", "fr", "de")
+DIR = os.path.dirname(os.path.abspath(__file__))
 
 CATALOGO = {
     # Lanzador
@@ -199,18 +205,31 @@ CATALOGO = {
 }
 
 
+def _capa(i):
+    try:
+        with open(os.path.join(DIR, "locales", f"mensajes.{i}.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+CAPAS = {i: _capa(i) for i in IDIOMAS[2:]}
+
+
 def idioma(forzado=None):
-    if forzado in ("es", "en"):
+    if forzado in IDIOMAS:
         return forzado
     valor = (os.environ.get("DIXI_TOWER_LANG") or os.environ.get("LC_ALL")
              or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "")
-    return "es" if valor.lower().startswith("es") else "en"
+    prefijo = valor.lower()[:2]
+    return prefijo if prefijo in IDIOMAS else "en"
 
 
 def t(_clave, _idioma=None, /, **valores):
     """Mensaje `_clave` en el idioma del usuario (o en `_idioma`, si se indica)."""
     es, en = CATALOGO[_clave]
-    texto = es if idioma(_idioma) == "es" else en
+    i = idioma(_idioma if _idioma in IDIOMAS else None)
+    texto = es if i == "es" else CAPAS.get(i, {}).get(_clave, en)
     try:
         return texto.format(**valores)
     except (KeyError, IndexError):

@@ -108,7 +108,7 @@ dixi-tower service install   # always on, starts with your session (macOS, Linux
 dixi-tower panel             # any system: runs the panel inside tmux
 ```
 
-Open **http://localhost:4310/**. It opens in your browser's language; switch with **ES · EN** at the bottom left.
+Open **http://localhost:4310/**. It opens in your browser's language; switch with the language selector (**ES**, **EN**, **PT**, **FR**, **DE**) at the bottom left of the side panel: each language has its own address (`/es/`, `/en/`, `/pt/`, `/fr/`, `/de/`) and the choice is part of the URL. Available languages: Spanish, English, Brazilian Portuguese, French and German. The agent replies to you in the language you launched it with, but its own rules and the messages it reads stay in English for pt, fr and de.
 
 ![Empty panel](img/en-empty.jpg)
 

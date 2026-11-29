@@ -250,5 +250,9 @@
   "auto_no_limite": "not continuing: usage limit",
   "auto_insignia_en": "↻ {s} s",
   "auto_insignia_usados": "auto {n}/{max}",
-  "auto_no_bloqueo": "not continuing: the guard blocked a command"
+  "auto_no_bloqueo": "not continuing: the guard blocked a command",
+  "idioma_nombre": "English",
+  "idioma_etiqueta": "Language",
+  "idioma_actual": "Language: {nombre}",
+  "voz_locale": "en-US"
 }

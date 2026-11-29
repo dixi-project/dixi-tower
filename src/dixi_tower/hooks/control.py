@@ -28,7 +28,7 @@ def main():
     if not agente:
         return 0
     import config
-    from mensajes import t
+    from mensajes import idioma, t
 
     try:
         evento = json.load(sys.stdin)
@@ -59,9 +59,11 @@ def main():
     if nombre != "PreToolUse":
         return 0
 
-    motivo = config.limite_alcanzado(agente)
+    # El texto va al agente, no a la persona: en inglés salvo que el idioma sea es.
+    lang = "es" if idioma() == "es" else "en"
+    motivo = config.limite_alcanzado(agente, lang)
     if motivo:
-        print(t("h_limite", motivo=motivo), file=sys.stderr)
+        print(t("h_limite", lang, motivo=motivo), file=sys.stderr)
         return 2
 
     herramienta = evento.get("tool_name", "")
