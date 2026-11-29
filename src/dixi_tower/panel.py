@@ -34,8 +34,11 @@ import auto
 import carpeta as revision
 import config
 import propuestos
+import relevo
 import shell
 from mensajes import t as tr
+
+auto.retener = relevo.listo
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 HOME_AG = config.HOME_AG
@@ -453,6 +456,18 @@ def lista(idioma):
     return "\n".join(out)
 
 
+def auto_html(t, agente):
+    """Valor de la fila «Auto-continuar» de la ficha."""
+    e = html.escape
+    r = auto.resumen(agente)
+    if r["estado"] == "pendiente":
+        return (f'{e(t["auto_en"].format(s=r["segundos"]))} '
+                f'<button type="button" class="b" data-auto-cancelar="{e(agente, quote=True)}">{e(t["auto_cancelar"])}</button>')
+    texto = {"off": t["auto_off"], "tope": t["auto_tope"], "sin_marca": t["auto_sin_marca"],
+             "limite": t["auto_no_limite"], "bloqueo": t["auto_no_bloqueo"]}.get(r["estado"])
+    return e(texto or t["auto_usados"].format(n=r["usados"], max=r["max"]))
+
+
 def autonomia_de_sesion(agente):
     """Autonomía con la que corre la sesión viva (no la configurada). Las sesiones
     lanzadas antes de guardar `autonomia_sesion` se leen del guion de Claude."""
@@ -471,18 +486,6 @@ def autonomia_de_sesion(agente):
         return None
     m = re.search(r"--permission-mode (\w+)", texto)
     return {"manual": "supervisada", "acceptEdits": "equilibrada", "auto": "autonoma"}.get(m.group(1)) if m else None
-
-
-def auto_html(t, agente):
-    """Valor de la fila «Auto-continuar» de la ficha."""
-    e = html.escape
-    r = auto.resumen(agente)
-    if r["estado"] == "pendiente":
-        return (f'{e(t["auto_en"].format(s=r["segundos"]))} '
-                f'<button type="button" class="b" data-auto-cancelar="{e(agente, quote=True)}">{e(t["auto_cancelar"])}</button>')
-    texto = {"off": t["auto_off"], "tope": t["auto_tope"], "sin_marca": t["auto_sin_marca"],
-             "limite": t["auto_no_limite"], "bloqueo": t["auto_no_bloqueo"]}.get(r["estado"])
-    return e(texto or t["auto_usados"].format(n=r["usados"], max=r["max"]))
 
 
 def ficha(idioma, agente):
@@ -701,9 +704,14 @@ def accion_shell(datos):
         else:
             if op == "ejecutar" and not shell.libre(wid):
                 return 409, tr("p_term_ocupada", i)
+            inicio = relevo.marca(wid) if op == "ejecutar" else None
             enviado = shell.enviar_texto(wid, texto)
             if enviado and op == "ejecutar":
                 _enviados.setdefault(agente, set()).add(texto)
+                # Al terminar, el agente recibe qué se ejecutó y cómo salió (relevo.py).
+                modo = config.de_agente(agente)["relevo"]
+                if modo != "nada":
+                    relevo.registrar(agente, wid, texto, inicio, i, detalle=modo == "detalle")
     return (200, "enviado") if enviado else (409, tr("p_term_cerrada", i))
 
 
@@ -1020,6 +1028,36 @@ def accion(datos):
     return 400, tr("p_peticion", i)
 
 
+def estado_para_relevo(agente):
+    a = next((x for x in ligero() if x["agente"] == agente), None)
+    return (bool(a and a["viva"]), a["estado"] if a else None)
+
+
+def _pantalla_ocupada(wid, agente):
+    """Borrador en la caja, menú o caja de permiso: escribir ahí lo mezclaría o elegiría una opción."""
+    pantalla = auto._capturar(wid) or ""
+    motor = (config.de_agente(agente) or {}).get("motor") or "claude"
+    motivo = auto._pantalla_libre(pantalla, motor)
+    if motivo == "caja":
+        # Sin caja de entrada reconocible (terminal propia) no hay borrador que proteger.
+        return auto._caja(auto._cola(pantalla)) is not None
+    return bool(motivo)
+
+
+def escribir_relevo(agente, texto):
+    # Por id de ventana: `sesion:nombre` en tmux se resuelve por prefijo y podría ir a otro agente.
+    wid = shell.ventana_agente(sesion(), agente)
+    if not wid or _pantalla_ocupada(wid, agente):
+        return False        # el relevo sigue pendiente y se reintenta en la siguiente pasada
+    ok = auto.enviar_texto(wid, texto)
+    if ok:
+        try:
+            auto.humano(agente)
+        except Exception:
+            pass
+    return ok
+
+
 CSS = """
 :root{--fondo:#f5f6f8;--panel:#fff;--texto:#1c2330;--tenue:#667085;--borde:#e2e5ea;
 --azul:#1f5fc4;--ambar:#b25e00;--rojo:#c0271d;--gris:#7a8494;--codigo:#f0f2f5;--sobre-azul:#fff;--elegido:#e8f0fd}
@@ -1126,6 +1164,7 @@ button.b:hover{border-color:var(--tenue)}
 button.primario{background:var(--azul);border-color:var(--azul);color:var(--sobre-azul);font-weight:600;padding:7px 18px}
 button.peligro{margin-left:auto;color:var(--rojo)}
 button.peligro.armado{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-azul)}
+#p-ejecutar.armado{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-azul);font-weight:700}
 :focus-visible{outline:2px solid var(--azul);outline-offset:1px}
 #term:focus{box-shadow:0 0 0 2px var(--azul)}
 #term a{color:inherit;text-decoration:underline;text-decoration-color:#79c0ff;text-underline-offset:2px}
@@ -1623,7 +1662,7 @@ JS = """
       ajAgente=agente||null;ajE.hidden=true;
       $('aj-t').textContent=$('aj-t').dataset[modo].replace('{agente}',function(){return agente||'';});
       $('aj-nota').textContent=$('aj-nota').dataset[modo];
-      $('aj-motor').value=c.motor;$('aj-autonomia').value=c.autonomia;
+      $('aj-motor').value=c.motor;$('aj-autonomia').value=c.autonomia;$('aj-relevo').value=c.relevo||'detalle';
       $('aj-sub').checked=c.subagentes.permitidos;$('aj-submax').value=c.subagentes.max;
       $('aj-submax').disabled=!c.subagentes.permitidos;
       $('aj-semana').value=c.limites.semana;$('aj-sesion').value=c.limites.sesion;
@@ -1658,7 +1697,7 @@ JS = """
   });
   $('form-ajustes').addEventListener('submit',function(ev){
     ev.preventDefault();ajE.hidden=true;
-    var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,
+    var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,relevo:$('aj-relevo').value,
       subagentes:{permitidos:$('aj-sub').checked,max:parseInt($('aj-submax').value,10)||1},
       limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0},
       auto_continuar:{activo:$('aj-auto').checked,max:parseInt($('aj-automax').value,10)||3,espera:parseInt($('aj-autoespera').value,10)||45}};
@@ -1966,7 +2005,9 @@ JS = """
   pEj.addEventListener('click',function(){
     var l=elegidos();if(!l.length||cola.length)return;
     if(l.some(function(li){return li.dataset.riesgo==='1';})&&!armadoEj){
-      armarEj(true);tArm=setTimeout(function(){armarEj(false);contar();},6000);contar();return;
+      // Primer clic: el botón pasa a rojo y pide un segundo clic en 10 s; antes solo cambiaba
+      // el texto y pasaba desapercibido («no ejecuta nada»).
+      armarEj(true);tArm=setTimeout(function(){armarEj(false);contar();},10000);contar();return;
     }
     if(armadoEj&&Date.now()-tArmado<500)return;
     armarEj(false);
@@ -2025,6 +2066,7 @@ def pagina(idioma):
     opciones = "".join(f'<option value="{v}">{e(t["orden_" + v])}</option>' for v in ("atencion", "nombre", "reciente"))
     op_motor = "".join(f'<option value="{m}">{e(nombre_motor(t, m))}</option>' for m in config.motores_disponibles())
     op_autonomia = "".join(f'<option value="{a}">{e(t["autonomia_" + a])}</option>' for a in config.AUTONOMIAS)
+    op_relevo = "".join(f'<option value="{r}">{e(t["relevo_" + r])}</option>' for r in config.RELEVOS)
     teclas = "".join(
         f'<button type="button" class="b" data-tecla="{k}">{e(v)}</button>'
         for k, v in (("Enter", "Enter"), ("Escape", t["tecla_esc"]), ("Up", "↑"), ("Down", "↓"), ("1", "1"), ("2", "2"), ("3", "3"))
@@ -2200,6 +2242,8 @@ def pagina(idioma):
       <label>{e(t["autonomia"])}<select id="aj-autonomia">{op_autonomia}</select></label>
     </div>
     <p class="tenue">{e(t["autonomia_ayuda"])}</p>
+    <label>{e(t["relevo"])}<select id="aj-relevo">{op_relevo}</select></label>
+    <p class="tenue">{e(t["relevo_ayuda"])}</p>
     <label class="fila"><input type="checkbox" id="aj-sub"> {e(t["subagentes_permitir"])}</label>
     <label>{e(t["subagentes_cuantos"])}<input type="number" id="aj-submax" min="1" max="20" step="1"></label>
     <div class="par">
@@ -2352,6 +2396,7 @@ class Manejador(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     PUERTO = int(sys.argv[1]) if len(sys.argv) > 1 else int(config.entorno("DIXI_TOWER_PORT", "DIXI_AGENTES_PUERTO", "4310"))
     servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
+    threading.Thread(target=relevo.bucle, args=(estado_para_relevo, escribir_relevo), name="relevo", daemon=True).start()
     print(f"Panel de la torre en http://localhost:{PUERTO}/  (Ctrl-C para detener)")
     if os.environ.get("DIXI_TOWER_AUTO") != "0":
         threading.Thread(target=auto.bucle, name="auto-continuar", daemon=True).start()

@@ -61,6 +61,12 @@ jobs:
         run: tests/auto-continuar.sh
       - name: Robustez de auto-continuar (gracia, pegado, rotación, pantallas)
         run: tests/auto-continuar-robustez.sh
+      - name: Relevo al agente tras ejecutar sus comandos propuestos
+        run: tests/relevo.sh
+      - name: Integración del relevo con auto-continuar y el panel
+        run: tests/relevo-integracion.sh
+      - name: Relevo con pantalla ocupada y retención de auto-continuar
+        run: tests/relevo-pantalla.sh
       - name: Construir el paquete
         run: uv build
       - name: Prueba de humo contra el wheel instalado

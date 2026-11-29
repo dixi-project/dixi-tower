@@ -187,6 +187,15 @@ CATALOGO = {
     "auto_texto": ("[Dixi Tower · auto {n}/{max}] Continúa con el encargo. Si ya terminaste, ciérralo como indican tus reglas; si necesitas una decisión, pregúntala. Acaba el turno con tu línea de estado.",
                    "[Dixi Tower · auto {n}/{max}] Continue with the task. If you are already done, close it as your rules say; if you need a decision, ask for it. End the turn with your status line."),
     "p_term_ya_no": ("Ese comando ya no aparece entre los propuestos por el agente.", "That command is no longer among the agent's proposals."),
+    # Relevo al agente tras ejecutar sus comandos propuestos (relevo.py)
+    "relevo_cabecera": ("[Dixi Tower] La persona ejecutó en tu terminal estos comandos que propusiste:",
+                        "[Dixi Tower] The person ran these commands you proposed in your terminal:"),
+    "relevo_salida": ("   Salida (últimas líneas):", "   Output (last lines):"),
+    "relevo_sin_salida": ("   (sin salida)", "   (no output)"),
+    "relevo_cierre_aviso": ("No los vuelvas a proponer. No te paso su salida: compruébalo tú si lo necesitas (estado del repo, de la CI o del servicio), sigue con tu encargo y limpia lo que ya quedó hecho.",
+                            "Don't propose them again. Their output is not included: check for yourself if you need to (repo, CI or service status), carry on with your task and clean up what is already done."),
+    "relevo_cierre": ("No los vuelvas a proponer. Comprueba en la salida si funcionaron, sigue con tu encargo y limpia lo que ya quedó hecho (tareas, ramas, worktrees, pasos pendientes).",
+                      "Don't propose them again. Check the output to see whether they worked, carry on with your task and clean up what is already done (tasks, branches, worktrees, pending steps)."),
 }
 
 
