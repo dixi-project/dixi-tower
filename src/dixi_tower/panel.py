@@ -453,6 +453,26 @@ def lista(idioma):
     return "\n".join(out)
 
 
+def autonomia_de_sesion(agente):
+    """Autonomía con la que corre la sesión viva (no la configurada). Las sesiones
+    lanzadas antes de guardar `autonomia_sesion` se leen del guion de Claude."""
+    try:
+        d = json.load(open(os.path.join(HOME_AG, "estado", f"{agente}.json"), encoding="utf-8"))
+    except Exception:
+        return None
+    if d.get("autonomia_sesion") in config.AUTONOMIAS:
+        return d["autonomia_sesion"]
+    guiones = [g for g in (os.path.join(HOME_AG, "run", f"{agente}{s}.sh") for s in ("", ".reanudar")) if os.path.isfile(g)]
+    if not guiones:
+        return None
+    try:
+        texto = open(max(guiones, key=os.path.getmtime), encoding="utf-8").read()
+    except OSError:
+        return None
+    m = re.search(r"--permission-mode (\w+)", texto)
+    return {"manual": "supervisada", "acceptEdits": "equilibrada", "auto": "autonoma"}.get(m.group(1)) if m else None
+
+
 def auto_html(t, agente):
     """Valor de la fila «Auto-continuar» de la ficha."""
     e = html.escape
@@ -515,7 +535,11 @@ def ficha(idioma, agente):
     else:
         clave = "modelo_pendiente" if conf["motor"] in config.MOTORES else "modelo_no_disponible"
         filas.append((t["modelo"], f'<span class="tenue">{e(t[clave])}</span>'))
-    filas.append((t["autonomia"], e(t["autonomia_" + conf["autonomia"]])))
+    sesion = autonomia_de_sesion(agente) if a["viva"] else None
+    if sesion and sesion != conf["autonomia"]:
+        filas.append((t["autonomia"], f'<span class="alerta">{e(t["autonomia_pendiente"].format(nueva=t["autonomia_" + conf["autonomia"]], sesion=t["autonomia_" + sesion]))}</span>'))
+    else:
+        filas.append((t["autonomia"], e(t["autonomia_" + conf["autonomia"]])))
     filas.append((t["auto_titulo"], auto_html(t, agente)))
     u = config.uso(agente) if conf["motor"] in config.MOTORES else {}
     partes = []

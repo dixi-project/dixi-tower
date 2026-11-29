@@ -58,6 +58,20 @@ debe "el guion del agente le pasa su idioma a los hooks" "grep -q 'DIXI_TOWER_LA
 debe "con DIXI_TOWER_LANG=es, el encargo va en español" "DIXI_TOWER_LANG=es '$DT' launch simple free --instruction '$T/encargo.txt' && grep -q 'Ya estás en la rama' '$R/simple@3.prompt.txt' && grep -q 'Eres un agente local' '$R/simple@3.reglas.md'"
 debe "las reglas del agente no traen nada de una instalación ajena" "! grep -qi 'sys_task\|TASKS.md' '$R/simple.reglas.md'"
 
+echo "Autonomía"
+debe "Equilibrada no lleva las reglas de Autónoma" "! grep -q 'Autonomy: Autonomous' '$R/simple.reglas.md' && grep -q 'permission-mode acceptEdits' '$R/simple.sh'"
+debe "Autónoma: modo auto, reglas sin preguntas y autonomía de la sesión guardada" "'$DT' launch simple free --instruction '$T/encargo.txt' --autonomy autonomous && grep -q 'permission-mode auto' '$R/simple@4.sh' && grep -q \"Don't offer the next step\" '$R/simple@4.reglas.md' && grep -q '\"autonomia_sesion\": \"autonoma\"' '$E/simple@4.json'"
+debe "Autónoma en español lleva sus reglas en español" "DIXI_TOWER_LANG=es '$DT' launch simple free --instruction '$T/encargo.txt' --autonomy autonoma && grep -q 'No ofrezcas el siguiente paso' '$R/simple@5.reglas.md'"
+debe "el panel avisa si la autonomía cambió y la sesión sigue con la anterior" "(cd '$SRC' && python3 -B -c \"
+import config, panel
+assert panel.autonomia_de_sesion('simple@4') == 'autonoma'
+c = config.de_agente('simple@4'); c['autonomia'] = 'equilibrada'; config.guardar_agente('simple@4', c)
+f = panel.ficha('es', 'simple@4'); assert 'sigue en Autónoma' in f, f
+c['autonomia'] = 'autonoma'; config.guardar_agente('simple@4', c)
+assert 'sigue en' not in panel.ficha('es', 'simple@4')
+assert panel.autonomia_de_sesion('simple') == 'equilibrada'   # sesión sin el campo: se lee del guion
+\")"
+
 echo "Motor propio"
 mkdir -p "$DIXI_TOWER_HOME"
 python3 - "$DIXI_TOWER_HOME/config.json" <<'PY'

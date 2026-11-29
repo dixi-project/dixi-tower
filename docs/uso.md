@@ -62,7 +62,11 @@ Cómo se traduce la autonomía en cada motor:
 | Equilibrada | `--permission-mode acceptEdits` | `--sandbox workspace-write --ask-for-approval on-request` |
 | Autónoma | `--permission-mode auto` | `--approve-for-me` (un revisor automático aprueba) |
 
+En Autónoma, además, el agente recibe las reglas de `worker-prompt.autonoma.md`: no pregunta ni ofrece el siguiente paso de su encargo (commit, push de su rama, pull request, pruebas), lo ejecuta. Solo te entrega un comando cuando su barrera se lo prohíbe.
+
 En los tres niveles el agente sigue sin poder integrar, desplegar ni leer secretos.
+
+Cambiar la autonomía de un agente encendido no cambia su sesión en curso: la ficha lo avisa («…pero esta sesión sigue en Equilibrada»). Para aplicarla, detén el agente y vuelve a encenderlo; retoma la misma conversación.
 
 ### Diferencias entre motores
 
