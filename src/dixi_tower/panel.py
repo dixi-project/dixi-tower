@@ -417,8 +417,9 @@ def lista(idioma):
         busca = f'{a["agente"]} {a["titulo"]} {a["tarea"]} {motor} {a["modelo"]}'.lower()
         completo = f'{a["agente"]}, {estado}, {motor_modelo}' + (f' — {a["titulo"]}' if a["titulo"] else "")
         r = auto.resumen(a["agente"])
-        insignia = (f'↻ {r["segundos"]} s' if r["estado"] == "pendiente"
-                    else f'auto {r["usados"]}/{r["max"]}' if r["usados"] and r["estado"] != "off" else "")
+        insignia = (t["auto_insignia_en"].format(s=r["segundos"]) if r["estado"] == "pendiente"
+                    else t["auto_insignia_usados"].format(n=r["usados"], max=r["max"])
+                    if r["usados"] and r["estado"] != "off" else "")
         out.append(
             f'<li><button type="button" class="item e-{a["estado"]}" data-p="{e(a["agente"], quote=True)}" '
             f'data-estado="{a["estado"]}" data-rango="{RANGO[a["estado"]]}" data-edad="{a["edad"]}" '

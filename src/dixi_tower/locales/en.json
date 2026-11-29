@@ -233,5 +233,7 @@
   "auto_off": "off",
   "auto_sin_marca": "no marker: will not continue",
   "auto_no_limite": "not continuing: usage limit",
+  "auto_insignia_en": "↻ {s} s",
+  "auto_insignia_usados": "auto {n}/{max}",
   "auto_no_bloqueo": "not continuing: the guard blocked a command"
 }

@@ -233,5 +233,7 @@
   "auto_off": "desactivado",
   "auto_sin_marca": "sin marcador: no continúa",
   "auto_no_limite": "no continúa: límite de uso",
+  "auto_insignia_en": "↻ {s} s",
+  "auto_insignia_usados": "auto {n}/{max}",
   "auto_no_bloqueo": "no continúa: la guardia bloqueó una orden"
 }

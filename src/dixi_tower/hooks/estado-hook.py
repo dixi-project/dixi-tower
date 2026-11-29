@@ -63,10 +63,11 @@ def main():
         avisar = t("aviso_fin")
     elif nombre == "Notification":
         msg = ev.get("message", "")
-        if "waiting for your input" not in msg:
-            d["estado"] = "te_necesita"
-            d["detalle"] = msg[:300]
-            avisar = msg[:120] or t("aviso_necesita")
+        if "waiting for your input" in msg:
+            return      # no es un cambio: reescribir `actualizado` cancelaría la gracia de auto-continuar
+        d["estado"] = "te_necesita"
+        d["detalle"] = msg[:300]
+        avisar = msg[:120] or t("aviso_necesita")
     elif nombre == "SessionEnd":
         d["estado"] = "cerrado"
     else:

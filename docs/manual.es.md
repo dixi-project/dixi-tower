@@ -257,6 +257,8 @@ Las reglas de cada agente le piden cerrar **cada** turno con una última línea:
 
 No continúa si el agente pregunta o te necesita, si hay una caja de permiso o de arranque en pantalla, si hay texto tuyo en la caja de entrada, si la guardia bloqueó una orden en el turno, si llegó al límite de uso, si no hay marcador o si pasó el máximo. El contador vuelve a cero con un mensaje tuyo o con un commit nuevo, y nunca pasa de 10 envíos seguidos sin ti. Cada envío y cada rechazo queda en `~/.dixi-tower/auto/registro.log`. Funciona mientras el panel esté encendido; con `DIXI_TOWER_AUTO=0` el panel no arranca el hilo. Con Codex, lo que escribes directamente en su terminal no reinicia el contador (sí un commit o un mensaje desde el panel).
 
+Los agentes que crees después guardan su propia configuración de auto-continuar al lanzarse y no siguen los cambios posteriores de la global; ajústalos por agente en sus Ajustes.
+
 ## 10. Detener, encender de nuevo y eliminar
 
 **Detener agente** cierra la sesión. No se pierde nada: el worktree, la rama y la conversación se conservan.

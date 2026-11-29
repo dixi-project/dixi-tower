@@ -32,7 +32,8 @@ RECHAZOS = ("limite", "bloqueo", "tope")
 
 # Textos de pantalla en los que una persona debe contestar (patrones centralizados, en minúsculas).
 CLAUDE_ARRANQUE = ("Yes, I trust this folder", "Enter to confirm", "Do you trust the files in this folder?")
-CLAUDE_ESPERA = ("Do you want to", "❯ 1. Yes", "Enter to select", "Esc to cancel")
+CLAUDE_ESPERA = ("Do you want to", "Would you like to proceed", "❯ 1. Yes", "Enter to select", "Esc to cancel")
+MENU_NUMERADO = re.compile(r"^\s*[❯›]\s*\d+\.", re.M)
 CODEX_ESPERA = ("Would you like to run the following command?", "Would you like to make the following edits?",
                 "Press enter to confirm or esc to cancel", "Trust this folder?", "enter continue · esc")
 OCUPADO = ("esc to interrupt", "· Working ·")
@@ -78,12 +79,21 @@ def _guardar_auto(agente, d):
         raise
 
 
+MAX_REGISTRO = 1024 * 1024
+
+
 def _registrar(agente, motor, n, tope, marca, resultado, motivo=""):
     linea = {"ts": time.time(), "agente": agente, "motor": motor, "n": n, "max": tope, "marca": marca,
              "resultado": resultado, "motivo": motivo}
     try:
         os.makedirs(_carpeta(), exist_ok=True)
-        with open(os.path.join(_carpeta(), "registro.log"), "a", encoding="utf-8") as fh:
+        ruta = os.path.join(_carpeta(), "registro.log")
+        try:
+            if os.path.getsize(ruta) > MAX_REGISTRO:
+                os.replace(ruta, ruta + ".1")
+        except OSError:
+            pass
+        with open(ruta, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(linea, ensure_ascii=False) + "\n")
     except OSError:
         pass
@@ -142,16 +152,18 @@ def _head(wt):
 
 def enviar_texto(destino, texto):
     """Pega `texto` en la ventana `destino` (pegado entre corchetes) y pulsa solo Enter. True si tmux aceptó todo."""
-    limpio = "".join(ch for ch in texto.strip() if ch in "\n\t" or ord(ch) >= 32)
+    limpio = "".join(ch for ch in texto.strip() if ch in "\n\t" or (ord(ch) >= 32 and not 0x7f <= ord(ch) <= 0x9f))
     with _cerrojo_envio:
         try:
             ok = subprocess.run(["tmux", "load-buffer", "-b", "dixi-tower-envio", "-"], input=limpio, text=True,
                                 capture_output=True, timeout=5).returncode == 0
             ok = ok and subprocess.run(["tmux", "paste-buffer", "-p", "-d", "-b", "dixi-tower-envio", "-t", destino],
                                        capture_output=True, timeout=5).returncode == 0
+            if not ok:
+                return False
             time.sleep(0.3)
             return subprocess.run(["tmux", "send-keys", "-t", destino, "Enter"], capture_output=True,
-                                  timeout=5).returncode == 0 and ok
+                                  timeout=5).returncode == 0
         except Exception:
             return False
 
@@ -176,7 +188,7 @@ def _pantalla_libre(pantalla, motor):
     """"" si la pantalla permite continuar; si no, el motivo."""
     lineas = _cola(pantalla)
     cola = ANSI.sub("", "\n".join(lineas)).lower()
-    if any(p.lower() in cola for p in CLAUDE_ARRANQUE + CLAUDE_ESPERA + CODEX_ESPERA + OCUPADO):
+    if MENU_NUMERADO.search(cola) or any(p.lower() in cola for p in CLAUDE_ARRANQUE + CLAUDE_ESPERA + CODEX_ESPERA + OCUPADO):
         return "pantalla"
     if motor == "codex" and "· ready ·" not in cola:
         return "pantalla"
@@ -231,7 +243,8 @@ def _bloqueo_ts(agente):
         return None
 
 
-def _procesar(agente, ahora):
+def _procesar(agente, ahora=None):
+    ahora = time.time() if ahora is None else ahora
     estado = _leer_json(config.ruta_estado(agente))
     if not estado:
         return
@@ -272,7 +285,7 @@ def _avanzar(agente, estado, conf, auto, fts, ahora):
     tope = conf["max"]
     n = (auto.get("usados") or 0) + 1
     if accion == "programar":
-        auto["pendiente"] = {"turno_ts": fts, "enviar_en": ahora + _espera(conf), "actualizado": estado.get("actualizado")}
+        auto["pendiente"] = {"turno_ts": fts, "enviar_en": max(ahora, fts) + _espera(conf), "actualizado": estado.get("actualizado")}
     elif accion == "enviar":
         # `decidir` acaba de comprobar las condiciones con la pantalla y el estado de este mismo instante.
         enviado = enviar_texto(wid, t("auto_texto", estado.get("idioma"), n=n, max=tope))
@@ -295,7 +308,6 @@ def _avanzar(agente, estado, conf, auto, fts, ahora):
 
 def paso(ahora=None):
     """Una pasada del bucle sobre todos los agentes. Un fallo en uno no detiene a los demás."""
-    ahora = time.time() if ahora is None else ahora
     for ruta in sorted(glob.glob(os.path.join(config.HOME_AG, "estado", "*.json"))):
         agente = os.path.basename(ruta)[:-5]
         if not AGENTE_VALIDO.match(agente):
@@ -359,7 +371,10 @@ def resumen(agente):
         r["estado"] = "off"
         return r
     auto = _leer_auto(agente)
-    r["usados"] = auto.get("usados") or 0
+    try:
+        r["usados"] = int(auto.get("usados") or 0)
+    except (TypeError, ValueError):
+        r["usados"] = 0
     ft = _leer_json(config.ruta_estado(agente)).get("fin_turno")
     ft = ft if isinstance(ft, dict) else {}
     fts = ft.get("ts")

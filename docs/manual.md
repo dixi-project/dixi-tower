@@ -259,6 +259,8 @@ Each agent's rules ask it to end **every** turn with a final line: `[[dixi:termi
 
 It does not continue if the agent asks or needs you, if a permission or startup box is on screen, if there is text of yours in the input box, if the guard blocked a command during the turn, if the usage limit was reached, if there is no marker or if the maximum was hit. The counter resets with a message from you or a new commit, and never goes past 10 sends in a row without you. Every send and every refusal is logged in `~/.dixi-tower/auto/registro.log`. It works while the panel is running; with `DIXI_TOWER_AUTO=0` the panel does not start the thread. With Codex, what you type directly into its terminal does not reset the counter (a commit or a message from the panel does).
 
+Agents you create later store their own auto-continue settings when launched and do not follow later changes to the global ones; adjust them per agent in their Settings.
+
 ## 10. Stop, turn back on and delete
 
 **Stop agent** closes the session. Nothing is lost: the worktree, the branch and the conversation are kept.
