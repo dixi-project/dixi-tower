@@ -1288,7 +1288,7 @@ JS = """
     s.setAttribute('aria-valuenow',ladoAct);s.setAttribute('aria-valuemax',max);
     s.setAttribute('aria-valuetext',s.dataset.texto.replace('{n}',ladoAct));
     if(guardar){ladoAncho=ladoAct;localStorage.setItem('torre.lado.ancho',ladoAncho);}
-    aplicarAncho(anchoAct);
+    aplicarAncho(ancho);
   }
   function items(){return [].slice.call(lado.querySelectorAll('.item'));}
   function visibles(){return items().filter(function(b){return !b.parentNode.hidden;});}
