@@ -161,6 +161,7 @@ Press **＋ New agent**.
 ![New agent](img/en-new-agent.png)
 
 1. **Project**: pick a repository from your projects folder. If yours is elsewhere, choose **Another folder (path)…**, type the absolute path of the folder or press **Choose…**. It can be the root of a git repository or a folder without git: in that case the form warns that Dixi Tower will start git in it and make an initial commit with its contents (it respects your `.gitignore` and leaves out `.env`, keys and dependencies; up to 5,000 files). If you are inside a repository, use its root; your home folder, system folders and the data folder are not accepted. If you chose **None** in Settings › Projects, the form asks only for the path.
+   Projects with open agents come first, in the **With open agents** group, with their count (`my-app — 2 open`); the rest are under **Other projects**. You can open several agents on the same project: each works on its own branch and worktree, but don't put two on the same task.
 2. **Instruction**: what you want done, in your own words.
 3. **Engine** and **Autonomy**: they start with your defaults; change them for this agent if you like.
 4. **Launch agent**.

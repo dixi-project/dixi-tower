@@ -159,6 +159,7 @@ Pulsa **＋ Nuevo agente**.
 ![Nuevo agente](img/es-new-agent.png)
 
 1. **Proyecto**: elige un repositorio de tu carpeta de proyectos. Si el tuyo está en otro sitio, elige **Otra carpeta (ruta)…**, escribe la ruta absoluta de la carpeta o pulsa **Elegir…**. Puede ser la raíz de un repositorio git o una carpeta sin git: en ese caso el formulario avisa de que Dixi Tower iniciará git en ella y hará un commit inicial con lo que contenga (respeta tu `.gitignore` y deja fuera `.env`, llaves y dependencias; hasta 5 000 archivos). Si estás dentro de un repositorio, usa su raíz; no se aceptan tu carpeta personal, carpetas del sistema ni la carpeta de datos. Si pusiste **Ninguna** en Configuración › Proyectos, el formulario pide solo la ruta.
+   Los proyectos con agentes abiertos salen primero, en el grupo **Con agentes abiertos**, con su número (`mi-app — 2 abiertos`); el resto, en **Otros proyectos**. Puedes abrir varios agentes en el mismo proyecto: cada uno trabaja en su propia rama y worktree, pero no pongas dos sobre la misma tarea.
 2. **Instrucción**: lo que quieres que haga, con tus palabras.
 3. **Motor** y **Autonomía**: arrancan con tus valores de partida; cámbialos para este agente si quieres.
 4. **Lanzar agente**.
