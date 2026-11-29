@@ -880,7 +880,7 @@ t_panel_texto_humano() {
 caso "P5. accion texto del panel sigue pegando + Enter (via auto.enviar_texto) y cuenta como mensaje humano (reinicio_ts)" t_panel_texto_humano
 
 # ═══ Panel con el hilo encendido, tiempos reales ═════════════════════════════
-arranca_panel DIXI_TOWER_AUTO_ESPERA=3 DIXI_TOWER_AUTO_INTERVALO=0.3 || echo "  (el panel de prueba no arranco)"
+arranca_panel DIXI_TOWER_AUTO_ESPERA=6 DIXI_TOWER_AUTO_INTERVALO=0.3 || echo "  (el panel de prueba no arranco)"
 t_hilo() {
   local t0 m
   ventana rt1 limpia && ventana rt2 limpia && ventana rt3 limpia && ventana rt4 limpia || return 1
@@ -890,17 +890,16 @@ t_hilo() {
   espera 8 "[ \"\$(fx pendiente rt2)\" = 1 ]" || { echo "el hilo no programo rt2 (auto/rt2.json sin pendiente tras 8 s)"; return 1; }
   [ "$(cod "$(acc es auto_cancelar=rt2)")" = 200 ] || { echo "cancelar rt2"; return 1; }
   sleep 1
-  nada rt1 || { echo "rt1 recibio antes de la gracia (3 s)"; return 1; }
   espera 10 "[ -n \"\$(fx rec rt1)\" ]" || { echo "el hilo no envio a rt1"; return 1; }
-  m="$(python3 -c "import os,sys; print(os.stat(sys.argv[1]).st_mtime - float(sys.argv[2]))" "$T/recibido-rt1.bin" "$t0")"
-  python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) >= 2.9 else 1)" "$m" || { echo "rt1 recibio a los $m s (gracia 3 s)"; return 1; }
+  m="$(python3 -c "import os,sys; print(os.stat(sys.argv[1]).st_mtime - float(sys.argv[2]))" "$T/recibido-rt1.bin" "$(fx fts rt1)")"
+  python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) >= 5.9 else 1)" "$m" || { echo "rt1 recibio a los $m s del fin de turno (gracia 6 s)"; return 1; }
   sleep 4
   [ "$(fx rec rt1)" = "$(fx esperado es 1 3)<CR>" ] || { echo "rt1: [$(fx rec rt1)]"; return 1; }
   nada rt2 || { echo "rt2 (cancelado) recibio"; return 1; }
   nada rt3 || { echo "rt3 (apagado) recibio"; return 1; }
   nada rt4 || { echo "rt4 (pregunta) recibio"; return 1; }
 }
-caso "B1. panel con el hilo encendido (gracia 3 s): rt1 recibe exactamente un texto y no antes; rt2 cancelado por la API, rt3 apagado y rt4 (pregunta) no reciben nada" t_hilo
+caso "B1. panel con el hilo encendido (gracia 6 s): rt1 recibe exactamente un texto y no antes; rt2 cancelado por la API, rt3 apagado y rt4 (pregunta) no reciben nada" t_hilo
 
 echo
 if [ "$fallos" -eq 0 ]; then echo "Todo paso ($aciertos ok)."; else echo "$fallos prueba(s) fallaron, $aciertos ok."; fi
