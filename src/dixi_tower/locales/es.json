@@ -165,6 +165,8 @@
   "term_cerrar_confirmar": "¿Cerrar? Pulsa otra vez",
   "term_plegar": "Plegar",
   "term_pestana_aria": "Abrir tu terminal ({n} comandos propuestos)",
+  "term_pestana_aria_vacia": "Abrir tu terminal",
+  "term_pestana_aria_cola": "Abrir tu terminal (cola en marcha: {n} de {m})",
   "term_plegar_ayuda": "Plegar (Esc). La terminal sigue abierta.",
   "term_ancho": "Ancho de la terminal",
   "term_ancho_valor": "{n} píxeles",

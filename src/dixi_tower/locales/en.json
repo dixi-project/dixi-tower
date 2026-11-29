@@ -165,6 +165,8 @@
   "term_cerrar_confirmar": "Close? Press again",
   "term_plegar": "Collapse",
   "term_pestana_aria": "Open your terminal ({n} proposed commands)",
+  "term_pestana_aria_vacia": "Open your terminal",
+  "term_pestana_aria_cola": "Open your terminal (queue running: {n} of {m})",
   "term_plegar_ayuda": "Collapse (Esc). The terminal stays open.",
   "term_ancho": "Terminal width",
   "term_ancho_valor": "{n} pixels",
