@@ -1,0 +1,10 @@
+❯ hazlo
+
+⏺ Ejecuta:
+
+  aws route53 change-resource-record-sets --hosted-zone-id "$ZONE" --change-batch '{"Changes":[{"Action":"UPSERT","ResourceRecordSet":{"Name
+  ":"dixi-tower.example-project.com.","Type":"CNAME","TTL":300,"ResourceRecords":[{"Value":"example-org.github.io"}]}}]}'
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

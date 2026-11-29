@@ -53,6 +53,9 @@ PREDETERMINADA = {
     # Solo global. Con la integración de tareas (tasks/TASKS.md): no lanzar en un
     # proyecto que tenga más de este número de tareas en revisión. 0 = sin tope.
     "tope_revision": 0,
+    # Continuar solo a un agente que termina su turno con [[dixi:sigo]] (auto.py).
+    # Apagado por defecto; `max` envíos seguidos y `espera` segundos de gracia.
+    "auto_continuar": {"activo": False, "max": 3, "espera": 45},
 }
 
 
@@ -69,6 +72,8 @@ def normalizar(datos, base=None):
     datos = datos if isinstance(datos, dict) else {}
     sub = datos.get("subagentes") if isinstance(datos.get("subagentes"), dict) else {}
     lim = datos.get("limites") if isinstance(datos.get("limites"), dict) else {}
+    aut = datos.get("auto_continuar") if isinstance(datos.get("auto_continuar"), dict) else {}
+    base_aut = base.get("auto_continuar") or PREDETERMINADA["auto_continuar"]
     return {
         "motor": datos.get("motor") if datos.get("motor") in motores_disponibles() else base["motor"],
         "autonomia": datos.get("autonomia") if datos.get("autonomia") in AUTONOMIAS else base["autonomia"],
@@ -82,6 +87,11 @@ def normalizar(datos, base=None):
             "sesion": _entero(lim.get("sesion"), 0, 100, base["limites"]["sesion"]),
         },
         "tope_revision": _entero(datos.get("tope_revision"), 0, 99, base.get("tope_revision", 0)),
+        "auto_continuar": {
+            "activo": aut["activo"] if isinstance(aut.get("activo"), bool) else base_aut["activo"],
+            "max": _entero(aut.get("max"), 1, 10, base_aut["max"]),
+            "espera": _entero(aut.get("espera"), 10, 600, base_aut["espera"]),
+        },
     }
 
 

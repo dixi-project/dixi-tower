@@ -1,5 +1,6 @@
 # Integración continua: prueba de humo en Ubuntu y macOS, desde el repositorio y
 # contra el wheel instalado, y prueba en Debian con Docker (tests/linux.sh).
+# El job `sitio` construye y prueba el sitio público (site/), con el validador HTML.
 name: CI
 
 on:
@@ -46,6 +47,20 @@ jobs:
         run: python3 -m unittest discover -s tests/propuestos
       - name: Terminal propia por agente y comandos propuestos
         run: tests/terminal.sh
+      - name: Terminal lateral plegable (estructura, accesibilidad, CSS y JS)
+        run: tests/terminal-lateral.sh
+      - name: Terminal lateral (restauración y foco)
+        run: tests/terminal-lateral-restauracion.sh
+      - name: Terminal lateral (pantalla estrecha y cola plegada)
+        run: tests/terminal-lateral-estrecho.sh
+      - name: Modelo de cada agente en la lista y la ficha, y densidad de la lista
+        run: tests/modelo.sh
+      - name: Proyectos con agentes abiertos en «Nuevo agente» (grupo y contador)
+        run: tests/proyectos-abiertos.sh
+      - name: Auto-continuar agentes que terminan el turno con [[dixi:sigo]]
+        run: tests/auto-continuar.sh
+      - name: Robustez de auto-continuar (gracia, pegado, rotación, pantallas)
+        run: tests/auto-continuar-robustez.sh
       - name: Relevo al agente tras ejecutar sus comandos propuestos
         run: tests/relevo.sh
       - name: Construir el paquete
@@ -84,3 +99,19 @@ jobs:
       - uses: actions/checkout@v7
       - name: tests/linux.sh
         run: tests/linux.sh
+
+  sitio:
+    name: Sitio público (build y pruebas)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir el sitio
+        run: python3 site/build.py --out site/_dist
+      - name: Pruebas del sitio
+        run: python3 -m unittest discover -s tests/sitio -v
+      - name: Validar el HTML (Nu HTML Checker)
+        run: >
+          docker run --rm -v "$PWD/site/_dist:/dist:ro" ghcr.io/validator/validator:latest
+          vnu --Werror --also-check-css --filterpattern '.*Content Security Policy.*'
+          /dist/index.html /dist/404.html /dist/es/index.html /dist/en/index.html

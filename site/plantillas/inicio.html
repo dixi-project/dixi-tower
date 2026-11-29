@@ -1,0 +1,105 @@
+{{h:cabecera}}
+<main id="contenido">
+<section class="hero">
+<div class="contenedor">
+<h1>{{t:hero.titulo}}</h1>
+<p class="lema">{{t:hero.lema}}</p>
+<p>{{t:hero.para_quien}}</p>
+<div class="acciones">
+<a class="boton primario" href="#install">{{t:hero.instalar}}</a>
+<a class="boton secundario" href="{{v:url_repo}}">{{t:hero.github}}</a>
+</div>
+<figure>
+{{h:captura}}
+<figcaption>{{t:hero.captura_pie}}</figcaption>
+</figure>
+</div>
+</section>
+
+<section id="install">
+<div class="contenedor">
+<h2>{{t:instalar.titulo}}</h2>
+<p>{{t:instalar.intro}}</p>
+<pre><code>{{t:cmd.uv}}</code></pre>
+<p>{{t:instalar.o_pipx}}</p>
+<pre><code>{{t:cmd.pipx}}</code></pre>
+<p>{{t:instalar.despues}}</p>
+<ol class="pasos">
+<li><pre><code>{{t:cmd.doctor}}</code></pre><span class="nota">{{t:instalar.doctor}}</span></li>
+<li><pre><code>{{t:cmd.servicio}}</code></pre><span class="nota">{{t:instalar.servicio}}</span></li>
+<li><pre><code>{{t:cmd.panel}}</code></pre><span class="nota">{{t:instalar.panel}}</span></li>
+</ol>
+<p>{{t:instalar.abrir}}</p>
+<h3>{{t:instalar.requisitos.titulo}}</h3>
+<ul class="requisitos">
+<li>{{t:instalar.requisitos.sistema}}</li>
+<li>{{t:instalar.requisitos.python}}</li>
+<li>{{t:instalar.requisitos.herramientas}}</li>
+<li>{{t:instalar.requisitos.motor}}</li>
+</ul>
+<h3 id="development">{{t:instalar.desarrollo.titulo}}</h3>
+<p>{{t:instalar.desarrollo.texto}}</p>
+<pre><code>{{t:cmd.github}}</code></pre>
+</div>
+</section>
+
+<section id="features">
+<div class="contenedor">
+<h2>{{t:funciones.titulo}}</h2>
+<p>{{t:funciones.intro}}</p>
+<ul class="rejilla">
+{{h:tarjetas}}
+</ul>
+{{h:enlace_comparativa}}
+</div>
+</section>
+
+<section id="security">
+<div class="contenedor">
+<h2>{{t:seguridad.titulo}}</h2>
+<p>{{t:seguridad.intro}}</p>
+<ul class="lista">
+<li>{{t:seguridad.agente}}</li>
+<li>{{t:seguridad.panel}}</li>
+<li>{{t:seguridad.tunel}}</li>
+<li>{{t:seguridad.privacidad}}</li>
+</ul>
+<div class="aviso">
+<h3>{{t:seguridad.codex.titulo}}</h3>
+<p>{{t:seguridad.codex.texto}}</p>
+<p><a href="{{v:url_uso}}">{{t:seguridad.codex.enlace}}</a></p>
+</div>
+<div class="aviso">
+<h3>{{t:seguridad.alfa.titulo}}</h3>
+<p>{{t:seguridad.alfa.texto}}</p>
+</div>
+</div>
+</section>
+
+<section id="docs">
+<div class="contenedor">
+<h2>{{t:docs.titulo}}</h2>
+<p>{{t:docs.intro}}</p>
+<ul class="lista">
+<li><a href="{{v:url_manual}}">{{t:docs.manual.nombre}}</a>: {{t:docs.manual.texto}}</li>
+<li><a href="{{v:url_uso}}">{{t:docs.uso.nombre}}</a>: {{t:docs.uso.texto}}</li>
+</ul>
+</div>
+</section>
+
+<section id="code">
+<div class="contenedor">
+<h2>{{t:codigo.titulo}}</h2>
+<p>{{t:codigo.texto}}</p>
+<p>{{t:codigo.version}} <code>{{v:version}}</code></p>
+<ul class="lista">
+<li><a href="{{v:url_repo}}">{{t:codigo.github}}</a></li>
+<li><a href="{{v:url_pypi}}">{{t:codigo.pypi}}</a></li>
+<li><a href="{{v:url_licencia}}">{{t:codigo.licencia}}</a></li>
+<li><a href="{{v:url_changelog}}">{{t:codigo.changelog}}</a></li>
+<li><a href="{{v:url_roadmap}}">{{t:codigo.roadmap}}</a></li>
+</ul>
+</div>
+</section>
+</main>
+{{h:pie}}

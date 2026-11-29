@@ -1,0 +1,14 @@
+{
+  "funciones": [
+    {"id": "paralelo", "estado": "publicado", "titulo": "funciones.paralelo.titulo", "texto": "funciones.paralelo.texto"},
+    {"id": "panel", "estado": "publicado", "titulo": "funciones.panel.titulo", "texto": "funciones.panel.texto"},
+    {"id": "autonomia", "estado": "publicado", "titulo": "funciones.autonomia.titulo", "texto": "funciones.autonomia.texto"},
+    {"id": "reglas", "estado": "publicado", "titulo": "funciones.reglas.titulo", "texto": "funciones.reglas.texto"},
+    {"id": "tareas", "estado": "publicado", "titulo": "funciones.tareas.titulo", "texto": "funciones.tareas.texto"},
+    {"id": "terminal", "estado": "sin_publicar", "titulo": "funciones.terminal.titulo", "texto": "funciones.terminal.texto"},
+    {"id": "carpeta", "estado": "sin_publicar", "titulo": "funciones.carpeta.titulo", "texto": "funciones.carpeta.texto"},
+    {"id": "ajustes", "estado": "sin_publicar", "titulo": "funciones.ajustes.titulo", "texto": "funciones.ajustes.texto"},
+    {"id": "motores", "estado": "publicado", "titulo": "funciones.motores.titulo", "texto": "funciones.motores.texto"},
+    {"id": "idioma", "estado": "publicado", "titulo": "funciones.idioma.titulo", "texto": "funciones.idioma.texto"}
+  ]
+}

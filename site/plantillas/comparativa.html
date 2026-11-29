@@ -1,0 +1,102 @@
+{{h:cabecera}}
+<main id="contenido">
+<section class="hero">
+<div class="contenedor">
+<h1>{{t:comparativa.titulo}}</h1>
+<p class="lema">{{t:comparativa.intro}}</p>
+<p>{{t:comparativa.verificado}} <time datetime="{{v:verificado}}">{{v:fecha}}</time></p>
+<div class="aviso">
+<p>{{v:aviso}}</p>
+</div>
+</div>
+</section>
+
+<section id="tabla">
+<div class="contenedor">
+<h2 id="tabla-titulo">{{t:comparativa.tabla.titulo}}</h2>
+<p>{{t:comparativa.tabla.intro}}</p>
+<div class="tabla-scroll" role="region" aria-labelledby="tabla-titulo" tabindex="0">
+<table class="comparativa">
+<caption>{{t:comparativa.tabla.caption}}</caption>
+<thead>
+<tr>
+<th scope="col">{{t:comparativa.tabla.producto}}</th>
+{{h:columnas}}
+</tr>
+</thead>
+<tbody>
+{{h:filas}}
+</tbody>
+</table>
+</div>
+<h3>{{t:comparativa.criterios_titulo}}</h3>
+<dl class="definiciones">
+{{h:criterios}}
+</dl>
+</div>
+</section>
+
+<section id="notas">
+<div class="contenedor">
+<h2>{{t:comparativa.notas_titulo}}</h2>
+<ol class="notas">
+{{h:notas}}
+</ol>
+</div>
+</section>
+
+<section id="productos">
+<div class="contenedor">
+<h2>{{t:comparativa.productos_titulo}}</h2>
+<ul class="lista">
+{{h:productos}}
+</ul>
+</div>
+</section>
+
+<section id="posicionamiento">
+<div class="contenedor">
+<h2>{{t:comparativa.posicionamiento_titulo}}</h2>
+<h3>{{t:comparativa.fortalezas_titulo}}</h3>
+<ul class="lista">
+{{h:fortalezas}}
+</ul>
+<h3>{{t:comparativa.limitaciones_titulo}}</h3>
+<ul class="lista">
+{{h:limitaciones}}
+</ul>
+<h3>{{t:comparativa.para_quien_titulo}}</h3>
+<dl class="definiciones">
+{{h:para_quien}}
+</dl>
+</div>
+</section>
+
+<section id="metodologia">
+<div class="contenedor">
+<h2>{{t:comparativa.metodologia_titulo}}</h2>
+<ul class="lista">
+{{h:metodologia}}
+</ul>
+</div>
+</section>
+
+<section id="fuentes">
+<div class="contenedor">
+<h2>{{t:comparativa.fuentes_titulo}}</h2>
+<p>{{t:comparativa.fuentes_intro}}</p>
+<ul class="lista fuentes">
+{{h:fuentes}}
+</ul>
+</div>
+</section>
+
+<section id="correcciones">
+<div class="contenedor">
+<h2>{{t:comparativa.correcciones_titulo}}</h2>
+<p>{{v:correcciones}}</p>
+<p><a class="boton secundario" href="{{v:url_correccion}}">{{t:comparativa.correcciones_enlace}}</a></p>
+</div>
+</section>
+</main>
+{{h:pie}}

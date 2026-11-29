@@ -9,7 +9,7 @@
 
 # Dixi Tower
 
-[English](README.md) · **Español** · **[Manual de operación](docs/manual.es.md)**
+[English](README.md) · **Español** · **[Sitio web](https://dixi-tower.dixi-project.com/es/)** · **[Manual de operación](docs/manual.es.md)**
 
 ## Propósito
 

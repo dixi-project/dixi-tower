@@ -7,3 +7,4 @@ The person chose to have you work without checking in. Within your task, you dec
 - **Don't hand them commands to run** if you can run them yourself. Only hand over a command when a guard forbids it (merging, deploying, applying infrastructure, operating the cloud, reading secrets); then say so plainly: "my guard blocks this; it's yours to run", with the exact command.
 - **Pick between equivalent technical options yourself** and note in the pull request what you chose and why. You only stop for the reasons in "When you stop".
 - **End the turn with facts, not questions:** what you did, how you verified it and what is left (if a guard blocks something, who has to do it).
+- **Close with the right mark.** If you stop midway and can continue without help, end with `[[dixi:sigo]]`, not with a question. `[[dixi:pregunta]]` only for the causes in "When you stop". The mark line goes after the facts.

@@ -1,0 +1,194 @@
+{
+  "saltar": "Skip to content",
+  "nav": {
+    "etiqueta": "Main",
+    "instalar": "Install",
+    "funciones": "Features",
+    "seguridad": "Security",
+    "documentacion": "Docs",
+    "codigo": "Code",
+    "comparativa": "Comparison"
+  },
+  "selector": {
+    "etiqueta": "Language",
+    "es": "Español",
+    "en": "English"
+  },
+  "meta": {
+    "titulo": "Dixi Tower — run Claude Code and Codex in parallel, locally",
+    "descripcion": "Open-source control tower for coding agents: launch Claude Code or Codex in isolated git worktrees and steer every session from one local web panel. Free, MIT."
+  },
+  "social": {
+    "alt": "Dixi Tower logo: a control tower inside a circle, with the tagline \"A local control tower for your coding agents\"."
+  },
+  "hero": {
+    "titulo": "Run coding agents in parallel without losing track",
+    "lema": "Dixi Tower starts Claude Code, Codex or any terminal agent on your own machine, each one in its own git worktree and branch, and puts all of them in a single web panel at `http://localhost:4310/`.",
+    "para_quien": "It is for people who juggle several agents at once and can no longer tell which one is working, which one is done and which one is waiting on them. It runs on the subscription you already pay for: no API keys, no cloud service.",
+    "instalar": "Install",
+    "github": "View on GitHub",
+    "captura_alt": "The Dixi Tower panel with two sample agents: a Codex agent (acme-api) that needs your approval to go on, and a Claude Code agent (acme-store) that is working. On the right, the live console of the agent that needs you.",
+    "captura_pie": "The panel lists the agents that are waiting for your answer first. Screenshot with sample data."
+  },
+  "instalar": {
+    "titulo": "Install",
+    "intro": "Dixi Tower is on PyPI and pulls in no Python dependencies. Install it with uv:",
+    "o_pipx": "Or with pipx:",
+    "despues": "Then, from your terminal:",
+    "doctor": "Checks requirements, engines and the installation.",
+    "servicio": "Keeps the panel always on at `http://localhost:4310/` (launchd on macOS, systemd on Linux and WSL2).",
+    "panel": "No service? Run the panel inside tmux instead, on any system.",
+    "abrir": "Open the panel, click \"＋ New agent\", pick a repository, type an instruction and launch.",
+    "requisitos": {
+      "titulo": "Requirements",
+      "sistema": "macOS, Linux, or Windows with WSL2.",
+      "python": "Python 3.9 or newer (standard library only) and bash.",
+      "herramientas": "`tmux` and `git`. Optional: gh, for pull requests.",
+      "motor": "At least one engine, signed in with your account: Claude Code, Codex CLI or one of your own."
+    },
+    "desarrollo": {
+      "titulo": "Try what is not released yet",
+      "texto": "Some features are already on the main branch but not on PyPI yet, and carry the \"In development\" badge. To try them, install straight from GitHub:"
+    }
+  },
+  "cmd": {
+    "uv": "uv tool install dixi-tower",
+    "pipx": "pipx install dixi-tower",
+    "github": "uv tool install git+https://github.com/dixi-project/dixi-tower",
+    "doctor": "dixi-tower doctor",
+    "servicio": "dixi-tower service install",
+    "panel": "dixi-tower panel"
+  },
+  "funciones": {
+    "titulo": "What it does",
+    "intro": "A small control tower: local, and free of surprises.",
+    "insignia": "In development: install from GitHub",
+    "paralelo": {
+      "titulo": "Parallel agents, one worktree each",
+      "texto": "Every agent gets its own git worktree and branch, so several of them can work on the same repository without stepping on each other. Run as many agents per project as you need."
+    },
+    "panel": {
+      "titulo": "Local web panel with a live console",
+      "texto": "Search, filter by state and sort by who is waiting for you. Each console is live, with keyboard control, clickable links, \"/\" command autocomplete and voice dictation."
+    },
+    "autonomia": {
+      "titulo": "Autonomy and guardrails",
+      "texto": "Set the engine, the autonomy level (supervised, balanced or autonomous), the subagents allowed and your account usage limits for each agent. With Claude Code, at every level the agent cannot merge, deploy or read secrets; with other engines the guardrail depends on the engine (see Security)."
+    },
+    "reglas": {
+      "titulo": "Rules injected, your repo untouched",
+      "texto": "Permissions, hooks and agent rules are passed in from outside when the session opens. Rules are never written into your repository. The only exception is initializing git in a folder that does not use it, and only with your consent (a feature under development)."
+    },
+    "tareas": {
+      "titulo": "Optional task board integration",
+      "texto": "If the project has tasks/TASKS.md, \"New agent\" offers the pending tasks by priority and the branch follows the board's naming. Without it, every agent starts from a free-form instruction."
+    },
+    "terminal": {
+      "titulo": "A terminal per agent, and proposed commands",
+      "texto": "Open a terminal of its own in the agent's working folder. The panel spots the commands the agent proposes, shows them verbatim with a warning when they are risky, and sends them to the terminal only after you tick and confirm them."
+    },
+    "carpeta": {
+      "titulo": "Launch in any folder",
+      "texto": "Start an agent in a repository from anywhere on disk by giving its absolute path. If the folder does not use git, the panel warns you and, only with your consent, runs git init and makes an initial commit that leaves out .env, keys and credentials."
+    },
+    "ajustes": {
+      "titulo": "Settings in tabs",
+      "texto": "Agents, Projects and Tasks in keyboard-friendly tabs. The projects folder changes without restarting the panel."
+    },
+    "motores": {
+      "titulo": "Bring your own engine",
+      "texto": "Besides Claude Code and Codex, any agent you can start from a terminal (another CLI, a local model, your own script) can be defined as an engine in the settings."
+    },
+    "idioma": {
+      "titulo": "English and Spanish",
+      "texto": "The panel, the commands, the help and the agent rules come out in your system language, or the one you set with DIXI_TOWER_LANG."
+    },
+    "comparar_texto": "If you already know other tools for orchestrating agents:",
+    "comparar_enlace": "see the comparison, with sources and dates"
+  },
+  "seguridad": {
+    "titulo": "Security: autonomy on a short leash",
+    "intro": "Dixi Tower gives agents room to work, but not the keys to the building.",
+    "agente": "With Claude Code, an agent never merges pull requests, deploys, pushes to the base branch or reads secrets. Its work ends in a pull request. With other engines, that guarantee depends on the engine (see the note below).",
+    "panel": "The panel listens on `127.0.0.1` only, rejects requests whose Host header is not local, and requires a token for every action that writes.",
+    "tunel": "Anyone who can open the panel can give orders to your agents, so never expose it through a tunnel or a proxy.",
+    "privacidad": "It runs on your subscription. No API keys, no cloud service, and nothing leaves your machine except what the agents themselves do.",
+    "codex": {
+      "titulo": "What changes with each engine (Codex and custom engines)",
+      "texto": "Dixi Tower's own guardrail and the usage limits are enforced with Claude Code. With Codex, the guardrail is Codex's own sandbox, and usage limits are only displayed: they cannot be enforced. With a custom engine, Dixi Tower's autonomy levels, subagents, usage limits and guardrail do not apply: it depends on what that engine does.",
+      "enlace": "Engine differences, in the usage guide"
+    },
+    "alfa": {
+      "titulo": "Status: alpha",
+      "texto": "Tested on macOS with Claude Code and Codex, and on Linux (Debian 12). On Windows it runs inside WSL2, tested on Windows Server 2025 with Ubuntu. Expect changes and rough edges."
+    }
+  },
+  "docs": {
+    "titulo": "Documentation",
+    "intro": "Two guides in English, kept in the repository:",
+    "manual": {
+      "nombre": "Operations manual",
+      "texto": "installation, setup and everyday use, step by step with screenshots."
+    },
+    "uso": {
+      "nombre": "Usage guide",
+      "texto": "commands, settings, internals and the panel's security."
+    }
+  },
+  "codigo": {
+    "titulo": "Source and download",
+    "texto": "Dixi Tower is free software under the MIT license. The source lives on GitHub and the packages on PyPI.",
+    "version": "Current version:",
+    "github": "Repository on GitHub",
+    "pypi": "Package on PyPI",
+    "licencia": "MIT license",
+    "changelog": "Changelog",
+    "roadmap": "Roadmap"
+  },
+  "pie": {
+    "licencia": "MIT © 2026 Dixi Project",
+    "repo": "Source on GitHub"
+  },
+  "e404": {
+    "titulo": "We could not find that page",
+    "texto": "The address does not exist or has moved.",
+    "volver": "Go to the home page"
+  },
+  "comparativa": {
+    "meta": {
+      "titulo": "Dixi Tower vs Conductor, Claude Squad, Vibe Kanban and more",
+      "descripcion": "Compare Dixi Tower with Orca, Conductor, Paradev, Claude Squad, Vibe Kanban and the Claude Code, Codex, Cursor and Copilot offerings, with sources and dates."
+    },
+    "titulo": "Dixi Tower compared with other coding-agent orchestrators",
+    "intro": "A comparison of tools for running several coding agents in parallel: what each one documents, with the source and date of every fact, including where Dixi Tower falls short.",
+    "verificado": "Last verified:",
+    "tabla": {
+      "titulo": "Comparison table",
+      "intro": "Scroll the table sideways if it does not fit. Every value is written out as text, not only as an icon, and the note number links to its explanation.",
+      "caption": "Coding-agent orchestrators compared by criterion, based on their official sources",
+      "producto": "Product"
+    },
+    "criterios_titulo": "What each criterion measures",
+    "notas_titulo": "Notes",
+    "nota": "note",
+    "valor": {
+      "si": "Yes",
+      "parcial": "Partial",
+      "no": "Not documented",
+      "desconocido": "No data"
+    },
+    "en_desarrollo": "in development",
+    "productos_titulo": "The products",
+    "sitio": "Website",
+    "repo": "Repository",
+    "posicionamiento_titulo": "Dixi Tower's strengths and limits",
+    "fortalezas_titulo": "Where it stands out",
+    "limitaciones_titulo": "Where it falls short",
+    "para_quien_titulo": "Who each option is for",
+    "metodologia_titulo": "Methodology",
+    "fuentes_titulo": "Sources",
+    "fuentes_intro": "Each source lists the products and criteria it backs, and the date we retrieved it.",
+    "correcciones_titulo": "Corrections",
+    "correcciones_enlace": "Suggest a correction"
+  }
+}

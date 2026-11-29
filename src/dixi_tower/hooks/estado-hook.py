@@ -6,6 +6,7 @@ Nunca bloquea: ante cualquier error sale con 0.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -14,6 +15,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from avisos import avisar_escritorio  # noqa: E402
 from mensajes import t  # noqa: E402
+
+
+MARCA = re.compile(r"\[\[dixi:(terminado|pregunta|bloqueado|sigo)\]\]")
+
+
+def marca_fin(mensaje):
+    """Marcador de estado de la última línea no vacía del mensaje completo, o None."""
+    lineas = [l for l in (mensaje or "").splitlines() if l.strip()]
+    m = MARCA.fullmatch(lineas[-1].strip()) if lineas else None
+    return m.group(1) if m else None
 
 
 def main():
@@ -37,6 +48,9 @@ def main():
     avisar = None
     if nombre in ("SessionStart", "UserPromptSubmit"):
         d["estado"] = "trabajando"
+        # El «continúa» automático de la torre no cuenta como intervención de la persona.
+        if nombre == "UserPromptSubmit" and not str(ev.get("prompt") or "").startswith("[Dixi Tower · auto"):
+            d["ultimo_humano"] = time.time()
     elif nombre == "PostToolUse":
         d["estado"] = "trabajando"
         entrada = ev.get("tool_input") or {}
@@ -45,13 +59,15 @@ def main():
     elif nombre == "Stop":
         d["estado"] = "en_pausa"
         d["detalle"] = (ev.get("last_assistant_message") or t("aviso_fin"))[-300:]
+        d["fin_turno"] = {"ts": time.time(), "marca": marca_fin(ev.get("last_assistant_message"))}
         avisar = t("aviso_fin")
     elif nombre == "Notification":
         msg = ev.get("message", "")
-        if "waiting for your input" not in msg:
-            d["estado"] = "te_necesita"
-            d["detalle"] = msg[:300]
-            avisar = msg[:120] or t("aviso_necesita")
+        if "waiting for your input" in msg:
+            return      # no es un cambio: reescribir `actualizado` cancelaría la gracia de auto-continuar
+        d["estado"] = "te_necesita"
+        d["detalle"] = msg[:300]
+        avisar = msg[:120] or t("aviso_necesita")
     elif nombre == "SessionEnd":
         d["estado"] = "cerrado"
     else:

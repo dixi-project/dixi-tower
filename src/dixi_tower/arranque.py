@@ -160,7 +160,7 @@ def main():
     # autonomia_sesion: con la que corre esta sesión. La de config puede cambiar después
     # desde el panel y no aplica hasta reencender; el panel compara las dos.
     estado.update(estado="lanzando", detalle="", actualizado=time.time(), config=conf, motor_sesion=motor,
-                  autonomia_sesion=autonomia)
+                  idioma=idioma(), autonomia_sesion=autonomia)
     with open(ruta_estado + ".tmp", "w", encoding="utf-8") as fh:
         json.dump(estado, fh, ensure_ascii=False, indent=1)
     os.replace(ruta_estado + ".tmp", ruta_estado)
