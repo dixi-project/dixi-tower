@@ -38,6 +38,8 @@ import relevo
 import shell
 from mensajes import t as tr
 
+auto.retener = relevo.pendiente
+
 DIR = os.path.dirname(os.path.abspath(__file__))
 HOME_AG = config.HOME_AG
 REGISTRO = os.environ.get("DIXI_AGENTES_REGISTRO", os.path.join(HOME_AG, "proyectos.json"))

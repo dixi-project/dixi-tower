@@ -19,6 +19,7 @@ from mensajes import t
 
 LINEAS_SALIDA = 12          # últimas líneas de salida por comando
 ANCHO_LINEA = 300
+MAX_ECO = 500               # el eco de cada comando se recorta a este largo
 MAX_MENSAJE = 7000          # el envío al agente admite 8000
 QUIETA = 2.0                # segundos con la terminal libre para dar la cola por terminada
 CADUCA = 24 * 3600          # un relevo que no se pudo entregar en un día se descarta
@@ -120,7 +121,8 @@ def mensaje(p):
     partes = [t("relevo_cabecera", i)]
     detalle = p.get("detalle", True)
     for n, it in enumerate(p["items"], 1):
-        partes.append(f"{n}. `{it['cmd']}`")
+        eco = it["cmd"] if len(it["cmd"]) <= MAX_ECO else it["cmd"][:MAX_ECO - 1] + "…"
+        partes.append(f"{n}. `{eco}`")
         if not detalle:
             continue
         if it["salida"]:
@@ -128,9 +130,12 @@ def mensaje(p):
         else:
             partes.append(t("relevo_sin_salida", i))
     cierre = t("relevo_cierre" if detalle else "relevo_cierre_aviso", i)
-    partes.append(cierre)
     texto = "\n".join(partes)
-    return texto if len(texto) <= MAX_MENSAJE else texto[:MAX_MENSAJE - 20] + "\n[…]\n" + cierre
+    # El cierre se reserva aparte: el recorte nunca se lo come.
+    tope = MAX_MENSAJE - len(cierre) - 1
+    if len(texto) > tope:
+        texto = texto[:tope - 4] + "\n[…]"
+    return texto + "\n" + cierre
 
 
 def pendiente(agente):
