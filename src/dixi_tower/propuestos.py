@@ -9,11 +9,13 @@ import unicodedata
 
 MAX_COMANDOS = 30
 MAX_LARGO = 4000
-MARGEN_CORTE = 4
+# wrap-ansi llena la linea exactamente hasta el ancho antes de partir un token; cualquier margen
+# solo convierte cortes suaves (entre palabras) en falsos cortes duros y pega tokens que van separados.
+MARGEN_CORTE = 0
 
 MOTIVOS = ("rm", "sudo", "curl_sh", "deploy", "terraform", "pulumi", "cdk", "kubectl", "helm", "git_push_force",
            "git_reset_hard", "git_clean", "sql_destructivo", "npm_publish", "gh_merge", "gh_release", "dd",
-           "mkfs", "chmod_777", "ssh")
+           "mkfs", "chmod_777", "ssh", "variable_sensible")
 
 _INICIO = r"(?:^|[\s;&|(])"
 _RIESGOS = (
@@ -61,12 +63,29 @@ def _push_forzado(cmd):
     return False
 
 
+_NOMBRE_VARIABLE = re.compile(r"[A-Za-z_]\w*")
+_VARIABLES_SENSIBLES = frozenset(("PATH", "PYTHONPATH", "NODE_OPTIONS", "BASH_ENV", "ENV", "PROMPT_COMMAND"))
+
+
+def _variable_sensible(cmd):
+    """Algun token `NOMBRE=valor` cambia una variable que altera la ejecucion o guarda un secreto."""
+    for t in cmd.split():
+        nombre, igual, _ = t.lstrip("(").partition("=")
+        if igual and _NOMBRE_VARIABLE.fullmatch(nombre):
+            if (nombre in _VARIABLES_SENSIBLES or nombre.startswith(("LD_", "DYLD_"))
+                    or nombre.endswith(("_KEY", "_TOKEN", "_SECRET", "_PASSWORD"))):
+                return True
+    return False
+
+
 def riesgos(cmd):
     if len(cmd) > MAX_LARGO:
         return list(MOTIVOS)
     res = [m for m, rx in _RIESGOS if rx.search(cmd)]
     if _push_forzado(cmd):
         res.append("git_push_force")
+    if _variable_sensible(cmd):
+        res.append("variable_sensible")
     return [m for m in MOTIVOS if m in res]
 
 
@@ -115,20 +134,21 @@ def _es_prosa(s):
 
 
 def _es_asignacion(s):
+    """Una asignacion con sustitucion solo se mira un nivel: lo de dentro no puede ser otra (sin recursion)."""
     m = _ASIGNACION_SOLA.match(s)
     if not m:
         return False
     nombre, valor = m.groups()
     sub = _SUSTITUCION.match(valor)
     if sub:
-        return _es_comando((sub.group(1) or sub.group(2)).strip())
+        return _es_comando((sub.group(1) or sub.group(2)).strip(), anidado=True)
     return re.fullmatch(r"[A-Z_][A-Z0-9_]*", nombre) is not None and _VALOR_SIMPLE.match(valor) is not None
 
 
-def _es_comando(s):
+def _es_comando(s, anidado=False):
     if _es_prosa(s):
         return False
-    if _es_asignacion(s):
+    if not anidado and _es_asignacion(s):
         return True
     resto = _ASIGNACIONES.sub("", s)
     palabras = resto.split()

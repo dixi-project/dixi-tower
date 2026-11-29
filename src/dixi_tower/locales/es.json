@@ -206,5 +206,6 @@
   "riesgo_dd": "escribe directamente en un disco",
   "riesgo_mkfs": "formatea un disco",
   "riesgo_chmod_777": "abre los permisos a todo el mundo",
-  "riesgo_ssh": "se conecta a otra máquina"
+  "riesgo_ssh": "se conecta a otra máquina",
+  "riesgo_variable_sensible": "usa una variable sensible (PATH, claves o tokens)"
 }
