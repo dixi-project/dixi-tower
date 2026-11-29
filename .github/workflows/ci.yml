@@ -49,6 +49,8 @@ jobs:
         run: tests/terminal.sh
       - name: Terminal lateral plegable (estructura, accesibilidad, CSS y JS)
         run: tests/terminal-lateral.sh
+      - name: Terminal lateral (restauración y foco)
+        run: tests/terminal-lateral-restauracion.sh
       - name: Construir el paquete
         run: uv build
       - name: Prueba de humo contra el wheel instalado

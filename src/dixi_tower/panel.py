@@ -1559,11 +1559,12 @@ JS = """
   var shSec=$('shell'),shTerm=$('sh-term'),shProps=$('sh-props'),shCerr=$('sh-cerrada'),shErr=$('sh-error'),shForm=$('sh-form'),
       shInput=$('sh-input'),bTerm=$('b-term'),bEj=$('b-ejecutar'),pEj=$('p-ejecutar'),pCan=$('p-cancelar'),pEst=$('p-estado'),
       bCer=$('sh-cerrar'),shAbierto=false,shTimer=null,shUltimo=null,propsHtml=null,marcados={},cola=[],colaId=0,colaAg=null,colaN=0,
-      armadoEj=false,tArm=null,tCer=null,tArmado=0,
+      armadoEj=false,tArm=null,tCer=null,tArmado=0,pideFoco=false,
       lat=$('lateral'),pest=$('sh-pestana'),pestN=$('sh-pestana-n'),sep=$('sh-sep'),plegar=$('sh-plegar'),
       mq=matchMedia('(max-width:820px)'),shOrigen=null,arrastrando=false,
       ancho=+localStorage.getItem('torre.sh.ancho')||480,anchoAct=ancho,
       prefAbierto=localStorage.getItem('torre.sh.abierto')==='1';
+  function shPref(){return prefAbierto||localStorage.getItem('torre.sh.abierto')==='1';}
   function shPeticion(datos){
     return fetch('/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(datos)})
@@ -1581,7 +1582,7 @@ JS = """
     bTerm.hidden=!wt;lat.hidden=!wt;
     c.textContent=wt?c.dataset.plantilla.replace('{ruta}',function(){return wt;}):'';
     if(!wt){if(shAbierto)shMostrar(false);}
-    else if(prefAbierto&&!shAbierto)shMostrar(true);
+    else if(shPref()&&!shAbierto)shMostrar(true);
   }
   function shBoton(n){
     bEj.hidden=!n;bEj.textContent=bEj.dataset.plantilla.replace('{n}',n);
@@ -1608,9 +1609,10 @@ JS = """
     clearInterval(shTimer);shTimer=null;
     if(si){shTimer=setInterval(shTick,1500);shTick();propsCargar();aplicarAncho(ancho);}
     if(!o.usuario||si===antes)return;
-    if(si)(shForm.hidden?$('sh-t'):shInput).focus({preventScroll:true});
-    else shDevolverFoco();
+    if(si){pideFoco=true;shFoco();}
+    else{pideFoco=false;shDevolverFoco();}
   }
+  function shFoco(){(shForm.hidden?$('sh-t'):shInput).focus({preventScroll:true});}
   function shAbrir(origen){
     shOrigen=origen||null;shMostrar(true,{usuario:true});
     return shOp('abrir').then(function(){shTick();});
@@ -1636,7 +1638,10 @@ JS = """
       return r.text().then(function(h){return [h,a];});
     }).then(function(par){
       if(p!==sel||!shAbierto)return;
+      var a=document.activeElement,perdido=!a||a===document.body||a===$('sh-t')||a===shInput;
       shCerr.hidden=par[1];shForm.hidden=!par[1];shTerm.hidden=!par[1];
+      // El foco se pidio antes de saber si la terminal esta abierta: al ocultarse la caja se perderia.
+      if(pideFoco||(a===shInput&&shForm.hidden)){if(perdido)shFoco();pideFoco=false;}
       if(par[0]===shUltimo)return;shUltimo=par[0];
       var pegado=shTerm.scrollHeight-shTerm.scrollTop-shTerm.clientHeight<40;
       shTerm.innerHTML=par[0];if(pegado)shTerm.scrollTop=shTerm.scrollHeight;
