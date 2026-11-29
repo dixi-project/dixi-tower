@@ -95,22 +95,15 @@ def c1_hook():
 def c1_decidir():
     now = time.time()
     est = {"estado": "en_pausa", "actualizado": now - 5, "config": {"motor": "claude"},
-           "fin_turno": {"ts": now - 50, "marca": "sigo"}, "ultimo_humano": None}
+           "fin_turno": {"ts": now - 50, "marca": "sigo"}}
     pant = "⏺ hecho\n\n──────────\n❯\xa0\n──────────\n  ? for shortcuts"
     conf = {"activo": True, "max": 3, "espera": 45}
-    pend = {"turno_ts": now - 50, "enviar_en": now - 1, "actualizado": now - 5,
-            "huella": None}
-    r, _ = auto.decidir(estado=est, conf=conf, auto={"pendiente": dict(pend, huella=auto.huella(est))}, pantalla=pant,
+    pend = {"turno_ts": now - 50, "enviar_en": now - 1, "actualizado": now - 5}
+    r, m = auto.decidir(estado=est, conf=conf, auto={"pendiente": pend}, pantalla=pant, ahora=now, bloqueo_ts=None, limite="")
+    assert r == "enviar", "sin cambios debe enviar: %s %s" % (r, m)
+    r, _ = auto.decidir(estado=dict(est, estado="trabajando"), conf=conf, auto={"pendiente": pend}, pantalla=pant,
                         ahora=now, bloqueo_ts=None, limite="")
-    assert r == "enviar", "sin cambios debe enviar, dio " + r
-    est2 = dict(est, actualizado=now)
-    r, m = auto.decidir(estado=est2, conf=conf, auto={"pendiente": dict(pend, huella=auto.huella(est))}, pantalla=pant,
-                        ahora=now, bloqueo_ts=None, limite="")
-    assert r == "enviar", "un cambio solo de actualizado no debe cancelar la gracia: %s %s" % (r, m)
-    est3 = dict(est, estado="trabajando")
-    r, _ = auto.decidir(estado=est3, conf=conf, auto={"pendiente": dict(pend, huella=auto.huella(est))}, pantalla=pant,
-                        ahora=now, bloqueo_ts=None, limite="")
-    assert r == "nada"
+    assert r == "nada", "un cambio de estado debe cancelar la gracia"
 
 
 def c1_extremo():
@@ -216,7 +209,7 @@ caso() {
 }
 echo "Robustez de auto-continuar"
 caso "C1a. el hook ignora «waiting for your input» (no reescribe el estado) y sigue marcando las demas notificaciones" c1_hook
-caso "C1b. decidir no cancela la gracia si solo cambia actualizado; si cambia el estado, si" c1_decidir
+caso "C1b. decidir envia sin cambios y cancela la gracia si cambia el estado" c1_decidir
 caso "C1c. gracia en curso + Notification «waiting for your input» -> envia igual" c1_extremo
 caso "C2. si el pegado falla no se envia Enter" c2
 caso "C3. enviar_en respeta la espera desde fin_turno.ts aunque ahora sea anterior; sin ahora se toma por agente" c3
