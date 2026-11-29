@@ -58,12 +58,17 @@ def aplanar(datos, prefijo=""):
     return plano
 
 
+def escapar(valor):
+    # El apóstrofo no necesita escape: todos los atributos van entre comillas dobles.
+    return html.escape(valor).replace("&#x27;", "'")
+
+
 def texto_catalogo(valor):
     partes = valor.split("`")
     if len(partes) % 2 == 0:
         raise ErrorSitio("comilla invertida sin cerrar en: %r" % valor)
     return "".join(
-        "<code>%s</code>" % html.escape(p) if i % 2 else html.escape(p)
+        "<code>%s</code>" % escapar(p) if i % 2 else escapar(p)
         for i, p in enumerate(partes))
 
 
@@ -259,7 +264,7 @@ class Sitio:
                 return texto_catalogo(self.cat[idioma][clave])
             if clave not in ctx:
                 raise ErrorSitio("variable inexistente %r (plantilla %s)" % (clave, nombre))
-            return html.escape(ctx[clave]) if tipo == "v" else ctx[clave]
+            return escapar(ctx[clave]) if tipo == "v" else ctx[clave]
         return MARCADOR.sub(sustituir, self.plantilla(nombre))
 
     def t(self, idioma, clave):
@@ -423,9 +428,22 @@ class Sitio:
             "enlace_comparativa": self.bloque("enlace-comparativa.html", idioma, {"ruta_comparativa": ruta}),
         }
 
+    def alternos(self, url_de):
+        return "\n".join(self.render("parciales/alterno.html", self.defecto, {"idioma": i, "url": url_de(i)}).strip()
+                         for i in self.idiomas)
+
+    def items_selector(self, idioma, ruta_de, activo):
+        return "\n".join(self.render("parciales/selector-item.html", idioma, {
+            "ruta": ruta_de(i), "idioma": i, "nombre": self.t(i, self.cfg["idioma_nombre"][i]),
+            "actual": ' aria-current="page"' if i == activo else ""}).strip() for i in self.idiomas)
+
+    def selector(self, idioma, ruta_de):
+        return self.render("parciales/selector.html", idioma, {
+            "nombre": self.t(idioma, self.cfg["idioma_nombre"][idioma]), "codigo": idioma.upper(),
+            "items": self.items_selector(idioma, ruta_de, idioma)}).strip()
+
     # ---- paginas ----------------------------------------------------------
     def pagina_idioma(self, pagina, idioma):
-        otro = [i for i in self.idiomas if i != idioma][0]
         og = self.cfg["og_locale"]
         social = self.cfg["imagen_social"]
         imagen = self.url("/" + social["archivo"])
@@ -437,22 +455,23 @@ class Sitio:
             if pagina["id"] == "comparativa" else self.json_ld(idioma, url, imagen)
         head = self.render("parciales/head-seo.html", idioma, {
             "descripcion": descripcion, "url": url,
-            "url_es": self.url(pagina["ruta"]["es"]), "url_en": self.url(pagina["ruta"]["en"]),
+            "alternos": self.alternos(lambda i: self.url(pagina["ruta"][i])),
             "url_defecto": x_default, "titulo": titulo, "imagen": imagen,
             "imagen_ancho": str(social["ancho"]), "imagen_alto": str(social["alto"]),
-            "og_locale": og[idioma], "og_locale_alterno": og[otro],
+            "og_locale": og[idioma],
+            "og_alternos": "\n".join(self.render("parciales/og-alterno.html", idioma, {"locale": og[i]}).strip()
+                                     for i in self.idiomas if i != idioma),
             "jsonld": jsonld}).rstrip()
         ctx = {
             "version": self.version, "url_repo": self.cfg["urls"]["repo"],
             "url_pypi": self.cfg["urls"]["pypi"], "ruta_inicio": "/%s/" % idioma,
-            "ruta_es": pagina["ruta"]["es"], "ruta_en": pagina["ruta"]["en"],
             "ancla": "" if pagina["id"] == "inicio" else "/%s/" % idioma,
             **self.rutas_repo(idioma)}
         ctx.update(self.enlaces_comparativa(idioma, pagina))
         captura = self.cfg["captura"][idioma]
         ctx["marca"] = self.plantilla("parciales/marca.html").strip()
         ctx["cabecera"] = self.render("parciales/cabecera.html", idioma, {
-            **ctx, **{"actual_" + i: (' aria-current="page"' if i == idioma else "") for i in self.idiomas}}).rstrip()
+            **ctx, "selector": self.selector(idioma, lambda i: pagina["ruta"][i])}).rstrip()
         ctx["pie"] = self.render("parciales/pie.html", idioma, ctx).rstrip()
         ctx["captura"] = self.render("parciales/captura.html", idioma, {
             "webp": "/%s.webp" % captura["archivo"], "jpg": "/%s.jpg" % captura["archivo"],
@@ -469,10 +488,11 @@ class Sitio:
             .replace("__DEFECTO__", self.defecto)
         script = "\n%s" % js
         head = self.render("parciales/head-raiz.html", self.defecto, {
-            "url_es": self.url("/es/"), "url_en": self.url("/en/"), "url_defecto": self.url("/"),
+            "alternos": self.alternos(lambda i: self.url("/%s/" % i)), "url_defecto": self.url("/"),
             "ruta_defecto": "/%s/" % self.defecto, "script": "<script>%s</script>" % script}).rstrip()
         cuerpo = self.render(cfg["plantilla"], self.defecto, {
-            "marca": self.plantilla("parciales/marca.html").strip()}).rstrip()
+            "marca": self.plantilla("parciales/marca.html").strip(),
+            "enlaces": self.items_selector(self.defecto, lambda i: "/%s/" % i, None)}).rstrip()
         self.salida["index.html"] = self.documento(
             self.defecto, cfg["titulo"], head, cuerpo, script=script).encode("utf-8")
 

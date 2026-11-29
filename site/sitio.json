@@ -2,12 +2,18 @@
   "base_url": "https://dixi-tower.dixi-project.com",
   "idiomas": [
     "es",
-    "en"
+    "en",
+    "pt",
+    "fr",
+    "de"
   ],
   "idioma_por_defecto": "en",
   "og_locale": {
     "es": "es_ES",
-    "en": "en_US"
+    "en": "en_US",
+    "pt": "pt_BR",
+    "fr": "fr_FR",
+    "de": "de_DE"
   },
   "nombre": "Dixi Tower",
   "urls": {
@@ -33,6 +39,21 @@
       "archivo": "assets/img/en-needs-you-1200",
       "ancho": 1200,
       "alto": 612
+    },
+    "pt": {
+      "archivo": "assets/img/en-needs-you-1200",
+      "ancho": 1200,
+      "alto": 612
+    },
+    "fr": {
+      "archivo": "assets/img/en-needs-you-1200",
+      "ancho": 1200,
+      "alto": 612
+    },
+    "de": {
+      "archivo": "assets/img/en-needs-you-1200",
+      "ancho": 1200,
+      "alto": 612
     }
   },
   "paginas": [
@@ -41,11 +62,17 @@
       "plantilla": "inicio.html",
       "salida": {
         "es": "es/index.html",
-        "en": "en/index.html"
+        "en": "en/index.html",
+        "pt": "pt/index.html",
+        "fr": "fr/index.html",
+        "de": "de/index.html"
       },
       "ruta": {
         "es": "/es/",
-        "en": "/en/"
+        "en": "/en/",
+        "pt": "/pt/",
+        "fr": "/fr/",
+        "de": "/de/"
       },
       "titulo": "meta.titulo",
       "descripcion": "meta.descripcion"
@@ -55,11 +82,17 @@
       "plantilla": "comparativa.html",
       "salida": {
         "es": "es/comparativa/index.html",
-        "en": "en/comparison/index.html"
+        "en": "en/comparison/index.html",
+        "pt": "pt/comparativo/index.html",
+        "fr": "fr/comparatif/index.html",
+        "de": "de/vergleich/index.html"
       },
       "ruta": {
         "es": "/es/comparativa/",
-        "en": "/en/comparison/"
+        "en": "/en/comparison/",
+        "pt": "/pt/comparativo/",
+        "fr": "/fr/comparatif/",
+        "de": "/de/vergleich/"
       },
       "titulo": "comparativa.meta.titulo",
       "descripcion": "comparativa.meta.descripcion"
@@ -71,6 +104,18 @@
       "uso": "docs/uso.md"
     },
     "en": {
+      "manual": "docs/manual.md",
+      "uso": "docs/usage.md"
+    },
+    "pt": {
+      "manual": "docs/manual.md",
+      "uso": "docs/usage.md"
+    },
+    "fr": {
+      "manual": "docs/manual.md",
+      "uso": "docs/usage.md"
+    },
+    "de": {
       "manual": "docs/manual.md",
       "uso": "docs/usage.md"
     }
@@ -89,5 +134,12 @@
     "changelog": "CHANGELOG.md",
     "licencia": "LICENSE",
     "roadmap": "ROADMAP.md"
+  },
+  "idioma_nombre": {
+    "es": "selector.es",
+    "en": "selector.en",
+    "pt": "selector.pt",
+    "fr": "selector.fr",
+    "de": "selector.de"
   }
 }
