@@ -36,7 +36,7 @@ import config
 import propuestos
 import relevo
 import shell
-from mensajes import t as tr
+from mensajes import IDIOMAS, t as tr
 
 auto.retener = relevo.listo
 
@@ -81,7 +81,6 @@ def modelo_de(agente, motor):
         return ""
     return limpiar_modelo(u.get("modelo"))
 
-IDIOMAS = ("es", "en")
 COLUMNAS, FILAS = 140, 45
 TECLAS = {"Enter", "Escape", "Up", "Down", "1", "2", "3"}
 
@@ -769,7 +768,7 @@ def comandos(idioma, agente):
         propios = json.load(open(os.path.join(DIR, "comandos.json"), encoding="utf-8")).get(motor, [])
     except Exception:
         propios = []
-    lista += [{"c": p["c"], "d": p.get(idioma) or p.get("es", ""), "o": "motor"} for p in propios]
+    lista += [{"c": p["c"], "d": p.get(idioma) or p.get("en", ""), "o": "motor"} for p in propios]
     vistos, unicos = set(), []
     for c in lista:                      # gana el primero: proyecto, luego usuario, luego motor
         if c["c"] not in vistos:
@@ -945,7 +944,7 @@ def explorar(ruta, i=None):
 
 def entorno_idioma(datos):
     """Entorno para el lanzador, con el idioma de la página que pidió la acción."""
-    return {**os.environ, "DIXI_TOWER_LANG": datos.get("_idioma") or "es"}
+    return {**os.environ, "DIXI_TOWER_LANG": datos.get("_idioma") or IDIOMAS[0]}
 
 
 def accion(datos):
@@ -961,13 +960,13 @@ def accion(datos):
         repo, tipo, error, _ = validar_ruta(datos.get("ruta"), i)
         if not error and tipo != "repo":
             error = tr("p_ruta_sin_git", i)
-        return (400, error) if error else (200, opciones_tarea(i or "es", repo))
+        return (400, error) if error else (200, opciones_tarea(i or IDIOMAS[0], repo))
     if datos.get("revisar_ruta") is True:
         repo, tipo, error, valores = validar_ruta(datos.get("ruta"), i)
         if error:
             return 400, error
-        opciones = (opciones_tarea(i or "es", repo) if tipo == "repo"
-                    else f'<option value="libre">{html.escape(CAT[i or "es"]["tarea_libre"])}</option>')
+        opciones = (opciones_tarea(i or IDIOMAS[0], repo) if tipo == "repo"
+                    else f'<option value="libre">{html.escape(CAT[i or IDIOMAS[0]]["tarea_libre"])}</option>')
         return 200, json.dumps({"git": tipo == "repo", "archivos": valores.get("archivos", 0), "opciones": opciones})
     if datos.get("guardar_config") is True:
         nueva, ag = datos.get("config"), datos.get("agente")
@@ -1126,7 +1125,12 @@ border:0;border-left:3px solid transparent;border-radius:6px;background:transpar
 .pie .at{display:none}
 .comodo .pie .at{display:inline}
 .pie a{color:var(--azul);text-decoration:none}
-.pie nav a[aria-current]{color:var(--texto);font-weight:600}
+.pie .idioma{position:relative;margin-left:auto}
+.pie .idioma summary{cursor:pointer;list-style:none;color:var(--azul);padding:0 4px}
+.pie .idioma summary::-webkit-details-marker{display:none}
+.pie .idioma ul{position:absolute;right:0;bottom:100%;margin:0 0 4px;padding:4px 0;list-style:none;background:var(--panel);border:1px solid var(--borde);border-radius:6px;min-width:130px;z-index:5}
+.pie .idioma li a{display:block;padding:3px 12px}
+.pie .idioma a[aria-current]{color:var(--texto);font-weight:600}
 main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px 18px 14px}
 #fuera{display:none;margin:0 0 10px;padding:8px 12px;border:1px solid var(--rojo);border-radius:8px;color:var(--rojo)}
 #fuera.visible{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
@@ -1517,7 +1521,7 @@ JS = """
   if(!Rec)mic.hidden=true;
   function idiomaVoz(){
     var n=navigator.language||lang;
-    return n.toLowerCase().indexOf(lang)===0?n:(lang==='es'?'es-ES':'en-US');
+    return n.toLowerCase().indexOf(lang)===0?n:document.documentElement.dataset.voz;
   }
   function empezarVoz(){
     if(!Rec||dictando||!sel)return;
@@ -2090,10 +2094,13 @@ def pagina(idioma):
                      f'<p><strong>{e(t["aviso_carpeta_titulo"])}</strong> {e(t["aviso_carpeta_texto"].format(carpeta=cp["efectiva"]))}</p>'
                      f'<button type="button" class="b primario" id="aviso-carpeta-abrir">{e(t["aviso_carpeta_boton"])}</button></div>')
     alternos = "".join(f'<link rel="alternate" hreflang="{i}" href="/{i}/">' for i in IDIOMAS)
-    selector = " · ".join(
-        f'<a href="/{i}/" hreflang="{i}"' + (' aria-current="page"' if i == idioma else "") + f">{i.upper()}</a>"
+    items = "".join(
+        f'<li><a href="/{i}/" lang="{i}" hreflang="{i}"' + (' aria-current="page"' if i == idioma else "")
+        + f">{e(CAT[i]['idioma_nombre'])}</a></li>"
         for i in IDIOMAS
     )
+    selector = (f'<details class="idioma" data-selector-idioma><summary aria-label="{e(t["idioma_etiqueta"], quote=True)}: '
+                f'{e(t["idioma_nombre"], quote=True)}">{idioma.upper()}</summary><ul>{items}</ul></details>')
     opciones = "".join(f'<option value="{v}">{e(t["orden_" + v])}</option>' for v in ("atencion", "nombre", "reciente"))
     op_motor = "".join(f'<option value="{m}">{e(nombre_motor(t, m))}</option>' for m in config.motores_disponibles())
     op_autonomia = "".join(f'<option value="{a}">{e(t["autonomia_" + a])}</option>' for a in config.AUTONOMIAS)
@@ -2106,7 +2113,7 @@ def pagina(idioma):
     enlace_tablero = (f'    <a href="{e(url_tablero, quote=True)}" target="_blank" rel="noopener">{e(t["tablero"])}</a>'
                       if url_tablero else "")
     return f"""<!doctype html>
-<html lang="{idioma}">
+<html lang="{idioma}" data-voz="{e(t["voz_locale"], quote=True)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2141,7 +2148,7 @@ def pagina(idioma):
   <div class="pie">
     <span>{e(t["actualizado"])} <time id="reloj"></time><span class="at"> · {e(t["atajos"])}</span></span>
 {enlace_tablero}
-    <nav>{selector}</nav>
+    {selector}
   </div>
 </aside>
 <main>
@@ -2418,7 +2425,8 @@ class Manejador(BaseHTTPRequestHandler):
                 raise ValueError
         except Exception:
             return self._enviar(400, "400")
-        datos["_idioma"] = "en" if self.headers.get("X-Idioma") == "en" else "es"
+        h = self.headers.get("X-Idioma")
+        datos["_idioma"] = h if h in IDIOMAS else IDIOMAS[0]
         codigo, mensaje = accion(datos)
         self._enviar(codigo, mensaje)
 
