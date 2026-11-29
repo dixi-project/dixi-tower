@@ -8,6 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Comandos propuestos: insignia de riesgo «variable sensible» cuando un comando asigna o exporta `PATH`, `LD_*`, `DYLD_*`, `PYTHONPATH`, `NODE_OPTIONS`, `BASH_ENV`, `ENV`, `PROMPT_COMMAND` o nombres terminados en `_KEY`, `_TOKEN`, `_SECRET` o `_PASSWORD`.
 - Sitio público estático en español e inglés (`site/`), con generador propio (`site/build.py`), pruebas (`tests/sitio`) y publicación en GitHub Pages al integrar en `main` (`.github/workflows/sitio.yml`). Los pasos de despliegue están en `site/README.md`.
 - Comparativa en el sitio público (`/es/comparativa/` y `/en/comparison/`): Dixi Tower frente a otros orquestadores de agentes y a las ofertas nativas, con fuente y fecha por dato, notas, límites de Dixi Tower y metodología. Los datos viven en `site/data/comparativa.json` y los textos en `site/locales/comparativa.{es,en}.json`; el build valida el esquema. Plantilla para proponer correcciones: `.github/ISSUE_TEMPLATE/correccion-comparativa.yml`.
 - Una terminal propia por agente (botón **Terminal**): una ventana de tmux `~<agente>` con tu shell de login en el worktree del agente y sin sus variables. No cuenta como agente; detener el agente no la cierra y eliminarlo sí.
@@ -34,6 +35,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Corregido
 
+- Comandos propuestos: una asignación con sustituciones anidadas cientos de veces (`A=$(A=$(…))`) ya no provoca un error de recursión; el margen de corte es exacto, así que un token que cabía entero no se pega al anterior.
+- Comandos propuestos: ya no se inserta un espacio en un token que la terminal partió a mitad (`{"Name ":` o `dixi-tower.dixi-project.co m`); las asignaciones en línea propia (`ZONE=$(...)`) se detectan como paso; y los comandos con comillas sin cerrar se muestran para copiar en vez de poder enviarse.
 - Al hacer clic en un agente, la consola y su ficha se quedaban en negro y el panel dejaba de refrescarse: el script elegía el agente inicial antes de preparar la terminal por agente y se caía al cargar la página. El arranque ahora va al final del script.
 
 ## [0.2.0] — 2026-11-28

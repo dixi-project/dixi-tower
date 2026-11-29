@@ -1,0 +1,13 @@
+❯ hazlo
+
+⏺ Ejecuta:
+
+  ZONE=$(aws route53 list-hosted-zones-by-name --dns-name example-project.com --query 'HostedZones[0].Id' --output text)
+  echo "$ZONE"
+  REGION="us-east-1"
+  x=5 es el valor por defecto
+  Cuando=termines avisa
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

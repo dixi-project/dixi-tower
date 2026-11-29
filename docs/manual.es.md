@@ -233,7 +233,8 @@ Escribe en la caja bajo la consola y pulsa **Enter** para enviar (**Shift+Enter*
 
 - **Comandos propuestos.** Cuando el último mensaje del agente propone comandos, aparece **Ejecutar en una terminal (N)**. Abre la terminal y muestra la lista con el texto exacto de cada comando. Nada se ejecuta sin que lo marques y pulses **Ejecutar seleccionados**; las casillas vienen desmarcadas. **Marcar todos salvo los de riesgo** nunca marca los que tocan borrado, `sudo`, despliegues, empujes forzados de git, SQL destructivo, etc. (llevan una insignia «Riesgo: …» y, si los eliges, hay que confirmar una segunda vez).
 - **Cola.** Los comandos se envían de uno en uno: el panel espera a que la terminal quede libre antes del siguiente. «Libre» significa que el proceso en primer plano es la propia shell; si lanzaste un script con `source` o una subshell, la terminal puede verse libre aunque siga trabajando. **Cancelar cola** la detiene. Si un comando falla, los siguientes se envían igualmente.
-- **Los que no se ejecutan solos.** Los de varias líneas (heredocs, bucles) se muestran para que los copies tú; los que traen valores por completar (`<numero>`) tienen **Copiar al campo**, que los pasa a la caja de la terminal para editarlos.
+- **Los que no se ejecutan solos.** Los de varias líneas (heredocs, bucles) o con comillas sin cerrar se muestran para que los copies tú; los que traen valores por completar (`<numero>`) tienen **Copiar al campo**, que los pasa a la caja de la terminal para editarlos.
+- **Misma shell.** Todos los comandos van a la misma shell: las variables que fija un paso (`ZONE=$(...)`) sirven en el siguiente.
 - **Escribir tú.** La caja de la terminal envía una línea; **Enter**, **Ctrl+C**, **Ctrl+D**, **↑** y **↓** mandan esas teclas.
 
 Los comandos se ejecutan en tu máquina, con tus permisos. Provienen de lo que el agente escribió, que puede incluir texto de páginas web o archivos: léelos antes de ejecutarlos.
