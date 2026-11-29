@@ -55,6 +55,8 @@ jobs:
         run: tests/terminal-lateral-estrecho.sh
       - name: Modelo de cada agente en la lista y la ficha, y densidad de la lista
         run: tests/modelo.sh
+      - name: Proyectos con agentes abiertos en «Nuevo agente» (grupo y contador)
+        run: tests/proyectos-abiertos.sh
       - name: Auto-continuar agentes que terminan el turno con [[dixi:sigo]]
         run: tests/auto-continuar.sh
       - name: Robustez de auto-continuar (gracia, pegado, rotación, pantallas)
