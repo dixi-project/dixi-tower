@@ -9,6 +9,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import json
 import urllib.request
 
 import config
@@ -85,12 +86,36 @@ if WSL and proyectos and os.path.isdir(proyectos) and en_disco_de_windows(proyec
     linea(False, T("Proyectos dentro de Linux", "Projects inside Linux"),
           T("están en el disco de Windows (/mnt/…), donde git va muy lento; muévelos a ~/projects dentro de WSL",
             "they are on the Windows drive (/mnt/…), where git is very slow; move them to ~/projects inside WSL"), opcional=True)
+def duracion(s):
+    if s < 120:
+        return T(f"{s} s", f"{s} s")
+    if s < 7200:
+        return T(f"{s // 60} min", f"{s // 60} min")
+    return T(f"{s // 3600} h", f"{s // 3600} h")
+
+
+salud = None
 try:
-    urllib.request.urlopen(f"http://127.0.0.1:{puerto}/es/lista", timeout=2)
+    with urllib.request.urlopen(f"http://127.0.0.1:{puerto}/api/salud", timeout=3) as r:
+        salud = json.loads(r.read().decode("utf-8"))
     responde = True
 except Exception:
-    responde = False
-linea(responde, T("Panel", "Panel"), f"http://localhost:{puerto}/" if responde else T("no está corriendo: dixi-tower panel", "not running: dixi-tower panel"), opcional=True)
+    try:        # un panel anterior a /api/salud, o uno que responde 503
+        urllib.request.urlopen(f"http://127.0.0.1:{puerto}/es/lista", timeout=2)
+        responde = True
+    except Exception:
+        responde = False
+detalle_panel = f"http://localhost:{puerto}/"
+if isinstance(salud, dict) and "activo_s" in salud:
+    detalle_panel += T(f" — versión {salud.get('version', '?')}, encendido hace {duracion(int(salud['activo_s']))}",
+                       f" — version {salud.get('version', '?')}, up for {duracion(int(salud['activo_s']))}")
+linea(responde, T("Panel", "Panel"), detalle_panel if responde else T("no está corriendo: dixi-tower panel", "not running: dixi-tower panel"), opcional=True)
+if isinstance(salud, dict) and responde:
+    linea(bool(salud.get("supervisado")), T("Autorrevisión", "Self-check"),
+          T("si el panel se cuelga, se reinicia solo", "if the panel hangs, it restarts on its own") if salud.get("supervisado")
+          else T("el panel no corre como servicio: si se cuelga hay que reiniciarlo a mano (dixi-tower servicio instalar)",
+                 "the panel is not running as a service: if it hangs it must be restarted by hand (dixi-tower service install)"),
+          opcional=True)
 if platform.system() in ("Darwin", "Linux"):   # launchd en macOS; systemd de usuario en Linux y WSL
     linea(os.path.isfile(servicio), T("Servicio (siempre encendido)", "Service (always on)"), "" if os.path.isfile(servicio) else T("dixi-tower servicio instalar", "dixi-tower service install"), opcional=True)
 

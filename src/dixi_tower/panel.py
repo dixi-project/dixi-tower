@@ -35,6 +35,7 @@ import carpeta as revision
 import config
 import propuestos
 import relevo
+import salud
 import shell
 from mensajes import IDIOMAS, t as tr
 
@@ -2412,6 +2413,9 @@ class Manejador(BaseHTTPRequestHandler):
         if ruta == "/favicon.svg":
             with open(os.path.join(DIR, "static", "favicon.svg"), encoding="utf-8") as f:
                 return self._enviar(200, f.read(), tipo="image/svg+xml", cache="max-age=86400")
+        if ruta == "/api/salud":
+            datos = salud.estado(HOME_AG)
+            return self._enviar(200 if datos["ok"] else 503, json.dumps(datos), tipo="application/json; charset=utf-8")
         partes =[unquote(p) for p in ruta.split("/") if p]
         if partes[:2] == ["api", "config"] and len(partes) <= 3:
             if len(partes) == 2:
@@ -2488,7 +2492,15 @@ class Manejador(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     PUERTO = int(sys.argv[1]) if len(sys.argv) > 1 else int(config.entorno("DIXI_TOWER_PORT", "DIXI_AGENTES_PUERTO", "4310"))
-    servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
+    try:
+        servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
+    except OSError as ex:
+        salud.registrar(f"no arranca: no se pudo abrir el puerto {PUERTO} ({ex})")
+        sys.exit(1)
+    salud.registrar(f"arranca: versión {salud.version()}, puerto {PUERTO}, pid {os.getpid()}, "
+                    + ("con servicio que lo relanza" if salud.supervisado() else "sin servicio"))
+    if salud.vigilante_activo():
+        threading.Thread(target=salud.vigilar, args=(PUERTO,), name="vigilante", daemon=True).start()
     cargar_enviados()
     relevo.persistir(os.path.join(HOME_AG, "relevo.json"))
     threading.Thread(target=relevo.bucle, args=(estado_para_relevo, escribir_relevo), name="relevo", daemon=True).start()
