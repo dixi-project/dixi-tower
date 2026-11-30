@@ -104,7 +104,7 @@
     },
     "idioma": {
       "titulo": "In five languages",
-      "texto": "The panel, the commands and the help come out in English, Spanish, Portuguese, French or German: your system language, or the one you set with DIXI_TOWER_LANG. The agent rules are in English."
+      "texto": "The panel, the commands and the help come out in English, Spanish, Portuguese, French or German: your system language, or the one you set with DIXI_TOWER_LANG. The agent rules are in Spanish or English."
     },
     "comparar_texto": "If you already know other tools for orchestrating agents:",
     "comparar_enlace": "see the comparison, with sources and dates"

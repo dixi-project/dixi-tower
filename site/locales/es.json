@@ -104,7 +104,7 @@
     },
     "idioma": {
       "titulo": "En cinco idiomas",
-      "texto": "El panel, los comandos y la ayuda salen en español, inglés, portugués, francés o alemán: el idioma de tu sistema, o el que fijes con DIXI_TOWER_LANG. Las reglas del agente van en inglés."
+      "texto": "El panel, los comandos y la ayuda salen en español, inglés, portugués, francés o alemán: el idioma de tu sistema, o el que fijes con DIXI_TOWER_LANG. Las reglas del agente van en español o en inglés."
     },
     "comparar_texto": "Si ya conoces otras herramientas para orquestar agentes:",
     "comparar_enlace": "ver la comparativa, con fuentes y fecha"

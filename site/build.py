@@ -346,7 +346,8 @@ class Sitio:
     def fecha_larga(self, idioma, iso):
         t = self.comp_txt[idioma]
         d = datetime.date.fromisoformat(iso)
-        return t["formato_fecha"].replace("{d}", str(d.day)).replace(
+        dia = "%02d" % d.day if t["meses"][0].isdigit() else str(d.day)
+        return t["formato_fecha"].replace("{d}", dia).replace(
             "{mes}", t["meses"][d.month - 1]).replace("{y}", str(d.year))
 
     def bloque(self, parcial, idioma, ctx):
