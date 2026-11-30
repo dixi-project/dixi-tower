@@ -16,6 +16,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Corregido
 
+- El aviso «Sin conexión con el panel» ya no salta por un fallo suelto. Si los fallos siguen 3 s aparece «Reconectando con el panel…» en gris, y solo a los 15 s el aviso rojo con la instrucción. Un reinicio normal del panel, que dura un instante, ya no muestra nada.
+- Los comandos propuestos que reinician o quitan el propio panel (`dixi-tower servicio reiniciar|instalar|quitar`, `launchctl kickstart|bootout` y `systemctl restart|stop` sobre el servicio) llevan la etiqueta de riesgo «reinicia este panel», así que «Marcar todos salvo los de riesgo» no los selecciona.
 - El relevo al agente y la marca «enviado» de los comandos propuestos sobreviven a un reinicio del panel. Antes vivían solo en memoria: si el comando ejecutado reiniciaba el propio panel (p. ej. `dixi-tower servicio reiniciar`), el agente no recibía qué se ejecutó y el comando volvía a aparecer como pendiente. Ahora se guardan en `relevo.json` y `enviados.json` de la carpeta de datos antes de enviar el comando, y el panel los recupera al arrancar.
 
 ### Documentación

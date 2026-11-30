@@ -290,7 +290,8 @@ Its branch is in your repository (`git branch --list 'agente/*' 'st/*'`), ready 
 |---|---|
 | I do not see my projects when launching an agent | Check **Settings › Projects**: the folder must exist and have git repositories directly inside it. `dixi-tower doctor` tells you which folder is used and where it comes from. If yours is elsewhere, use **Another repository (path)…** |
 | The panel does not open | `dixi-tower service status`. If it is not responding, `dixi-tower service restart` and check `~/.dixi-tower/panel.log` |
-| "Lost connection to the dashboard" | It retries on its own; press **Retry now** to try at once. If it does not come back, start it again (`dixi-tower service restart` or `dixi-tower panel`) |
+| "Reconnecting to the dashboard…" (in grey) | The dashboard has not answered for a few seconds: it is restarting or the machine is under load. Do nothing: it retries on its own and the notice goes away when it is back |
+| "Lost connection to the dashboard" (in red) | It has not answered for more than 15 seconds. Press **Retry now** to try at once and check with `dixi-tower service status`; only if it says it is not responding, start it again (`dixi-tower service restart` or `dixi-tower panel`) |
 | An agent stays in **Launching** | Look at its console: the engine may be asking you something, or may not be signed in. Sign in with `claude` or `codex` in a terminal |
 | The agent says it reached the usage limit | Your account passed the percentage in Settings. Raise the limit or wait for the usage window to reset |
 | Port 4310 is taken | Start the panel on another one: `DIXI_TOWER_PORT=4320 dixi-tower panel` |
