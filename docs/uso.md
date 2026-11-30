@@ -105,8 +105,9 @@ Qué esperar con Codex:
 | `hooks/codex-notify.py` | Fin de turno de un agente Codex: actualiza su estado y avisa |
 | `comandos.json` | Comandos propios de cada motor para el autocompletado |
 | `hooks/guardia.py` | Bloquea merge, push a la rama base, force push, deploys, AWS de escritura y lectura de secretos |
-| `panel.py` | Panel web: lee los archivos de estado, git y tmux; textos en `locales/` |
-| `mensajes.py` | Mensajes del lanzador en español e inglés |
+| `panel.py` | Panel web: lee los archivos de estado, git y tmux; textos en `locales/` (es, en, pt, fr, de) |
+| `mensajes.py` | Mensajes del lanzador en español e inglés, con capas `locales/mensajes.{pt,fr,de}.json` que respaldan en inglés |
+| `auto.py`, `relevo.py`, `shell.py`, `propuestos.py` | Auto-continuar con `[[dixi:sigo]]`, relevo al agente tras la terminal, terminal por agente y comandos propuestos |
 | `tareas.py`, `estado.py`, `ocupado.py` | Lectura de `tasks/TASKS.md`, tabla de estado y control de worktree en uso |
 
 ## Motores propios

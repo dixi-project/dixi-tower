@@ -30,8 +30,16 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 - **Trae tu propio agente**: además de Claude Code y Codex, define como motor cualquier agente de terminal.
 - **Archivos y rutas en el mensaje**: arrastra o pega archivos e imágenes, o elige una carpeta, y su ruta se inserta para el agente.
 - **Una terminal por agente**: abre una terminal en la carpeta de trabajo del agente y ejecuta los comandos que propone, solo después de que los marques y confirmes.
+- **Terminal en un panel lateral**: la terminal de cada agente va en un panel que redimensionas arrastrando su borde, con **A−**/**A+** para el tamaño de la letra.
+- **Relevo al agente**: lo que ejecutas en esa terminal vuelve al agente (qué se ejecutó y, si quieres, la salida), para que no repita los comandos; se configura en Configuración.
+- **Auto-continuar** (apagado por defecto): si el agente cierra su turno con `[[dixi:sigo]]`, la torre le envía un «continúa» tras una espera que puedes cancelar, hasta un máximo.
+- **Modelo por agente y lista compacta**: cada agente muestra su modelo (`Claude Code · Opus 5.5`) y la lista usa dos líneas por agente (o la densidad **Cómoda**).
 - **Dictado**: mantén presionada la barra espaciadora para hablar en vez de escribir (usa el reconocimiento de voz del navegador).
-- **Ajustes por agente**: motor, nivel de autonomía, subagentes permitidos y cuántos, y límites de uso de la cuenta.
+- **Ajustes por agente**: motor, nivel de autonomía (supervisada, equilibrada o autónoma), subagentes permitidos y cuántos, y límites de uso de la cuenta.
+- **Lanzar en cualquier carpeta**: indica su ruta; si no usa git, la torre pregunta antes de hacer `git init` y un commit inicial.
+- **Proyectos abiertos a la vista**: «Nuevo agente» agrupa primero los proyectos que ya tienen agentes abiertos.
+- **Configuración por pestañas**: Agentes, Proyectos y Tareas; la carpeta de proyectos y el tablero de tareas se cambian sin reiniciar el panel.
+- **Panel en cinco idiomas**: español, inglés, portugués de Brasil, francés y alemán, con selector y una URL por idioma.
 - **Barreras**: un agente nunca integra, despliega, publica en la rama base ni lee secretos. Termina en un pull request (o en commits en su rama si el repo no tiene remoto).
 
 ## Requisitos
@@ -64,7 +72,7 @@ Abre el panel y pulsa **＋ Nuevo agente**. Elige un repositorio de tu carpeta d
 
 > **Paso a paso, con capturas:** el [manual de operación](docs/manual.es.md) cubre la instalación, la configuración y el uso diario.
 
-Ejecuta `dixi-tower` sin argumentos para ver todos los comandos. Todo está en español e inglés, según el idioma de tu sistema (o `DIXI_TOWER_LANG=es|en`).
+Ejecuta `dixi-tower` sin argumentos para ver todos los comandos. La interfaz del panel está en español, inglés, portugués de Brasil, francés y alemán (selector en el pie; o `DIXI_TOWER_LANG=es|en|pt|fr|de`). El CLI y sus mensajes están en español e inglés, y el resto de idiomas recurre al inglés.
 
 ## Cómo funciona
 
