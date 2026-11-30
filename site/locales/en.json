@@ -30,7 +30,7 @@
     "para_quien": "It is for people who juggle several agents at once and can no longer tell which one is working, which one is done and which one is waiting on them. It runs on the subscription you already pay for: no API keys, no cloud service.",
     "instalar": "Install",
     "github": "View on GitHub",
-    "captura_alt": "The Dixi Tower panel with two sample agents: a Codex agent (acme-api) that needs your approval to go on, and a Claude Code agent (acme-store) that is working. On the right, the live console of the agent that needs you.",
+    "captura_alt": "The Dixi Tower panel with five sample agents: a Codex agent (api-pagos) that needs your approval to go on, a paused Claude Code agent, two Claude Code agents that are working and a closed one. On the right, the live console of the agent that needs you.",
     "captura_pie": "The panel lists the agents that are waiting for your answer first. Screenshot with sample data."
   },
   "instalar": {
