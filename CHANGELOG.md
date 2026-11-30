@@ -12,6 +12,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Cambiado
 
+- Panel de agentes estrecho: los filtros por estado (Todos, Te necesitan, En pausa, Trabajando, Cerrados) bajan a otra línea en vez de esconderse con scroll horizontal; «Configuración» y «☰» bajan juntos cuando no caben al lado de «Nuevo agente», y el selector de orden ya no se sale del panel.
 - La tabla de la comparativa ya no repite `data-criterio` en cada celda: el criterio lo da la cabecera de su columna. Cada página pesa unos 3,4 KB menos y la de francés queda lejos del tope de 60 KB.
 - El sitio marca como publicadas las funciones de 0.3.0 (terminal lateral, carpeta en cualquier ruta con git init con consentimiento y ajustes) y quita la insignia «En desarrollo» de la comparativa. Si ninguna función queda sin publicar, la portada omite el bloque de instalación desde GitHub.
 
