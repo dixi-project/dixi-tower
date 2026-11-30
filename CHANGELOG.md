@@ -10,6 +10,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - Sitio público en cinco idiomas: se suman `/pt/` (portugués de Brasil), `/fr/` y `/de/`, con comparativa en `/pt/comparativo/`, `/fr/comparatif/` y `/de/vergleich/`. Cada página lleva `hreflang` recíproco con `x-default`, `og:locale` con sus cuatro alternos y un selector compacto sin JavaScript (`<details data-selector-idioma>`) que enlaza a la misma página en cada idioma; la raíz detecta los cinco. Las capturas reutilizan las imágenes en inglés con el texto alternativo traducido, y los manuales enlazados siguen en inglés (con la etiqueta «en inglés» traducida). El HTML ya no escapa el apóstrofo, para que las páginas en francés quepan en 60 KB.
 
+### Cambiado
+
+- El sitio marca como publicadas las funciones de 0.3.0 (terminal lateral, carpeta en cualquier ruta con git init con consentimiento y ajustes) y quita la insignia «En desarrollo» de la comparativa. Si ninguna función queda sin publicar, la portada omite el bloque de instalación desde GitHub.
+
 ### Documentación
 
 - README y guías de uso al día con 0.3.0: auto-continuar, relevo al agente, terminal lateral, modelo por agente, panel en cinco idiomas (el CLI sigue en español e inglés), y las tarjetas del sitio de relevo, auto-continuar y modelo por agente en los cinco idiomas.

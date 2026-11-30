@@ -80,7 +80,7 @@
     },
     "reglas": {
       "titulo": "Regeln von außen, dein Repository unberührt",
-      "texto": "Berechtigungen, Hooks und Agenten-Regeln werden beim Öffnen der Sitzung von außen mitgegeben. Regeln werden nie in dein Repository geschrieben. Die einzige Ausnahme ist die Initialisierung von git in einem Ordner, der es nicht nutzt, und nur mit deiner Zustimmung (eine Funktion in Entwicklung)."
+      "texto": "Berechtigungen, Hooks und Agenten-Regeln werden beim Öffnen der Sitzung von außen mitgegeben. Regeln werden nie in dein Repository geschrieben. Die einzige Ausnahme ist die Initialisierung von git in einem Ordner, der es nicht nutzt, und nur mit deiner Zustimmung."
     },
     "tareas": {
       "titulo": "Optionale Anbindung an ein Aufgaben-Board",

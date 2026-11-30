@@ -80,7 +80,7 @@
     },
     "reglas": {
       "titulo": "Regras injetadas, seu repositório intacto",
-      "texto": "Permissões, hooks e regras do agente entram de fora quando a sessão abre. As regras nunca são gravadas no seu repositório. A única exceção é iniciar o git em uma pasta que não o usa, e só com o seu consentimento (recurso em desenvolvimento)."
+      "texto": "Permissões, hooks e regras do agente entram de fora quando a sessão abre. As regras nunca são gravadas no seu repositório. A única exceção é iniciar o git em uma pasta que não o usa, e só com o seu consentimento."
     },
     "tareas": {
       "titulo": "Integração opcional com quadro de tarefas",

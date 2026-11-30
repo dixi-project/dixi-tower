@@ -80,7 +80,7 @@
     },
     "reglas": {
       "titulo": "Reglas inyectadas, sin tocar tu repositorio",
-      "texto": "Permisos, hooks y reglas del agente se pasan desde fuera al abrir la sesión. Las reglas nunca se escriben en tu repositorio. La única excepción es iniciar git en una carpeta que no lo usa, y solo con tu consentimiento (función en desarrollo)."
+      "texto": "Permisos, hooks y reglas del agente se pasan desde fuera al abrir la sesión. Las reglas nunca se escriben en tu repositorio. La única excepción es iniciar git en una carpeta que no lo usa, y solo con tu consentimiento."
     },
     "tareas": {
       "titulo": "Integración opcional con tus tareas",

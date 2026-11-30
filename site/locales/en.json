@@ -80,7 +80,7 @@
     },
     "reglas": {
       "titulo": "Rules injected, your repo untouched",
-      "texto": "Permissions, hooks and agent rules are passed in from outside when the session opens. Rules are never written into your repository. The only exception is initializing git in a folder that does not use it, and only with your consent (a feature under development)."
+      "texto": "Permissions, hooks and agent rules are passed in from outside when the session opens. Rules are never written into your repository. The only exception is initializing git in a folder that does not use it, and only with your consent."
     },
     "tareas": {
       "titulo": "Optional task board integration",

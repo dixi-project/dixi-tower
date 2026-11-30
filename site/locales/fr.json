@@ -80,7 +80,7 @@
     },
     "reglas": {
       "titulo": "Règles injectées, ton dépôt intact",
-      "texto": "Permissions, hooks et règles de l'agent sont transmis de l'extérieur à l'ouverture de la session. Les règles ne sont jamais écrites dans ton dépôt. La seule exception est l'initialisation de git dans un dossier qui ne l'utilise pas, et seulement avec ton accord (une fonction en développement)."
+      "texto": "Permissions, hooks et règles de l'agent sont transmis de l'extérieur à l'ouverture de la session. Les règles ne sont jamais écrites dans ton dépôt. La seule exception est l'initialisation de git dans un dossier qui ne l'utilise pas, et seulement avec ton accord."
     },
     "tareas": {
       "titulo": "Tableau de tâches en option",
