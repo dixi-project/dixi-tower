@@ -30,7 +30,7 @@
     "para_quien": "É para quem faz malabarismo com vários agentes ao mesmo tempo e já não sabe qual está trabalhando, qual terminou e qual está esperando por você. Roda com a assinatura que você já paga: sem chaves de API, sem serviço na nuvem.",
     "instalar": "Como instalar",
     "github": "Ver no GitHub",
-    "captura_alt": "O painel do Dixi Tower com dois agentes de exemplo: um agente Codex (acme-api) que precisa da sua aprovação para continuar e um agente Claude Code (acme-store) que está trabalhando. À direita, o console ao vivo do agente que precisa de você.",
+    "captura_alt": "O painel do Dixi Tower com cinco agentes de exemplo: um agente Codex (api-pagos) que precisa da sua aprovação para continuar, um agente Claude Code em pausa, dois agentes Claude Code trabalhando e um encerrado. À direita, o console ao vivo do agente que precisa de você.",
     "captura_pie": "O painel mostra primeiro os agentes que esperam a sua resposta. Captura com dados de exemplo."
   },
   "instalar": {

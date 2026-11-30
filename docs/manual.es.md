@@ -6,7 +6,7 @@
 
 Recorrido paso a paso por Dixi Tower, de la instalación a la operación del día a día, con capturas de lo que vas a ver. Para cada opción y detalle interno, consulta la [guía de uso](uso.md).
 
-Las capturas salen de una demo con dos repositorios de ejemplo: `acme-store` (una tienda estática, con Claude Code) y `acme-api` (una API pequeña en Python con lista de tareas, con Codex).
+Las capturas salen de una demo con datos ficticios: cuatro repositorios de ejemplo (`tienda-web`, `api-pagos`, `app-movil` y `docs-producto`) con agentes de Claude Code y de Codex.
 
 ## Contenido
 
@@ -110,6 +110,10 @@ dixi-tower panel               # cualquier sistema: el panel dentro de tmux
 
 Abre **http://localhost:4310/**. Se abre en el idioma de tu navegador; cámbialo con el selector de idioma (**ES**, **EN**, **PT**, **FR**, **DE**), abajo a la izquierda del panel lateral: cada idioma tiene su propia dirección (`/es/`, `/en/`, `/pt/`, `/fr/`, `/de/`) y la elección queda en la URL. Idiomas disponibles: español, inglés, portugués de Brasil, francés y alemán. El agente te responde en el idioma con que lo lanzaste, pero sus reglas y los mensajes que lee se quedan en inglés para pt, fr y de.
 
+![Selector de idioma abierto, abajo en el panel lateral](img/es-language.png)
+
+![Panel vacío](img/es-empty.jpg)
+
 La columna izquierda es tu lista de agentes; a la derecha está el agente elegido. El panel solo escucha en tu propia máquina. Sin agentes, la lista te invita a pulsar **＋ Nuevo agente**.
 
 Cada agente ocupa dos líneas: en la primera, su nombre (lo último que se recorta) con la antigüedad de la alerta; en la segunda, el estado, «motor · modelo» (por ejemplo, `Claude Code · Opus 5.5`) y el título de la tarea. Arrastra el borde derecho de la lista, o usa **←**/**→** con el foco en él, para cambiar su ancho; la torre lo recuerda. El modelo es el que usa el agente en ese momento, también si lo cambias con `/model`; aparece tras el primer turno y la ficha lo muestra en la fila **Modelo**. El botón **Cómoda** (arriba, junto a **Configuración**) alterna entre la lista compacta, que cabe sin desplazarse con unas 14 filas o más, y la cómoda, con una línea por dato; la torre recuerda tu elección.
@@ -119,8 +123,6 @@ Cada agente ocupa dos líneas: en la primera, su nombre (lo último que se recor
 **Configuración**, en la columna izquierda, fija los valores con los que nace cada agente nuevo. Tiene tres pestañas (se recorren con las flechas del teclado): **Agentes**, **Proyectos** y **Tareas**.
 
 ![Configuración de la torre](img/es-settings.jpg)
-
-> Las capturas de Configuración y de Nuevo agente de este manual son anteriores a las pestañas y al campo «Otro repositorio (ruta)…»; se actualizarán.
 
 **Agentes**
 
@@ -174,19 +176,21 @@ Puedes tener varios agentes a la vez, incluso en el mismo proyecto: el segundo s
 
 ## 5. La primera vez en un repositorio
 
-La primera vez que un motor abre un repositorio, pregunta si confías en la carpeta. El agente aparece en rojo como **Te necesita**. (Estas dos capturas están con el panel en inglés; la pregunta del motor sale en inglés en cualquier caso.)
+La primera vez que un motor abre un repositorio, pregunta si confías en la carpeta. El agente aparece en rojo como **Te necesita**. (La pregunta del motor sale en inglés en cualquier caso.)
 
-![Claude Code pide confiar en la carpeta](img/en-trust-folder.jpg)
+![Claude Code pide confiar en la carpeta](img/es-trust-folder.jpg)
 
 Responde desde el panel con los botones de teclas que hay bajo la caja de texto, o con tu teclado mientras la caja está vacía. Con Claude Code, pulsa **↓** para elegir «Yes, I trust this folder» y luego **Enter**.
 
 Codex pregunta lo mismo con sus palabras; **Enter** elige «Trust and continue».
 
-![Codex pide confiar en la carpeta](img/en-codex-trust.jpg)
+![Codex pide confiar en la carpeta](img/es-codex-trust.jpg)
 
 Cada motor recuerda tu respuesta para ese repositorio, así que los agentes siguientes arrancan directamente.
 
 ## 6. Seguir a tus agentes
+
+![Un agente trabajando](img/es-working.jpg)
 
 ![Un agente que terminó su turno](img/es-paused.jpg)
 
@@ -234,6 +238,8 @@ Escribe en la caja bajo la consola y pulsa **Enter** para enviar (**Shift+Enter*
 ### Tu propia terminal para el agente
 
 **Terminal** (en la barra de la consola) abre una terminal propia de ese agente, en la carpeta de trabajo (worktree) donde él trabaja. Es una ventana de tmux más, llamada `~<agente>`, con tu shell de login y sin las variables del agente. No es un agente: no aparece en la lista ni en `dixi-tower status`. Funciona también con el agente detenido. **Detener** el agente no la cierra; **eliminarlo** sí. Reiniciar el panel la conserva. **Cerrar terminal** (con confirmación) la cierra; si la shell termina por su cuenta, aparece «Terminal cerrada» con **Abrir**.
+
+![Terminal lateral con los comandos que propone el agente, dos de ellos marcados](img/es-terminal.png)
 
 - **Panel lateral.** La terminal vive en un panel a la derecha, junto a la consola del agente (en pantallas estrechas se superpone). **Plegar** (o **Esc** dentro del panel) lo recoge en una pestaña vertical «Terminal» sin cerrar la terminal ni cancelar la cola; la pestaña muestra cuántos comandos hay propuestos. Arrastra el borde izquierdo del panel, o usa **←**/**→** (con **Mayús** salta más; **Inicio** y **Fin** van al mínimo y al máximo), para cambiar su ancho; los botones **A−** y **A+** de su cabecera cambian el tamaño de la letra de la terminal (8 a 18 px, independiente de la consola). El navegador recuerda el ancho y si lo dejaste abierto; al recordarlo solo consulta la terminal, nunca crea una nueva: si no existe verás «Terminal cerrada» con **Abrir**.
 - **Comandos propuestos.** Cuando el último mensaje del agente propone comandos, aparece **Ejecutar en una terminal (N)**. Abre la terminal y muestra la lista con el texto exacto de cada comando. Nada se ejecuta sin que lo marques y pulses **Ejecutar seleccionados**; las casillas vienen desmarcadas. **Marcar todos salvo los de riesgo** nunca marca los que tocan borrado, `sudo`, despliegues, empujes forzados de git, SQL destructivo, etc. (llevan una insignia «Riesgo: …» y, si los eliges, hay que confirmar una segunda vez).

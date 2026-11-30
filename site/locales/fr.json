@@ -30,7 +30,7 @@
     "para_quien": "Il est fait pour celles et ceux qui jonglent avec plusieurs agents à la fois et ne savent plus lequel travaille, lequel a fini et lequel attend une réponse. Il utilise l'abonnement que tu paies déjà : pas de clés d'API, pas de service cloud.",
     "instalar": "Installer",
     "github": "Voir sur GitHub",
-    "captura_alt": "Le panneau de Dixi Tower avec deux agents d'exemple : un agent Codex (acme-api) qui attend ton accord pour continuer et un agent Claude Code (acme-store) qui travaille. À droite, la console en direct de l'agent qui a besoin de toi.",
+    "captura_alt": "Le panneau de Dixi Tower avec cinq agents d'exemple : un agent Codex (api-pagos) qui attend ton accord pour continuer, un agent Claude Code en pause, deux agents Claude Code qui travaillent et un agent fermé. À droite, la console en direct de l'agent qui a besoin de toi.",
     "captura_pie": "Le panneau place en premier les agents qui attendent ta réponse. Capture avec des données d'exemple."
   },
   "instalar": {

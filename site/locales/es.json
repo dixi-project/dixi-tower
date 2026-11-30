@@ -30,7 +30,7 @@
     "para_quien": "Está pensado para quien trabaja con varios agentes a la vez y pierde el hilo de cuál está trabajando, cuál terminó y cuál espera una respuesta suya. Funciona con la suscripción que ya tienes: sin llaves de API y sin servicio en la nube.",
     "instalar": "Instalar",
     "github": "Ver en GitHub",
-    "captura_alt": "Panel de Dixi Tower con dos agentes de ejemplo: uno de Codex que necesita tu aprobación para continuar y otro de Claude Code en pausa. A la derecha, la consola en vivo del agente que te necesita.",
+    "captura_alt": "Panel de Dixi Tower con cinco agentes de ejemplo: uno de Codex (api-pagos) que necesita tu aprobación para continuar, uno de Claude Code en pausa, dos de Claude Code trabajando y uno cerrado. A la derecha, la consola en vivo del agente que te necesita.",
     "captura_pie": "El panel ordena primero a los agentes que esperan tu respuesta. Captura con datos de ejemplo."
   },
   "instalar": {

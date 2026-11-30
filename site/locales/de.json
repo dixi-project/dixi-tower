@@ -30,7 +30,7 @@
     "para_quien": "Es ist für alle, die mehrere Agenten gleichzeitig jonglieren und nicht mehr wissen, welcher gerade arbeitet, welcher fertig ist und welcher auf sie wartet. Es läuft mit dem Abo, das du ohnehin bezahlst: keine API-Schlüssel, kein Cloud-Dienst.",
     "instalar": "Installieren",
     "github": "Auf GitHub ansehen",
-    "captura_alt": "Das Dixi Tower Panel mit zwei Beispiel-Agenten: ein Codex-Agent (acme-api), der deine Freigabe zum Weitermachen braucht, und ein Claude-Code-Agent (acme-store), der gerade arbeitet. Rechts die Live-Konsole des Agenten, der dich braucht.",
+    "captura_alt": "Das Dixi Tower Panel mit fünf Beispiel-Agenten: ein Codex-Agent (api-pagos), der deine Freigabe zum Weitermachen braucht, ein pausierter Claude-Code-Agent, zwei arbeitende Claude-Code-Agenten und ein beendeter. Rechts die Live-Konsole des Agenten, der dich braucht.",
     "captura_pie": "Das Panel zeigt zuerst die Agenten, die auf deine Antwort warten. Screenshot mit Beispieldaten."
   },
   "instalar": {
