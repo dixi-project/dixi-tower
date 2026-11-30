@@ -20,13 +20,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_sitio import (BUILD, SITE, Doc, aplanar, construir,  # noqa: E402
-                        permitido_identico)
+                        NOMBRES_PROPIOS, permitido_identico)
+import test_comparativa as _tc  # noqa: E402  (solo funciones de apoyo, no la clase de tests)
 
 IDS = ["es", "en", "pt", "fr", "de"]
 OG = {"es": "es_ES", "en": "en_US", "pt": "pt_BR", "fr": "fr_FR", "de": "de_DE"}
@@ -241,7 +243,7 @@ class IdiomasSitioTest(unittest.TestCase):
             actuales = [o for o, a in por_idioma.items() if "aria-current" in a.attrs]
             self.assertEqual(actuales, [i], "%s/%s: aria-current solo en el activo" % (pid, i))
             self.assertEqual(por_idioma[i].attrs["aria-current"], "page")
-            self.assertTrue(sel.uno("summary") is not None, "falta <summary>")
+            self.assertTrue(next(sel.buscar("summary"), None) is not None, "falta <summary>")
 
     def test_selector_endonimos_distintos(self):
         for pid, i in self.todas():
@@ -265,7 +267,13 @@ class IdiomasSitioTest(unittest.TestCase):
         self.assertEqual(len(set(todos)), 10)
 
     # ---- sin mezcla de idiomas ---------------------------------------------
+    @staticmethod
+    def _identico_ok(texto, extra):
+        """Como ComparativaTest._identico_ok: admite nombres propios y datos de comparativa.json."""
+        return _tc.ComparativaTest._identico_ok(None, texto, extra)
+
     def test_sin_mezcla_por_cada_par(self):
+        extra = _tc.ComparativaTest._propios(types.SimpleNamespace(datos=lambda: _tc.cargar(_tc.DATOS)))
         for pid in ("inicio", "comparativa"):
             nodos = {i: set(self.pag(pid, i).nodos_texto()) for i in IDS}
             completo = {i: " ".join(self.pag(pid, i).nodos_texto()) for i in IDS}
@@ -274,7 +282,7 @@ class IdiomasSitioTest(unittest.TestCase):
                     if a >= b:
                         continue
                     for t in sorted(nodos[a] & nodos[b]):
-                        self.assertTrue(permitido_identico(t),
+                        self.assertTrue(self._identico_ok(t, extra),
                                         "%s: texto identico en %s y %s: %r" % (pid, a, b, t))
             cats = {i: aplanar(cargar(SITE / "locales" / ("%s.json" % i))) for i in IDS}
             for i in IDS:
@@ -285,7 +293,7 @@ class IdiomasSitioTest(unittest.TestCase):
                         if not isinstance(v, str):
                             continue
                         p = plano(v)
-                        if len(p.split()) < 3 or permitido_identico(p):
+                        if len(p.split()) < 3 or self._identico_ok(p, extra):
                             continue
                         self.assertNotIn(p, completo[otro],
                                          "%s: texto de %s (%s) aparece en %s" % (pid, i, k, otro))
@@ -295,7 +303,7 @@ class IdiomasSitioTest(unittest.TestCase):
                     ca, cb = cargar(SITE / "locales" / ("%s.json" % a)), cargar(SITE / "locales" / ("%s.json" % b))
                     fa, fb = aplanar(ca), aplanar(cb)
                     for k, v in fa.items():
-                        if isinstance(v, str) and len(plano(v).split()) >= 3 and not permitido_identico(plano(v)):
+                        if isinstance(v, str) and len(plano(v).split()) >= 3 and not self._identico_ok(plano(v), extra):
                             self.assertNotEqual(v, fb.get(k), "clave %s identica en %s y %s" % (k, a, b))
 
     def test_comparativa_catalogos_no_identicos_entre_pares(self):
