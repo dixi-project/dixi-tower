@@ -596,8 +596,34 @@ def terminal(idioma, proyecto):
 
 
 # ── Terminal propia del agente y comandos que propone ──────────────────────
-_enviados = {}              # agente → comandos propuestos que ya se mandaron a su terminal (memoria)
+_enviados = {}              # agente → comandos propuestos que ya se mandaron a su terminal
 _envio_lock = threading.Lock()
+RUTA_ENVIADOS = os.path.join(HOME_AG, "enviados.json")
+
+
+def _guardar_enviados():
+    """Llamar con `_envio_lock` tomado. En disco para que un reinicio del panel no los vuelva a ofrecer."""
+    try:
+        os.makedirs(HOME_AG, exist_ok=True)
+        tmp = RUTA_ENVIADOS + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump({ag: sorted(v) for ag, v in _enviados.items() if v}, fh, ensure_ascii=False)
+        os.replace(tmp, RUTA_ENVIADOS)
+    except OSError:
+        pass
+
+
+def cargar_enviados():
+    try:
+        with open(RUTA_ENVIADOS, encoding="utf-8") as fh:
+            datos = json.load(fh)
+    except (OSError, ValueError):
+        return
+    if isinstance(datos, dict):
+        with _envio_lock:
+            for ag, cmds in datos.items():
+                if isinstance(ag, str) and isinstance(cmds, list):
+                    _enviados.setdefault(ag, set()).update(c for c in cmds if isinstance(c, str))
 _abrir_lock = threading.Lock()
 SIN_PROPUESTOS = {"comandos": [], "truncado": False}
 
@@ -613,7 +639,10 @@ def _detectar(agente):
         res = propuestos.extraer(crudo, int(ancho) if ancho.isdigit() else COLUMNAS, config.de_agente(agente)["motor"])
     with _envio_lock:
         if agente in _enviados:
+            antes = len(_enviados[agente])
             _enviados[agente] &= {c["texto"] for c in res["comandos"]}
+            if len(_enviados[agente]) != antes:
+                _guardar_enviados()
     return res
 
 
@@ -703,14 +732,23 @@ def accion_shell(datos):
         else:
             if op == "ejecutar" and not shell.libre(wid):
                 return 409, tr("p_term_ocupada", i)
-            inicio = relevo.marca(wid) if op == "ejecutar" else None
-            enviado = shell.enviar_texto(wid, texto)
-            if enviado and op == "ejecutar":
+            modo = config.de_agente(agente)["relevo"] if op == "ejecutar" else "nada"
+            nuevo = op == "ejecutar" and texto not in _enviados.get(agente, ())
+            if op == "ejecutar":
+                # Se anota y se guarda en disco ANTES de enviar: el comando puede reiniciar este
+                # mismo panel, y al volver hay que saber que se envió y deberle el relevo al agente.
                 _enviados.setdefault(agente, set()).add(texto)
+                _guardar_enviados()
                 # Al terminar, el agente recibe qué se ejecutó y cómo salió (relevo.py).
-                modo = config.de_agente(agente)["relevo"]
                 if modo != "nada":
-                    relevo.registrar(agente, wid, texto, inicio, i, detalle=modo == "detalle")
+                    relevo.registrar(agente, wid, texto, relevo.marca(wid), i, detalle=modo == "detalle")
+            enviado = shell.enviar_texto(wid, texto)
+            if not enviado and op == "ejecutar":
+                if nuevo:
+                    _enviados[agente].discard(texto)
+                    _guardar_enviados()
+                if modo != "nada":
+                    relevo.retirar(agente, texto)
     return (200, "enviado") if enviado else (409, tr("p_term_cerrada", i))
 
 
@@ -2436,6 +2474,8 @@ class Manejador(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     PUERTO = int(sys.argv[1]) if len(sys.argv) > 1 else int(config.entorno("DIXI_TOWER_PORT", "DIXI_AGENTES_PUERTO", "4310"))
     servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
+    cargar_enviados()
+    relevo.persistir(os.path.join(HOME_AG, "relevo.json"))
     threading.Thread(target=relevo.bucle, args=(estado_para_relevo, escribir_relevo), name="relevo", daemon=True).start()
     print(f"Panel de la torre en http://localhost:{PUERTO}/  (Ctrl-C para detener)")
     if os.environ.get("DIXI_TOWER_AUTO") != "0":

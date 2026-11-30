@@ -8,8 +8,12 @@ turno), le escribe qué se ejecutó y cómo salió para que siga y limpie.
 
 No se escribe con el agente trabajando (le interrumpiría) ni con él esperando una
 respuesta en un menú (el texto elegiría una opción): solo en «en_pausa».
-Los relevos viven en memoria: si el panel se reinicia antes de entregarlos, se pierden.
+Los relevos pendientes se guardan en disco (`persistir`): si el panel se reinicia antes de
+entregarlos —por ejemplo, porque el comando ejecutado reinicia el propio panel—, los
+recupera al arrancar y los entrega igual. Sin `persistir` viven solo en memoria.
 """
+import json
+import os
 import re
 import threading
 import time
@@ -26,6 +30,58 @@ CADUCA = 24 * 3600          # un relevo que no se pudo entregar en un día se de
 
 _lock = threading.Lock()
 _pendientes = {}            # agente -> {"wid", "idioma", "detalle", "items": [{"cmd", "marca", "salida"}], "ultimo", "libre_desde"}
+
+
+_ruta = None                # archivo donde se guardan los pendientes; None = solo memoria
+_guardado = None            # último texto escrito, para no reescribir en cada pasada
+
+
+def _guardar():
+    """Escribe los pendientes en disco si cambiaron. Llamar con `_lock` tomado."""
+    global _guardado
+    if not _ruta:
+        return
+    datos = {ag: {k: v for k, v in p.items() if k != "libre_desde"} for ag, p in _pendientes.items()}
+    texto = json.dumps(datos, ensure_ascii=False)
+    if texto == _guardado:
+        return
+    try:
+        os.makedirs(os.path.dirname(_ruta), exist_ok=True)
+        tmp = _ruta + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(texto)
+        os.replace(tmp, _ruta)
+        _guardado = texto
+    except OSError:
+        pass                # sin disco, el relevo sigue funcionando en memoria
+
+
+def _valido(p):
+    return (isinstance(p, dict) and isinstance(p.get("wid"), str) and isinstance(p.get("ultimo"), (int, float))
+            and isinstance(p.get("items"), list) and p["items"]
+            and all(isinstance(it, dict) and isinstance(it.get("cmd"), str)
+                    and (it.get("marca") is None or isinstance(it["marca"], int))
+                    and (it.get("salida") is None or isinstance(it["salida"], list)) for it in p["items"]))
+
+
+def persistir(ruta):
+    """Guarda los pendientes en `ruta` desde ahora y recupera los que dejó un panel anterior."""
+    global _ruta, _guardado
+    try:
+        with open(ruta, encoding="utf-8") as fh:
+            previos = json.load(fh)
+    except (OSError, ValueError):
+        previos = {}
+    with _lock:
+        _ruta, _guardado = ruta, None
+        if isinstance(previos, dict):
+            for ag, p in previos.items():
+                if isinstance(ag, str) and ag not in _pendientes and _valido(p):
+                    _pendientes[ag] = {"wid": p["wid"], "idioma": p.get("idioma"), "detalle": bool(p.get("detalle", True)),
+                                       "items": [{"cmd": it["cmd"], "marca": it.get("marca"), "salida": it.get("salida")}
+                                                 for it in p["items"]],
+                                       "ultimo": p["ultimo"], "libre_desde": None}
+        _guardar()
 
 
 def _linea_absoluta(wid):
@@ -55,6 +111,18 @@ def registrar(agente, wid, cmd, marca_inicio, idioma=None, detalle=True):
         p["items"].append({"cmd": cmd, "marca": marca_inicio, "salida": None})
         p["ultimo"] = time.time()
         p["libre_desde"] = None
+        _guardar()
+
+
+def retirar(agente, cmd):
+    """Deshace el último `registrar` de `cmd`: el comando no llegó a enviarse a la terminal."""
+    with _lock:
+        p = _pendientes.get(agente)
+        if p and p["items"] and p["items"][-1]["cmd"] == cmd and p["items"][-1]["salida"] is None:
+            p["items"].pop()
+            if not p["items"]:
+                del _pendientes[agente]
+            _guardar()
 
 
 def _sin_comando(lineas, cmd):
@@ -168,8 +236,10 @@ def tick(estado_de, escribir, ahora=None):
                 continue
             if ahora - p["ultimo"] > CADUCA:
                 del _pendientes[ag]
+                _guardar()
                 continue
             _cerrar_salidas(p)
+            _guardar()
             if any(it["salida"] is None for it in p["items"]):
                 p["libre_desde"] = None
                 continue
@@ -194,6 +264,7 @@ def tick(estado_de, escribir, ahora=None):
                     del p["items"][:entregados]
                     if not p["items"]:
                         del _pendientes[ag]
+                    _guardar()
 
 
 def bucle(estado_de, escribir, cada=2.0):

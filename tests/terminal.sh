@@ -305,6 +305,17 @@ t_ejecutar_eco() {
 }
 debe "3. ejecutar un propuesto: lo corre en la terminal (marca.txt), pasa a «enviado» y X-Propuestos baja a 1 y luego a 0" t_ejecutar_eco
 
+# ── 3b. Reiniciar el panel no vuelve a ofrecer lo ya enviado ─────────────────
+# Caso real: el comando propuesto reinicia el propio panel; al volver seguia como pendiente.
+t_enviado_sobrevive_reinicio() {
+  [ -s "$DIXI_TOWER_HOME/enviados.json" ] || { echo "no se guardo enviados.json"; return 1; }
+  kill "$(cat "$T/panel.pid")" 2>/dev/null; sleep 0.5
+  arranca_panel || { echo "el panel no volvio"; return 1; }
+  espera 20 "get /es/propuestos/ag | grep -qi enviado" || { echo "tras reiniciar la fila ya no dice «enviado»"; return 1; }
+  [ "$(n_prop ag)" = 0 ] || espera 20 "[ \"\$(n_prop ag)\" = 0 ]" || { echo "tras reiniciar X-Propuestos=$(n_prop ag), esperado 0"; return 1; }
+}
+debe "3b. tras reiniciar el panel, lo ya enviado sigue «enviado» y X-Propuestos sigue en 0" t_enviado_sobrevive_reinicio
+
 # ── 4. Rechazos de ejecutar ──────────────────────────────────────────────────
 t_ejecutar_rechazos() {
   local r larga

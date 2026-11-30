@@ -145,6 +145,37 @@ debe("en modo aviso nombra el comando pero no manda su salida",
      "1. `echo secreto-de-salida`" in ultimo and "Salida" not in ultimo and "No te paso su salida" in ultimo
      and ultimo.count("secreto-de-salida") == 1)
 
+# El panel se reinicia con un relevo pendiente (p. ej. el comando ejecutado reinicia el
+# propio panel): el relevo está en disco y el panel nuevo lo recupera y lo entrega.
+ruta = os.path.join(os.environ["DIXI_TOWER_HOME"], "relevo.json")
+relevo.persistir(ruta)
+antes = len(entregas)
+estado["v"] = (True, "trabajando")
+ejecutar("ag", "echo sobrevive-al-reinicio")
+debe("el relevo pendiente queda escrito en disco", "sobrevive-al-reinicio" in open(ruta, encoding="utf-8").read())
+relevo._pendientes.clear()          # el proceso del panel muere: la memoria se pierde
+debe("tras el reinicio no queda nada en memoria", not relevo.pendiente("ag"))
+relevo.persistir(ruta)              # arranca el panel nuevo
+debe("el panel nuevo recupera el relevo del disco", relevo.pendiente("ag"))
+estado["v"] = (True, "en_pausa")
+esperar_libre()
+pasada(estado_de, escribir)
+debe("el relevo recuperado se entrega con su salida",
+     len(entregas) == antes + 1 and "1. `echo sobrevive-al-reinicio`" in entregas[-1][1]
+     and "sobrevive-al-reinicio" in entregas[-1][1].split("Salida (últimas líneas):")[-1])
+debe("una vez entregado se borra del disco", "sobrevive-al-reinicio" not in open(ruta, encoding="utf-8").read())
+
+# Si el comando no llegó a enviarse, su registro se deshace y no queda relevo que entregar.
+relevo.registrar("ag", wid, "echo no-enviado", relevo.marca(wid), "es")
+relevo.retirar("ag", "echo no-enviado")
+debe("retirar deshace el registro de un comando que no se envió",
+     not relevo.pendiente("ag") and "no-enviado" not in open(ruta, encoding="utf-8").read())
+
+with open(ruta, "w", encoding="utf-8") as fh:
+    fh.write('{"ag": {"wid": 7, "items": "x"}, "otro": [1]')
+relevo.persistir(ruta)
+debe("un archivo dañado no rompe el arranque ni crea relevos", not relevo.pendiente("ag") and not relevo.pendiente("otro"))
+
 import config
 debe("el ajuste relevo vale detalle por defecto y rechaza valores raros",
      config.normalizar({})["relevo"] == "detalle" and config.normalizar({"relevo": "x"})["relevo"] == "detalle"

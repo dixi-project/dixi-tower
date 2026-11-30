@@ -14,6 +14,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - El sitio marca como publicadas las funciones de 0.3.0 (terminal lateral, carpeta en cualquier ruta con git init con consentimiento y ajustes) y quita la insignia «En desarrollo» de la comparativa. Si ninguna función queda sin publicar, la portada omite el bloque de instalación desde GitHub.
 
+### Corregido
+
+- El relevo al agente y la marca «enviado» de los comandos propuestos sobreviven a un reinicio del panel. Antes vivían solo en memoria: si el comando ejecutado reiniciaba el propio panel (p. ej. `dixi-tower servicio reiniciar`), el agente no recibía qué se ejecutó y el comando volvía a aparecer como pendiente. Ahora se guardan en `relevo.json` y `enviados.json` de la carpeta de datos antes de enviar el comando, y el panel los recupera al arrancar.
+
 ### Documentación
 
 - README y guías de uso al día con 0.3.0: auto-continuar, relevo al agente, terminal lateral, modelo por agente, panel en cinco idiomas (la ayuda del CLI sigue en español e inglés; sus mensajes también en pt/fr/de, con respaldo a inglés), y las tarjetas del sitio de relevo, auto-continuar y modelo por agente en los cinco idiomas.
