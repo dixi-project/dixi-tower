@@ -75,8 +75,15 @@ cuerpo = sys.argv[5].encode() if len(sys.argv) > 5 else None
 c = http.client.HTTPConnection("127.0.0.1", int(puerto), timeout=8)
 c.request(metodo, ruta, cuerpo, cab)
 r = c.getresponse()
-print(r.status)
-print(r.read().decode())
+# Quien lee puede cerrar antes de tiempo (`| grep -q`, `| head -1`): con pipefail, la tubería
+# rota de este cliente tumbaba la prueba según el momento. Se ignora y se sale con 0.
+try:
+    print(r.status)
+    print(r.read().decode())
+    sys.stdout.flush()
+except BrokenPipeError:
+    import os
+    os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
 PY
 web() { python3 "$T/aux/cliente_web.py" "$@"; }
 token() { cat "$DIXI_TOWER_HOME/panel.token" 2>/dev/null; }

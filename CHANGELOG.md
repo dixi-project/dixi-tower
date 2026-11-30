@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.4.0] — 2026-11-30
+
 ### Añadido
 
 - Autorrevisión del panel. Un vigilante interno consulta al propio panel cada 30 s; si deja de responder tres veces seguidas y corre como servicio (launchd o systemd), lo termina para que el servicio lo relance. Sin servicio solo lo anota. No reinicia en los dos primeros minutos tras arrancar y se apaga con `DIXI_TOWER_WATCHDOG=0`. Las instalaciones de Linux anteriores deben repetir `dixi-tower servicio instalar` para activarlo; en macOS se activa solo.
