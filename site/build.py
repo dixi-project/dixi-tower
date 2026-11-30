@@ -377,7 +377,7 @@ class Sitio:
                     ref = ' <a href="#%s">%s %d</a>' % (
                         ancla, self.t(idioma, "comparativa.nota"), len(notas))
                 celdas.append(self.bloque("comparativa-celda.html", idioma, {
-                    "criterio": c, "valor": v, "texto": texto,
+                    "valor": v, "texto": texto,
                     "estado": ' data-estado="en_desarrollo"' if insignia else "",
                     "icono": icono, "insignia": insignia, "nota": ref}))
             filas.append(self.bloque("comparativa-fila.html", idioma, {
