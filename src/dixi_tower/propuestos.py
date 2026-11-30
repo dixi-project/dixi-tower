@@ -15,7 +15,7 @@ MARGEN_CORTE = 0
 
 MOTIVOS = ("rm", "sudo", "curl_sh", "deploy", "terraform", "pulumi", "cdk", "kubectl", "helm", "git_push_force",
            "git_reset_hard", "git_clean", "sql_destructivo", "npm_publish", "gh_merge", "gh_release", "dd",
-           "mkfs", "chmod_777", "ssh", "variable_sensible")
+           "mkfs", "chmod_777", "ssh", "variable_sensible", "reinicia_panel")
 
 _INICIO = r"(?:^|[\s;&|(])"
 _RIESGOS = (
@@ -38,6 +38,10 @@ _RIESGOS = (
     ("mkfs", r"\bmkfs(?:\.\w+)?\b"),
     ("chmod_777", r"\bchmod\b[^;&|]*\b777\b"),
     ("ssh", _INICIO + r"(?:ssh|scp|sftp)\s"),
+    # Reinicia o quita el propio panel: la conexión del navegador se corta unos segundos.
+    ("reinicia_panel", r"\bdixi-tower(?:\.cmd|\.ps1)?\s+(?:servicio|service)\s+(?:reiniciar|restart|instalar|install|quitar|uninstall)\b"
+                       r"|\blaunchctl\s+(?:kickstart|bootout|kill|stop|unload)\b[^;&|]*dixi"
+                       r"|\bsystemctl\b[^;&|]*\b(?:restart|stop|disable)\b[^;&|]*dixi-tower"),
 )
 _RIESGOS = tuple((m, re.compile(p)) for m, p in _RIESGOS)
 

@@ -290,7 +290,8 @@ Su rama está en tu repositorio (`git branch --list 'agente/*' 'st/*'`), lista p
 |---|---|
 | No veo mis proyectos al lanzar un agente | Mira **Configuración › Proyectos**: la carpeta debe existir y tener repositorios git directamente dentro. `dixi-tower doctor` dice qué carpeta usa y de dónde sale. Si el tuyo está en otro sitio, usa **Otro repositorio (ruta)…** |
 | El panel no abre | `dixi-tower servicio estado`. Si no responde, `dixi-tower servicio reiniciar` y revisa `~/.dixi-tower/panel.log` |
-| «Sin conexión con el panel» | Se reintenta solo; pulsa **Reintentar ahora** para probar ya. Si no vuelve, levántalo de nuevo (`dixi-tower servicio reiniciar` o `dixi-tower panel`) |
+| «Reconectando con el panel…» (en gris) | El panel lleva unos segundos sin responder: se está reiniciando o la máquina va cargada. No hagas nada: se reintenta solo y el aviso se quita al volver |
+| «Sin conexión con el panel» (en rojo) | Lleva más de 15 segundos sin responder. Pulsa **Reintentar ahora** para probar ya y comprueba con `dixi-tower servicio estado`; solo si dice que no responde, levántalo de nuevo (`dixi-tower servicio reiniciar` o `dixi-tower panel`) |
 | Un agente se queda en **Lanzando** | Mira su consola: puede que el motor te esté preguntando algo o que no tenga sesión iniciada. Inicia sesión con `claude` o `codex` en una terminal |
 | El agente dice que llegó al límite de uso | Tu cuenta pasó el porcentaje de Configuración. Sube el límite o espera a que se reinicie la ventana de uso |
 | El puerto 4310 está ocupado | Levanta el panel en otro: `DIXI_TOWER_PORT=4320 dixi-tower panel` |

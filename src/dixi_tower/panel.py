@@ -1172,6 +1172,9 @@ border:0;border-left:3px solid transparent;border-radius:6px;background:transpar
 main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px 18px 14px}
 #fuera{display:none;margin:0 0 10px;padding:8px 12px;border:1px solid var(--rojo);border-radius:8px;color:var(--rojo)}
 #fuera.visible{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+#fuera.suave{border-color:var(--borde);color:var(--tenue)}
+#fuera .f-suave,#fuera.suave .f-duro{display:none}
+#fuera.suave .f-suave{display:inline}
 #vacio{margin:auto;color:var(--tenue)}
 #detalle{display:flex;flex-direction:column;flex:1;min-height:0}
 .ficha header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
@@ -1315,9 +1318,18 @@ JS = """
   if(!orden.value)orden.value='atencion';
 
   function hora(){reloj.textContent=new Intl.DateTimeFormat(lang,{timeStyle:'medium'}).format(new Date());}
-  function bien(){fuera.classList.remove('visible');hora();}
-  function mal(){fuera.classList.add('visible');}
-  function traer(ruta){return fetch(ruta,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();});}
+  // Un fallo suelto no avisa: el panel puede estar reiniciándose o la máquina, cargada. Si los fallos
+  // siguen 3 s se muestra «reconectando» en gris; a los 15 s, el aviso rojo con la instrucción.
+  var caidaDesde=0,caidaT=null,CAIDA_SUAVE=3000,CAIDA_DURA=15000;
+  function avisar(){
+    var ms=Date.now()-caidaDesde,duro=ms>=CAIDA_DURA;
+    if(!caidaDesde||ms<CAIDA_SUAVE)return;
+    fuera.classList.toggle('suave',!duro);fuera.setAttribute('role',duro?'alert':'status');fuera.classList.add('visible');
+  }
+  function vivo(){if(!caidaDesde)return;caidaDesde=0;clearInterval(caidaT);caidaT=null;fuera.classList.remove('visible');}
+  function bien(){vivo();hora();}
+  function mal(){if(!caidaDesde){caidaDesde=Date.now();caidaT=setInterval(avisar,1000);}avisar();}
+  function traer(ruta){return fetch(ruta,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;vivo();return r.text();});}
   function tamLetra(el,clave){
     var n=parseInt(localStorage.getItem(clave)||'12',10)||12;
     return function(d){n=Math.max(8,Math.min(18,n+d));el.style.fontSize=n+'px';localStorage.setItem(clave,n);};
@@ -1401,6 +1413,7 @@ JS = """
     if(!alFondo&&String(s).length&&term.contains(s.anchorNode))return;
     fetch('terminal/'+encodeURIComponent(p),{cache:'no-store'}).then(function(r){
       if(!r.ok)throw 0;
+      vivo();
       var s=decodeURIComponent(r.headers.get('X-Sugerencia')||'');
       var n=parseInt(r.headers.get('X-Propuestos')||'0',10)||0;
       return r.text().then(function(h){return [h,s,n];});
@@ -2190,7 +2203,7 @@ def pagina(idioma):
 </aside>
 <main>
   {aviso_carpeta}
-  <div id="fuera" role="alert"><span>{e(t["sin_conexion"])}</span><button type="button" class="b" id="reintentar">{e(t["reintentar"])}</button></div>
+  <div id="fuera" role="status"><span class="f-suave">{e(t["reconectando"])}</span><span class="f-duro">{e(t["sin_conexion"])}</span><button type="button" class="b" id="reintentar">{e(t["reintentar"])}</button></div>
   <p id="vacio">{e(t["elige"])}</p>
   <div id="detalle" hidden>
     <div id="ficha"></div>
