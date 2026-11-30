@@ -1113,19 +1113,20 @@ h1{margin:0;font-size:16px;letter-spacing:-.01em;display:flex;align-items:center
 .marca p{margin:0;color:var(--tenue);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .controles{display:grid;gap:6px;padding:0 12px 8px}
-.cr{display:flex;gap:6px;align-items:stretch}
+.cr{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
 .cr input,.cr .ord{min-height:28px}
 .cr input[type=search]{flex:1 1 0;min-width:0}
 .cr .ord{flex:0 0 auto;display:block;width:42%}
-.cr .ord select{height:100%}
+.cr .ord select{height:100%;width:100%;min-width:0}
 .cr button.b{min-height:28px;white-space:nowrap}
 .cr .primario{flex:1 1 auto;padding:5px 10px}
+.cr-g{display:flex;gap:6px;flex:0 0 auto}
 .cr #abrir-config{padding:5px 10px}
 #densidad{min-width:28px;padding:5px 8px;line-height:1.2}
 input[type=search],input[type=text],input[type=url],select,textarea{width:100%;padding:5px 8px;border:1px solid var(--borde);border-radius:6px;
 background:var(--fondo);color:var(--texto);font:13px/1.4 inherit;font-family:inherit}
 #lado{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:0 8px 12px;border-top:1px solid var(--borde)}
-.chips{display:flex;flex-wrap:nowrap;gap:4px;padding:6px 4px 6px;overflow-x:auto;scrollbar-width:thin}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:6px 4px 6px}
 .chip{flex:0 0 auto;white-space:nowrap;min-height:24px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--borde);background:transparent;color:var(--texto);cursor:pointer}
 .chip b{color:var(--c,var(--texto));font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{background:var(--elegido);border-color:var(--azul)}
@@ -2188,8 +2189,9 @@ def pagina(idioma):
     </div>
     <div class="cr">
       <button type="button" class="b primario" id="abrir-nuevo">{e(t["nuevo"])}</button>
+      <span class="cr-g">
       <button type="button" class="b" id="abrir-config">{e(t["config_boton"])}</button>
-      <button type="button" class="b" id="densidad" aria-pressed="false" aria-label="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" title="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" data-titulo="{e(t["densidad"], quote=True)}" data-compacta="{e(t["densidad_compacta"], quote=True)}" data-comoda="{e(t["densidad_comoda"], quote=True)}"><span aria-hidden="true">☰</span></button>
+      <button type="button" class="b" id="densidad" aria-pressed="false" aria-label="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" title="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" data-titulo="{e(t["densidad"], quote=True)}" data-compacta="{e(t["densidad_compacta"], quote=True)}" data-comoda="{e(t["densidad_comoda"], quote=True)}"><span aria-hidden="true">☰</span></button></span>
     </div>
   </div>
   <div id="lado">
