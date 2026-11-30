@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Filtros de la lista de agentes (Todos, Te necesitan, En pausa, Trabajando, Cerrados): al estrechar el
-# panel de agentes bajan a otra línea en vez de esconderse con scroll horizontal. Por inspección de panel.CSS
+# Panel de agentes estrecho: los filtros (Todos, Te necesitan, En pausa, Trabajando, Cerrados) y la fila de
+# botones bajan a otra línea en vez de esconderse, y el selector de orden no se sale. Por inspección de panel.CSS
 # (sin navegador ni tmux; el comportamiento real se verifica en el navegador).
 #
 #   tests/filtros-adaptables.sh
@@ -59,6 +59,17 @@ def caso_separacion_vertical(_):
     assert gap and len(gap.split()) in (1, 2), f".chips necesita gap para separar las líneas, tiene {gap!r}"
 
 
+def caso_selector_cabe(_):
+    r = regla(".cr .ord select")
+    assert r.get("width") == "100%", f"el selector de orden debe ocupar su hueco y no salirse ({r.get('width')!r})"
+    assert r.get("min-width") == "0", "el selector de orden debe poder encogerse (min-width:0)"
+
+
+def caso_botones_bajan(_):
+    r = regla(".cr")
+    assert r.get("flex-wrap") == "wrap", f"la fila de botones debe bajar de línea en vez de esconder ☰ ({r.get('flex-wrap')!r})"
+
+
 caso = globals()["caso_" + sys.argv[1]]
 caso(sys.argv[1])
 PY
@@ -66,6 +77,8 @@ PY
 debe "la fila de filtros baja a otra línea al estrechar el panel" "python3 '$T/aux/filtros.py' fila_se_parte"
 debe "cada filtro queda entero (número y nombre juntos)"         "python3 '$T/aux/filtros.py' cada_filtro_entero"
 debe "las líneas de filtros quedan separadas"                    "python3 '$T/aux/filtros.py' separacion_vertical"
+debe "el selector de orden no se sale del panel"                 "python3 '$T/aux/filtros.py' selector_cabe"
+debe "la fila de botones baja de línea en vez de esconder ☰"     "python3 '$T/aux/filtros.py' botones_bajan"
 
 echo
 echo "filtros-adaptables: $aciertos ok, $fallos fallos"
