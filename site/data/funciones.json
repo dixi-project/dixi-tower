@@ -8,6 +8,9 @@
     {"id": "terminal", "estado": "sin_publicar", "titulo": "funciones.terminal.titulo", "texto": "funciones.terminal.texto"},
     {"id": "carpeta", "estado": "sin_publicar", "titulo": "funciones.carpeta.titulo", "texto": "funciones.carpeta.texto"},
     {"id": "ajustes", "estado": "sin_publicar", "titulo": "funciones.ajustes.titulo", "texto": "funciones.ajustes.texto"},
+    {"id": "auto", "estado": "publicado", "titulo": "funciones.auto.titulo", "texto": "funciones.auto.texto"},
+    {"id": "relevo", "estado": "publicado", "titulo": "funciones.relevo.titulo", "texto": "funciones.relevo.texto"},
+    {"id": "modelo", "estado": "publicado", "titulo": "funciones.modelo.titulo", "texto": "funciones.modelo.texto"},
     {"id": "motores", "estado": "publicado", "titulo": "funciones.motores.titulo", "texto": "funciones.motores.texto"},
     {"id": "idioma", "estado": "publicado", "titulo": "funciones.idioma.titulo", "texto": "funciones.idioma.texto"}
   ]

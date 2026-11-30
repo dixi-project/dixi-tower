@@ -88,7 +88,7 @@
     },
     "terminal": {
       "titulo": "Ein Terminal pro Agent und vorgeschlagene Befehle",
-      "texto": "Öffne ein eigenes Terminal im Arbeitsordner des Agenten. Das Panel erkennt die Befehle, die der Agent vorschlägt, zeigt sie wortgetreu und mit Warnung an, wenn sie riskant sind, und schickt sie erst ans Terminal, nachdem du sie angehakt und bestätigt hast."
+      "texto": "Öffne ein eigenes Terminal im Arbeitsordner des Agenten. Das Panel erkennt die Befehle, die der Agent vorschlägt, zeigt sie wortgetreu und mit Warnung an, wenn sie riskant sind, und schickt sie erst ans Terminal, nachdem du sie angehakt und bestätigt hast. Das Terminal sitzt in einer Seitenleiste, deren Breite du ändern kannst, mit A−/A+ für die Schriftgröße."
     },
     "carpeta": {
       "titulo": "Starte in jedem Ordner",
@@ -107,7 +107,19 @@
       "texto": "Panel, Befehle und Hilfe erscheinen auf Deutsch, Spanisch, Englisch, Portugiesisch oder Französisch: in der Sprache deines Systems oder in der, die du mit DIXI_TOWER_LANG festlegst. Die Regeln für den Agenten bleiben auf Englisch."
     },
     "comparar_texto": "Wenn du schon andere Tools zum Orchestrieren von Agenten kennst:",
-    "comparar_enlace": "sieh dir den Vergleich an, mit Quellen und Datum"
+    "comparar_enlace": "sieh dir den Vergleich an, mit Quellen und Datum",
+    "auto": {
+      "titulo": "Automatisch weiter, nur wenn du willst",
+      "texto": "Standardmäßig aus. Beendet der Agent seinen Zug mit [[dixi:sigo]], fügt der Turm nach einer abbrechbaren Wartezeit ein „Weiter“ ein, bis zu einem Maximum. Nie bei einer Frage, einer Berechtigungsabfrage oder einem Nutzungslimit."
+    },
+    "relevo": {
+      "titulo": "Was du ausführst, geht zurück an den Agenten",
+      "texto": "Wenn die Befehle in deinem Terminal fertig sind, sagt das Panel dem Agenten, was lief und wie es ausging, damit er sie nicht erneut vorschlägt und prüft, ob sie geklappt haben. Du wählst: mit der Ausgabe, nur was lief, oder keine Meldung."
+    },
+    "modelo": {
+      "titulo": "Modell pro Agent und kompakte Liste",
+      "texto": "Jeder Agent zeigt sein Modell (zum Beispiel Claude Code · Opus 5.5) in der Liste und auf seiner Karte. Die Liste ist standardmäßig kompakt, zwei Zeilen pro Agent, und lässt sich auf bequem umschalten."
+    }
   },
   "seguridad": {
     "titulo": "Sicherheit: Autonomie an der kurzen Leine",

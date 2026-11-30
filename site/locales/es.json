@@ -88,7 +88,7 @@
     },
     "terminal": {
       "titulo": "Una terminal por agente y comandos propuestos",
-      "texto": "Abre una terminal propia en la carpeta de trabajo del agente. El panel detecta los comandos que el agente propone, te los muestra con su texto exacto y un aviso si son arriesgados, y solo los envía a la terminal cuando los marcas y confirmas."
+      "texto": "Abre una terminal propia en la carpeta de trabajo del agente. El panel detecta los comandos que el agente propone, te los muestra con su texto exacto y un aviso si son arriesgados, y solo los envía a la terminal cuando los marcas y confirmas. La terminal vive en un panel lateral que redimensionas, con letra A−/A+."
     },
     "carpeta": {
       "titulo": "Lanzar en cualquier carpeta",
@@ -107,7 +107,19 @@
       "texto": "El panel, los comandos y la ayuda salen en español, inglés, portugués, francés o alemán: el idioma de tu sistema, o el que fijes con DIXI_TOWER_LANG. Las reglas del agente van en español o en inglés."
     },
     "comparar_texto": "Si ya conoces otras herramientas para orquestar agentes:",
-    "comparar_enlace": "ver la comparativa, con fuentes y fecha"
+    "comparar_enlace": "ver la comparativa, con fuentes y fecha",
+    "auto": {
+      "titulo": "Auto-continuar, solo si tú quieres",
+      "texto": "Apagado por defecto. Si el agente cierra su turno con [[dixi:sigo]], la torre le pega un «continúa» tras una espera que puedes cancelar, hasta un máximo. Nunca lo hace ante una pregunta, un permiso o un límite de uso."
+    },
+    "relevo": {
+      "titulo": "Lo que ejecutas vuelve al agente",
+      "texto": "Cuando los comandos de tu terminal terminan, el panel le cuenta al agente qué se ejecutó y cómo salió, para que no los proponga de nuevo y compruebe si funcionaron. Lo configuras: con la salida, solo qué se ejecutó o sin avisar."
+    },
+    "modelo": {
+      "titulo": "Modelo por agente y lista compacta",
+      "texto": "Cada agente muestra su modelo (por ejemplo, Claude Code · Opus 5.5) en la lista y en su ficha. La lista es compacta por defecto, con dos líneas por agente, y puedes pasarla a cómoda."
+    }
   },
   "seguridad": {
     "titulo": "Seguridad: autonomía con correa corta",
