@@ -70,6 +70,16 @@ def caso_botones_bajan(_):
     assert r.get("flex-wrap") == "wrap", f"la fila de botones debe bajar de línea en vez de esconder ☰ ({r.get('flex-wrap')!r})"
 
 
+def caso_config_y_menu_juntos(_):
+    src = open(panel.__file__, encoding="utf-8").read()
+    m = re.search(r'<span class="cr-g">(.*?)</span>\s*</div>', src, re.S)
+    assert m, "Configuración y ☰ deben ir en un mismo grupo (<span class=\"cr-g\">) para bajar juntos"
+    assert 'id="abrir-config"' in m.group(1) and 'id="densidad"' in m.group(1), m.group(1)[:200]
+    assert 'id="abrir-nuevo"' not in m.group(1)
+    r = regla(".cr-g")
+    assert r.get("display") == "flex" and r.get("flex", "").startswith("0 0"), f".cr-g no se parte ni se encoge: {r}"
+
+
 caso = globals()["caso_" + sys.argv[1]]
 caso(sys.argv[1])
 PY
@@ -79,6 +89,7 @@ debe "cada filtro queda entero (número y nombre juntos)"         "python3 '$T/a
 debe "las líneas de filtros quedan separadas"                    "python3 '$T/aux/filtros.py' separacion_vertical"
 debe "el selector de orden no se sale del panel"                 "python3 '$T/aux/filtros.py' selector_cabe"
 debe "la fila de botones baja de línea en vez de esconder ☰"     "python3 '$T/aux/filtros.py' botones_bajan"
+debe "Configuración y ☰ bajan juntos"                            "python3 '$T/aux/filtros.py' config_y_menu_juntos"
 
 echo
 echo "filtros-adaptables: $aciertos ok, $fallos fallos"
