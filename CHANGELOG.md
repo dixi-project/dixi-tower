@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.3.0] — 2026-11-29
+
 ### Añadido
 
 - Panel en cinco idiomas: español, inglés, portugués de Brasil (`/pt/`), francés (`/fr/`) y alemán (`/de/`), con selector compacto en el pie (`<details data-selector-idioma>`, enlaces reales con `lang` y `hreflang`, endónimos desde cada catálogo), `hreflang` para los cinco más `x-default`, y la raíz `/` que redirige según `Accept-Language` (`fr-CA` → `/fr/`; sin coincidencia, `/es/`). `mensajes.IDIOMAS` es la única lista; `mensajes.idioma()` acepta `pt_BR`, `fr_CA`, `de_AT`…; los mensajes que lee la persona tienen capas `locales/mensajes.{pt,fr,de}.json` con respaldo por clave a inglés, y las reglas del agente y sus avisos de hooks siguen en inglés (`worker-prompt.en.md` le pide responder en el idioma de `DIXI_TOWER_LANG`). `X-Idioma` fuera de la lista cae a español; `comandos.json` trae pt, fr y de y respalda en inglés; el dictado usa `voz_locale` del catálogo. Pruebas: `tests/panel-idiomas.sh` y `tests/idiomas_catalogos.py`.
