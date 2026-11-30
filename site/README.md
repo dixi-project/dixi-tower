@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Sitio estático, en español e inglés, de https://dixi-tower.dixi-project.com/. Lo genera `site/build.py` (solo biblioteca estándar de Python) y se publica en GitHub Pages al integrar en `main`.
+Sitio estático, en cinco idiomas (español, inglés, portugués de Brasil, francés y alemán), de https://dixi-tower.dixi-project.com/. Lo genera `site/build.py` (solo biblioteca estándar de Python) y se publica en GitHub Pages al integrar en `main`.
 
 ## Estructura
 
@@ -10,26 +10,26 @@ Sitio estático, en español e inglés, de https://dixi-tower.dixi-project.com/.
 site/
   build.py            generador
   sitio.json          URL base, idiomas, idioma por defecto, og:locale, páginas y enlaces del repo
-  locales/{es,en}.json  catálogos de textos (mismas claves, redactados por idioma)
+  locales/{es,en,pt,fr,de}.json  catálogos de textos (mismas claves, redactados por idioma)
   data/funciones.json   tarjetas de funciones; estado "publicado" o "sin_publicar"
   data/comparativa.json hechos de la comparativa (productos, criterios, fuentes y fecha)
-  locales/comparativa.{es,en}.json  textos de la comparativa (notas, resúmenes, posicionamiento)
+  locales/comparativa.{es,en,pt,fr,de}.json  textos de la comparativa (notas, resúmenes, posicionamiento)
   plantillas/         HTML con marcadores {{t:clave}}, {{v:variable}}, {{h:bloque}}
   assets/             CSS (se incrusta), imágenes, favicon e imagen social
   static/             plantilla de robots.txt
   _dist/              salida (ignorada por git)
 ```
 
-Cada página de idioma tiene su URL (`/es/`, `/en/`), `hreflang` con `x-default`, `canonical` propio, Open Graph, JSON-LD y 0 JavaScript. La raíz `/` solo redirige: usa `navigator.languages` y, si ninguno es compatible, `/en/`. El CSS va incrustado y la CSP (en `<meta>`) lo permite por hash.
+Cada página de idioma tiene su URL (`/es/`, `/en/`, `/pt/`, `/fr/`, `/de/`), `hreflang` con `x-default`, `canonical` propio, Open Graph, JSON-LD y 0 JavaScript. La raíz `/` solo redirige: usa `navigator.languages` y, si ninguno es compatible, `/en/`. El CSS va incrustado y la CSP (en `<meta>`) lo permite por hash.
 
 Las funciones que están en [`CHANGELOG.md`](../CHANGELOG.md) «Sin publicar» se marcan `sin_publicar` en `data/funciones.json` y llevan la insignia «En desarrollo». Al publicar una versión, pásalas a `publicado`.
 
 ## Actualizar la comparativa
 
-La comparativa (`/es/comparativa/`, `/en/comparison/`) existe mientras exista `data/comparativa.json`; sin ese archivo el sitio se construye sin ella (y sin sus enlaces).
+La comparativa (`/es/comparativa/`, `/en/comparison/`, `/pt/comparativo/`, `/fr/comparatif/`, `/de/vergleich/`) existe mientras exista `data/comparativa.json`; sin ese archivo el sitio se construye sin ella (y sin sus enlaces).
 
 - **Hechos** en `data/comparativa.json`: `verificado` (fecha ISO de la última revisión), `criterios`, `productos` (cada uno con todos los criterios en `valores`) y `fuentes` (`url` https y `consultado`, fecha ISO). Cada celda lleva `v` (`si`, `no`, `parcial`, `desconocido` o `texto`) y `fuentes` con ids de `fuentes`. Toda celda que no sea `desconocido` necesita al menos una fuente; lo que no se confirme en una fuente primaria queda `desconocido`, nunca se supone. `texto` exige `literal` (valor que no se traduce, como `MIT`) o una nota. `"estado": "en_desarrollo"` marca una función de Dixi Tower que aún no está en la última versión de PyPI y muestra la insignia; quítalo al publicarla.
-- **Textos** en `locales/comparativa.es.json` y `comparativa.en.json`, con las mismas claves y redactados por idioma (no traducciones literales): nombre y ayuda de cada criterio, resumen de cada producto, `notas` (clave `producto.criterio`; la celda enlaza a su nota), `metodologia`, `aviso`, `fortalezas`, `limitaciones` y `para_quien`. Sin comillas invertidas ni HTML. Mantén los matices: la barrera y los límites de Dixi Tower aplican de lleno con Claude Code; con Codex la barrera es su sandbox; con motores propios no aplican.
+- **Textos** en `locales/comparativa.{es,en,pt,fr,de}.json`, con las mismas claves y redactados por idioma (no traducciones literales): nombre y ayuda de cada criterio, resumen de cada producto, `notas` (clave `producto.criterio`; la celda enlaza a su nota), `metodologia`, `aviso`, `fortalezas`, `limitaciones` y `para_quien`. Sin comillas invertidas ni HTML. Mantén los matices: la barrera y los límites de Dixi Tower aplican de lleno con Claude Code; con Codex la barrera es su sandbox; con motores propios no aplican.
 - **Fecha**: al revisar la comparativa, actualiza `verificado` y el `consultado` de cada fuente que vuelvas a leer. La página muestra `verificado` como «Última verificación» (el mes se escribe con los catálogos, sin depender del locale del sistema).
 - Estrellas, precios y otras cifras que cambian a diario no se publican; si algún día se añaden, siempre con fecha.
 

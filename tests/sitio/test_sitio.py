@@ -36,7 +36,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 SITE = REPO / "site"
 BUILD = SITE / "build.py"
-IDIOMAS = ("es", "en")
+SITIO_JSON = json.loads((SITE / "sitio.json").read_text(encoding="utf-8"))
+IDIOMAS = tuple(SITIO_JSON["idiomas"])
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
         "meta", "param", "source", "track", "wbr"}
 RAW = {"script", "style"}
@@ -45,7 +46,8 @@ RAW = {"script", "style"}
 NOMBRES_PROPIOS = {
     "dixi", "tower", "project", "claude", "code", "codex", "python", "tmux",
     "git", "github", "pypi", "mit", "wsl2", "macos", "linux", "windows",
-    "docker", "español", "english", "es", "en", "changelog", "readme",
+    "docker", "español", "english", "português", "français", "deutsch",
+    "es", "en", "pt", "fr", "de", "changelog", "readme",
     "license", "uv", "pipx", "dixi-tower", "openai", "anthropic",
 }
 PREFIJOS_COMANDO = ("uv ", "pipx ", "dixi-tower ", "git ", "tmux ", "pip ",
@@ -378,9 +380,11 @@ class SitioTest(unittest.TestCase):
     def test_sitio_json_contrato(self):
         s = self.sitio_json
         self.assertEqual(s["base_url"], "https://dixi-tower.dixi-project.com")
-        self.assertEqual(list(s["idiomas"]), ["es", "en"])
+        self.assertEqual(list(s["idiomas"])[:2], ["es", "en"])
         self.assertEqual(s["idioma_por_defecto"], "en")
-        self.assertEqual(s["og_locale"], {"es": "es_ES", "en": "en_US"})
+        self.assertEqual(set(s["og_locale"]), set(s["idiomas"]))
+        self.assertEqual(s["og_locale"]["es"], "es_ES")
+        self.assertEqual(s["og_locale"]["en"], "en_US")
 
     # ---- 1. lang + equivalente --------------------------------------------
     def test_c01_html_lang_y_equivalentes(self):
@@ -429,8 +433,8 @@ class SitioTest(unittest.TestCase):
         d = self.doc("index.html")
         js = [s for s in d.scripts() if s.attrs.get("type", "") != "application/ld+json"][0].texto_crudo()
         casos = [
-            (["es-MX", "en"], "/es/"), (["fr-FR", "es"], "/es/"), (["en-GB", "es"], "/en/"),
-            (["pt-BR", "es-AR"], "/es/"), (["de-DE", "fr"], "/en/"), ([], "/en/"),
+            (["es-MX", "en"], "/es/"), (["fr-FR", "es"], "/fr/"), (["en-GB", "es"], "/en/"),
+            (["pt-BR", "es-AR"], "/pt/"), (["de-DE", "fr"], "/de/"), ([], "/en/"),
             (["ES"], "/es/"),
         ]
         runner = (
@@ -448,8 +452,9 @@ class SitioTest(unittest.TestCase):
 
     # ---- 3. hreflang ------------------------------------------------------
     def test_c03_hreflang_absolutos_reciprocos(self):
-        esperado = {"es": self.url("es"), "en": self.url("en"), "x-default": self.url()}
-        for rel in ("index.html", "es/index.html", "en/index.html"):
+        esperado = {i: self.url(i) for i in IDIOMAS}
+        esperado["x-default"] = self.url()
+        for rel in ("index.html",) + tuple("%s/index.html" % i for i in IDIOMAS):
             self.assertEqual(self.doc(rel).alternates(), esperado, rel)
         # reciprocidad: el alternate de un idioma es el canonical de esa pagina
         pags = self.paginas_idioma()
@@ -484,9 +489,10 @@ class SitioTest(unittest.TestCase):
     def test_c06_open_graph(self):
         og = self.sitio_json["og_locale"]
         for i, d in self.paginas_idioma().items():
-            otro = [x for x in IDIOMAS if x != i][0]
             self.assertEqual(d.meta1(property="og:locale"), og[i])
-            self.assertEqual(d.metas(property="og:locale:alternate"), [og[otro]])
+            self.assertEqual(set(d.metas(property="og:locale:alternate")),
+                             {og[x] for x in IDIOMAS if x != i})
+            self.assertEqual(len(d.metas(property="og:locale:alternate")), len(IDIOMAS) - 1)
             self.assertEqual(d.meta1(property="og:title"), d.titulo())
             self.assertEqual(d.meta1(property="og:description"), d.meta1(name="description"))
             self.assertEqual(d.meta1(property="og:url"), self.url(i))
@@ -525,7 +531,7 @@ class SitioTest(unittest.TestCase):
             sa = ld["sameAs"] if isinstance(ld["sameAs"], list) else [ld["sameAs"]]
             self.assertIn("https://github.com/dixi-project/dixi-tower", sa)
             vistos[i] = ld["description"]
-        self.assertNotEqual(vistos["es"], vistos["en"], "description JSON-LD debe estar traducida")
+        self.assertEqual(len(set(vistos.values())), len(IDIOMAS), "description JSON-LD debe estar traducida")
 
     # ---- 8. sitemap y robots ----------------------------------------------
     def test_c08_sitemap_y_robots(self):
@@ -533,9 +539,10 @@ class SitioTest(unittest.TestCase):
         arbol = ET.parse(self.dist / "sitemap.xml").getroot()
         urls = arbol.findall("s:url", ns)
         por_loc = {u.find("s:loc", ns).text: u for u in urls}
-        self.assertTrue({self.url("es"), self.url("en")} <= set(por_loc), "las dos portadas deben estar")
-        esperado = {"es": self.url("es"), "en": self.url("en"), "x-default": self.url()}
-        for loc in (self.url("es"), self.url("en")):
+        self.assertTrue({self.url(i) for i in IDIOMAS} <= set(por_loc), "todas las portadas deben estar")
+        esperado = {i: self.url(i) for i in IDIOMAS}
+        esperado["x-default"] = self.url()
+        for loc in (self.url(i) for i in IDIOMAS):
             links = {l.get("hreflang"): l.get("href") for l in por_loc[loc].findall("x:link", ns)
                      if l.get("rel") == "alternate"}
             self.assertEqual(links, esperado)
@@ -652,22 +659,26 @@ class SitioTest(unittest.TestCase):
     def test_c12_sin_mezcla_de_idiomas(self):
         pags = self.paginas_idioma()
         nodos = {i: set(pags[i].nodos_texto()) for i in IDIOMAS}
-        for t in sorted(nodos["es"] & nodos["en"]):
-            self.assertTrue(permitido_identico(t), "texto identico en es y en no permitido: %r" % t)
+        pares = [(a, b) for a in IDIOMAS for b in IDIOMAS if a < b]
+        for a, b in pares:
+            for t in sorted(nodos[a] & nodos[b]):
+                self.assertTrue(permitido_identico(t), "texto identico en %s y %s no permitido: %r" % (a, b, t))
         completo = {
             i: " ".join(pags[i].nodos_texto() + [pags[i].titulo() or "", pags[i].meta1(name="description") or ""])
             for i in IDIOMAS
         }
         cats = {i: cargar_catalogo(i) for i in IDIOMAS}
         for i in IDIOMAS:
-            otro = [x for x in IDIOMAS if x != i][0]
-            for k, v in cats[i].items():
-                plano = " ".join(v.replace("`", "").split())
-                if len(plano.split()) < 3 or permitido_identico(plano):
+            for otro in IDIOMAS:
+                if otro == i:
                     continue
-                self.assertNotIn(plano, completo[otro], "texto de %s (%s) aparece en la pagina %s" % (i, k, otro))
-                if cats[otro].get(k) == v:
-                    self.fail("la clave %s es identica en es y en: %r" % (k, v))
+                for k, v in cats[i].items():
+                    plano = " ".join(v.replace("`", "").split())
+                    if len(plano.split()) < 3 or permitido_identico(plano):
+                        continue
+                    self.assertNotIn(plano, completo[otro], "texto de %s (%s) aparece en la pagina %s" % (i, k, otro))
+                    if cats[otro].get(k) == v:
+                        self.fail("la clave %s es identica en %s y %s: %r" % (k, i, otro, v))
 
     # ---- 13. reproducibilidad ---------------------------------------------
     def test_c13_build_reproducible(self):
@@ -732,10 +743,9 @@ class SitioTest(unittest.TestCase):
                 if m:
                     vistos[i].add(m.group(1))
                     self.assertTrue((REPO / m.group(1)).exists(), "no existe en el repo: %s" % m.group(1))
-        for ruta in ("docs/manual.es.md", "docs/uso.md"):
-            self.assertIn(ruta, vistos["es"])
-        for ruta in ("docs/manual.md", "docs/usage.md"):
-            self.assertIn(ruta, vistos["en"])
+        for i in IDIOMAS:
+            for ruta in SITIO_JSON["docs"][i].values():
+                self.assertIn(ruta, vistos[i], "/%s/ debe enlazar %s" % (i, ruta))
         for i in IDIOMAS:
             for ruta in ("CHANGELOG.md", "ROADMAP.md", "LICENSE"):
                 self.assertIn(ruta, vistos[i], "/%s/ debe enlazar %s" % (i, ruta))

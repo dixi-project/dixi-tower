@@ -51,22 +51,19 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_sitio import (BUILD, IDIOMAS, NOMBRES_PROPIOS, REPO, SITE, Doc,  # noqa: E402
-                        construir, permitido_identico)
+from test_sitio import (BUILD, IDIOMAS, NOMBRES_PROPIOS, REPO, SITE, SITIO_JSON,  # noqa: E402
+                        Doc, cargar_catalogo, construir, permitido_identico)
 
-PAGINAS = {"es": "es/comparativa/index.html", "en": "en/comparison/index.html"}
-RUTAS = {"es": "/es/comparativa/", "en": "/en/comparison/"}
+_COMP = next(p for p in SITIO_JSON["paginas"] if p["id"] == "comparativa")
+PAGINAS = {i: _COMP["salida"][i] for i in IDIOMAS}
+RUTAS = {i: _COMP["ruta"][i] for i in IDIOMAS}
 VALORES = ("si", "no", "parcial", "desconocido", "texto")
-TEXTO_VALOR = {
-    "es": {"si": "Sí", "parcial": "Parcial", "no": "No", "desconocido": "Sin dato"},
-    "en": {"si": "Yes", "parcial": "Partial", "no": "No", "desconocido": "No data"},
-}
-MESES = {
-    "es": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
-           "septiembre", "octubre", "noviembre", "diciembre"],
-    "en": ["January", "February", "March", "April", "May", "June", "July", "August",
-           "September", "October", "November", "December"],
-}
+TEXTO_VALOR = {i: {k: cargar_catalogo(i)["comparativa.valor." + k]
+                   for k in ("si", "parcial", "no", "desconocido")} for i in IDIOMAS}
+EN_DESARROLLO = {i: cargar_catalogo(i)["comparativa.en_desarrollo"] for i in IDIOMAS}
+_CT = {i: json.loads((SITE / "locales" / ("comparativa.%s.json" % i)).read_text(encoding="utf-8"))
+       for i in IDIOMAS}
+MESES = {i: _CT[i]["meses"] for i in IDIOMAS}
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PRODUCTOS_MINIMOS = ["Dixi Tower", "Orca", "Conductor", "Paradev", "Claude Squad", "dmux",
                      "Nimbalyst", "Vibe Kanban", "Parallel Code", "Claude Code", "Codex",
@@ -91,9 +88,8 @@ def iso_valida(texto):
 
 def fecha_legible(idioma, iso):
     y, m, d = (int(x) for x in iso.split("-"))
-    if idioma == "es":
-        return "%d de %s de %d" % (d, MESES["es"][m - 1], y)
-    return "%s %d, %d" % (MESES["en"][m - 1], d, y)
+    return (_CT[idioma]["formato_fecha"].replace("{d}", str(d))
+            .replace("{mes}", MESES[idioma][m - 1]).replace("{y}", str(y)))
 
 
 def cadenas(valor):
@@ -260,8 +256,7 @@ class ComparativaTest(unittest.TestCase):
                 td = next((n for n in fila.buscar("td") if n.attrs.get("data-criterio") == c), None)
                 self.assertIsNotNone(td, "%s/%s" % (i, c))
                 self.assertEqual(td.attrs.get("data-estado"), "en_desarrollo")
-                patron = r"en desarrollo" if i == "es" else r"in development"
-                self.assertRegex(visible(td), "(?i)" + patron, "%s: insignia visible en %s" % (i, c))
+                self.assertRegex(visible(td), "(?i)" + re.escape(EN_DESARROLLO[i]), "%s: insignia visible en %s" % (i, c))
             for p, c, cel in self.celdas(d):
                 if cel.get("estado") != "en_desarrollo":
                     td = next(n for n in doc.uno("tr", data_producto=p["id"]).buscar("td")
@@ -271,9 +266,10 @@ class ComparativaTest(unittest.TestCase):
     # ---- catalogos de la comparativa --------------------------------------------
     def test_c23_textos_mismas_claves_sin_vacios(self):
         es, en = self.textos("es"), self.textos("en")
-        self.assertEqual(sorted(claves(es)), sorted(claves(en)),
-                         "comparativa.es.json y comparativa.en.json deben tener las mismas claves")
-        for nombre, t in (("es", es), ("en", en)):
+        for i in IDIOMAS:
+            self.assertEqual(sorted(claves(self.textos(i))), sorted(claves(en)),
+                             "comparativa.%s.json y comparativa.en.json deben tener las mismas claves" % i)
+        for nombre, t in ((i, self.textos(i)) for i in IDIOMAS):
             for k in ("criterios", "notas", "productos", "metodologia", "aviso", "correcciones",
                       "fortalezas", "limitaciones", "para_quien"):
                 self.assertIn(k, t, "%s: falta %s" % (nombre, k))
@@ -281,7 +277,7 @@ class ComparativaTest(unittest.TestCase):
             todas = cadenas(t)
             self.assertTrue(all(s.strip() for s in todas), "%s: cadena vacia" % nombre)
         d = self.datos()
-        for t in (es, en):
+        for t in (self.textos(i) for i in IDIOMAS):
             for c in d["criterios"]:
                 self.assertTrue(t["criterios"][c]["nombre"].strip(), c)
                 self.assertTrue(t["criterios"][c]["ayuda"].strip(), c)
@@ -292,13 +288,16 @@ class ComparativaTest(unittest.TestCase):
                 self.assertIn("." in k and tuple(k.split(".", 1)), pares, "nota %s sin celda" % k)
 
     def test_c23_textos_traducidos_no_identicos(self):
-        es, en = self.textos("es"), self.textos("en")
+        en = self.textos("en")
         extra = self._propios()
-        pares = list(zip(cadenas(es), cadenas(en)))
-        self.assertTrue(pares)
-        for a, b in pares:
-            if a == b:
-                self.assertTrue(self._identico_ok(a, extra), "texto igual en es y en: %r" % a)
+        for i in IDIOMAS:
+            if i == "en":
+                continue
+            pares = list(zip(cadenas(self.textos(i)), cadenas(en)))
+            self.assertTrue(pares)
+            for a, b in pares:
+                if a == b:
+                    self.assertTrue(self._identico_ok(a, extra), "texto igual en %s y en: %r" % (i, a))
 
     def _propios(self):
         d = self.datos()
@@ -446,7 +445,8 @@ class ComparativaTest(unittest.TestCase):
 
     # ---- criterio 26: i18n / SEO / calidad ---------------------------------------
     def test_c26_hreflang_canonical_reciprocos(self):
-        esperado = {"es": self.url("es"), "en": self.url("en"), "x-default": self.url("en")}
+        esperado = {i: self.url(i) for i in IDIOMAS}
+        esperado["x-default"] = self.url("en")
         for i in IDIOMAS:
             d = self.pag(i)
             self.assertEqual(d.alternates(), esperado, i)
@@ -479,9 +479,10 @@ class ComparativaTest(unittest.TestCase):
         og = self.sitio_json["og_locale"]
         for i in IDIOMAS:
             d = self.pag(i)
-            otro = [x for x in IDIOMAS if x != i][0]
             self.assertEqual(d.meta1(property="og:locale"), og[i])
-            self.assertEqual(d.metas(property="og:locale:alternate"), [og[otro]])
+            self.assertEqual(set(d.metas(property="og:locale:alternate")),
+                             {og[x] for x in IDIOMAS if x != i})
+            self.assertEqual(len(d.metas(property="og:locale:alternate")), len(IDIOMAS) - 1)
             self.assertEqual(d.meta1(property="og:title"), d.titulo())
             self.assertEqual(d.meta1(property="og:description"), d.meta1(name="description"))
             self.assertEqual(d.meta1(property="og:url"), self.url(i))
@@ -524,7 +525,9 @@ class ComparativaTest(unittest.TestCase):
             self.assertIn(self.url(i), por_loc, "sitemap sin %s" % self.url(i))
             links = {l.get("hreflang"): l.get("href") for l in por_loc[self.url(i)].findall("x:link", ns)
                      if l.get("rel") == "alternate"}
-            self.assertEqual(links, {"es": self.url("es"), "en": self.url("en"), "x-default": self.url("en")})
+            esperado = {x: self.url(x) for x in IDIOMAS}
+            esperado["x-default"] = self.url("en")
+            self.assertEqual(links, esperado)
             self.assertIsNone(por_loc[self.url(i)].find("s:lastmod", ns))
 
     def test_c26_enlace_desde_inicio_y_selector_equivalente(self):
@@ -546,16 +549,21 @@ class ComparativaTest(unittest.TestCase):
     def test_c26_sin_mezcla_de_idiomas(self):
         extra = self._propios()
         nodos = {i: set(self.pag(i).nodos_texto()) for i in IDIOMAS}
-        for t in sorted(nodos["es"] & nodos["en"]):
-            self.assertTrue(self._identico_ok(t, extra), "texto identico en es y en: %r" % t)
+        for a in IDIOMAS:
+            for b in IDIOMAS:
+                if a < b:
+                    for t in sorted(nodos[a] & nodos[b]):
+                        self.assertTrue(self._identico_ok(t, extra), "texto identico en %s y %s: %r" % (a, b, t))
         for i in IDIOMAS:
-            otro = [x for x in IDIOMAS if x != i][0]
-            completo = " ".join(self.pag(otro).nodos_texto())
-            for s in cadenas(self.textos(i)):
-                p = plano(s)
-                if len(p.split()) < 3 or self._identico_ok(p, extra):
+            for otro in IDIOMAS:
+                if otro == i:
                     continue
-                self.assertNotIn(p, completo, "texto de %s aparece en la pagina %s" % (i, otro))
+                completo = " ".join(self.pag(otro).nodos_texto())
+                for s in cadenas(self.textos(i)):
+                    p = plano(s)
+                    if len(p.split()) < 3 or self._identico_ok(p, extra):
+                        continue
+                    self.assertNotIn(p, completo, "texto de %s aparece en la pagina %s" % (i, otro))
 
     def test_c26_calidad_html_y_pesos(self):
         for i in IDIOMAS:
