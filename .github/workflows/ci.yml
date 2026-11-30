@@ -73,6 +73,8 @@ jobs:
         run: python3 -m unittest tests/idiomas_catalogos.py
       - name: Panel en 5 idiomas (rutas, hreflang, selector compacto y redirección de la raíz)
         run: tests/panel-idiomas.sh
+      - name: Autorrevisión del panel (ruta de salud, registro y vigilante)
+        run: tests/salud.sh
       - name: Aviso de conexión del panel (un fallo suelto no alarma)
         run: tests/aviso-conexion.sh
       - name: Construir el paquete

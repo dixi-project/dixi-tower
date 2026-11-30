@@ -316,7 +316,9 @@ with open(ruta, "wb") as fh:
         "ThrottleInterval": 5,
         # launchd arranca con un PATH mínimo: se fija el de esta sesión para que
         # el panel y los agentes que lance encuentren tmux, git, gh y claude.
-        "EnvironmentVariables": {"PATH": path, "DIXI_AGENTES_HOME": home_ag, "DIXI_AGENTES_PUERTO": puerto},
+        # DIXI_TOWER_SUPERVISED: launchd lo relanza, así que el vigilante puede terminarlo si se cuelga.
+        "EnvironmentVariables": {"PATH": path, "DIXI_AGENTES_HOME": home_ag, "DIXI_AGENTES_PUERTO": puerto,
+                                 "DIXI_TOWER_SUPERVISED": "1"},
         "StandardOutPath": f"{home_ag}/panel.log",
         "StandardErrorPath": f"{home_ag}/panel.log",
     }, fh)
@@ -396,7 +398,7 @@ ExecStart={q(python)} {q(carpeta + "/panel.py")} {puerto}
 WorkingDirectory={carpeta}
 # systemd arranca con un PATH mínimo: se fija el de esta sesión para que el panel
 # y los agentes que lance encuentren tmux, git, gh y el motor.
-Environment={q("PATH=" + path)} {q("DIXI_AGENTES_HOME=" + home_ag)} {q("DIXI_AGENTES_PUERTO=" + puerto)} {q("DIXI_PROYECTOS_DIR=" + proyectos)}
+Environment={q("PATH=" + path)} {q("DIXI_AGENTES_HOME=" + home_ag)} {q("DIXI_AGENTES_PUERTO=" + puerto)} {q("DIXI_PROYECTOS_DIR=" + proyectos)} DIXI_TOWER_SUPERVISED=1
 Restart=always
 RestartSec=5
 # Los agentes viven en tmux, que el panel arranca: al reiniciar o detener el panel

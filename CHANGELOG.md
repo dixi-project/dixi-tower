@@ -8,6 +8,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Autorrevisión del panel. Un vigilante interno consulta al propio panel cada 30 s; si deja de responder tres veces seguidas y corre como servicio (launchd o systemd), lo termina para que el servicio lo relance. Sin servicio solo lo anota. No reinicia en los dos primeros minutos tras arrancar y se apaga con `DIXI_TOWER_WATCHDOG=0`. Las instalaciones de Linux anteriores deben repetir `dixi-tower servicio instalar` para activarlo; en macOS se activa solo.
+- `GET /api/salud`: versión, pid, tiempo encendido y si hay servicio que lo relance.
+- `panel.log` registra cada arranque (fecha, versión, puerto y pid), el motivo si no pudo abrir el puerto y lo que haga el vigilante. Antes quedaba vacío.
+- `dixi-tower doctor` muestra la versión que corre el panel, cuánto lleva encendido y si la autorrevisión está activa.
 - Sitio público en cinco idiomas: se suman `/pt/` (portugués de Brasil), `/fr/` y `/de/`, con comparativa en `/pt/comparativo/`, `/fr/comparatif/` y `/de/vergleich/`. Cada página lleva `hreflang` recíproco con `x-default`, `og:locale` con sus cuatro alternos y un selector compacto sin JavaScript (`<details data-selector-idioma>`) que enlaza a la misma página en cada idioma; la raíz detecta los cinco. Cada idioma tiene su propia captura de la portada, con el panel en ese idioma y datos de ejemplo, y los manuales enlazados siguen en inglés (con la etiqueta «en inglés» traducida). El HTML ya no escapa el apóstrofo, para que las páginas en francés quepan en 60 KB.
 
 ### Cambiado
