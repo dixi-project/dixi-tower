@@ -8,7 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
-- Sitio público en cinco idiomas: se suman `/pt/` (portugués de Brasil), `/fr/` y `/de/`, con comparativa en `/pt/comparativo/`, `/fr/comparatif/` y `/de/vergleich/`. Cada página lleva `hreflang` recíproco con `x-default`, `og:locale` con sus cuatro alternos y un selector compacto sin JavaScript (`<details data-selector-idioma>`) que enlaza a la misma página en cada idioma; la raíz detecta los cinco. Las capturas reutilizan las imágenes en inglés con el texto alternativo traducido, y los manuales enlazados siguen en inglés (con la etiqueta «en inglés» traducida). El HTML ya no escapa el apóstrofo, para que las páginas en francés quepan en 60 KB.
+- Sitio público en cinco idiomas: se suman `/pt/` (portugués de Brasil), `/fr/` y `/de/`, con comparativa en `/pt/comparativo/`, `/fr/comparatif/` y `/de/vergleich/`. Cada página lleva `hreflang` recíproco con `x-default`, `og:locale` con sus cuatro alternos y un selector compacto sin JavaScript (`<details data-selector-idioma>`) que enlaza a la misma página en cada idioma; la raíz detecta los cinco. Cada idioma tiene su propia captura de la portada, con el panel en ese idioma y datos de ejemplo, y los manuales enlazados siguen en inglés (con la etiqueta «en inglés» traducida). El HTML ya no escapa el apóstrofo, para que las páginas en francés quepan en 60 KB.
 
 ### Cambiado
 
