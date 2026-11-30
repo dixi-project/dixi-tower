@@ -66,10 +66,10 @@ El filtro quita los avisos informativos sobre la CSP: vnu no calcula los hashes 
 
 ## Regenerar las imágenes
 
-`assets/img/` guarda derivados de `docs/img/{es,en}-needs-you.jpg` (1512 px de ancho) reducidos a 1200 px, en WebP y JPG:
+`assets/img/` guarda derivados de `docs/img/{es,en,pt,fr,de}-needs-you.jpg` (1512 px de ancho; las de pt/fr/de solo las usa el sitio, porque los manuales están en es/en) reducidos a 1200 px, en WebP y JPG:
 
 ```sh
-for l in es en; do
+for l in es en pt fr de; do
   cwebp -quiet -q 80 -resize 1200 0 docs/img/$l-needs-you.jpg -o site/assets/img/$l-needs-you-1200.webp
   sips -s format jpeg -s formatOptions 72 --resampleWidth 1200 docs/img/$l-needs-you.jpg --out site/assets/img/$l-needs-you-1200.jpg
 done
