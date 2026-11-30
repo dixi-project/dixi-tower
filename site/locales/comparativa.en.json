@@ -47,7 +47,7 @@
     "dixi-tower.revision_diffs": "Shows each agent's commits and uncommitted files; the diff is reviewed in the pull request.",
     "dixi-tower.issues": "It does not integrate with GitHub Issues, Linear or Jira. With a tasks/TASKS.md in sys_task format, it moves the cards through each task's branch.",
     "dixi-tower.gobierno": "Three autonomy levels and its own barrier with Claude Code: the agent does not merge, ship to production, publish to the base branch or read secrets. With Codex, the barrier is its sandbox; with your own engines, none.",
-    "dixi-tower.terminal": "Not yet in the latest version published on PyPI: to try it, install from GitHub. Commands the agent proposes only run after you confirm them.",
+    "dixi-tower.terminal": "Available since version 0.3.0 on PyPI. Commands the agent proposes only run after you confirm them.",
     "dixi-tower.remoto_movil": "Local only today: the panel must not be exposed to the network. Mobile apps are on the ROADMAP.",
     "dixi-tower.gratuito": "The software is free; the engine (Claude Code, Codex) uses your subscription, which you pay for separately.",
     "orca.sandbox": "Optional cloud VM per worktree.",
@@ -99,7 +99,7 @@
   },
   "productos": {
     "dixi-tower": {
-      "resumen": "A local control tower: it launches terminal agents in tmux, each in its own worktree and branch, and shows them in a web panel on 127.0.0.1. It is alpha. The per-agent terminal, launching in any folder and tabbed settings are in development and not yet in the latest PyPI release."
+      "resumen": "A local control tower: it launches terminal agents in tmux, each in its own worktree and branch, and shows them in a web panel on 127.0.0.1. It is alpha. The per-agent terminal, launching in any folder and tabbed settings arrived in version 0.3.0 on PyPI."
     },
     "orca": {
       "resumen": "Desktop (macOS, Windows, Linux) and mobile (iOS, Android) app for any terminal agent: isolated worktrees, diffs with comments and GitHub and Linear tasks."
@@ -158,7 +158,7 @@
     "Every fact comes from a primary source (the product's official website, repository, documentation or changelog), retrieved on the date shown next to it.",
     "“Yes” means the source documents it; “Partial”, that it covers it with limits explained in the note; “No”, that the source we checked does not mention it; “No data”, that we could not confirm it and do not assume it.",
     "We chose a few criteria that are comparable and verifiable. We leave out popularity metrics and prices, which change daily.",
-    "Dixi Tower features that are not yet in the latest version published on PyPI carry the “in development” label: to try them you need to install from GitHub."
+    "If a Dixi Tower feature is not yet published on PyPI, it is marked “in development”: to try it you need to install from GitHub."
   ],
   "correcciones": "Is a fact wrong or out of date? Open an issue with the source and we will review it.",
   "fortalezas": [

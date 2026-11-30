@@ -104,17 +104,17 @@
     },
     "idioma": {
       "titulo": "En cinq langues",
-      "texto": "Le panneau, les commandes et l'aide s'affichent en français, espagnol, anglais, portugais ou allemand : la langue de ton système, ou celle que tu fixes avec DIXI_TOWER_LANG. Les règles de l'agent restent en anglais."
+      "texto": "Le panneau s'affiche en français, espagnol, anglais, portugais ou allemand : la langue de ton système, ou celle que tu fixes avec DIXI_TOWER_LANG. L'aide du CLI est en espagnol ou en anglais. Les règles de l'agent restent en anglais."
     },
     "comparar_texto": "Si tu connais déjà d'autres outils pour orchestrer des agents :",
     "comparar_enlace": "consulte le comparatif, avec sources et dates",
     "auto": {
       "titulo": "Auto-continuer, seulement si tu veux",
-      "texto": "Désactivé par défaut. Si l'agent termine son tour avec [[dixi:sigo]], la tour colle un « continue » après une attente que tu peux annuler, jusqu'à un maximum. Jamais face à une question, une demande de permission ou une limite d'usage."
+      "texto": "Désactivé par défaut. Si l'agent termine son tour avec [[dixi:sigo]], la tour colle un « continue » après une attente que tu peux annuler, jusqu'à un maximum. Seulement avec Claude Code et Codex. Jamais face à une question, une demande de permission ou une limite d'usage."
     },
     "relevo": {
       "titulo": "Ce que tu exécutes revient à l'agent",
-      "texto": "Quand les commandes de ton terminal se terminent, le panneau raconte à l'agent ce qui a tourné et comment ça s'est passé, pour qu'il ne les repropose pas et vérifie qu'elles ont marché. Tu choisis : avec la sortie, seulement ce qui a tourné, ou sans prévenir."
+      "texto": "Quand les commandes que l'agent a proposées et que tu lances depuis le panneau se terminent, celui-ci indique à l'agent ce qui a tourné et comment ça s'est passé, pour qu'il ne les repropose pas et vérifie qu'elles ont marché. Ce que tu tapes à la main n'est pas relayé. Tu choisis : avec la sortie, seulement ce qui a tourné, ou sans prévenir."
     },
     "modelo": {
       "titulo": "Modèle par agent et liste compacte",

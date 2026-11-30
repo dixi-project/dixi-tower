@@ -104,17 +104,17 @@
     },
     "idioma": {
       "titulo": "In five languages",
-      "texto": "The panel, the commands and the help come out in English, Spanish, Portuguese, French or German: your system language, or the one you set with DIXI_TOWER_LANG. The agent rules are in Spanish or English."
+      "texto": "The panel comes out in English, Spanish, Portuguese, French or German: your system language, or the one you set with DIXI_TOWER_LANG. The CLI help is in English or Spanish. The agent rules are in Spanish or English."
     },
     "comparar_texto": "If you already know other tools for orchestrating agents:",
     "comparar_enlace": "see the comparison, with sources and dates",
     "auto": {
       "titulo": "Auto-continue, only if you want it",
-      "texto": "Off by default. If the agent ends its turn with [[dixi:sigo]], the tower pastes a \"continue\" after a wait you can cancel, up to a maximum. It never does so on a question, a permission prompt or a usage limit."
+      "texto": "Off by default. If the agent ends its turn with [[dixi:sigo]], the tower pastes a \"continue\" after a wait you can cancel, up to a maximum. Only with Claude Code and Codex. It never does so on a question, a permission prompt or a usage limit."
     },
     "relevo": {
       "titulo": "What you run goes back to the agent",
-      "texto": "When the commands in your terminal finish, the panel tells the agent what ran and how it went, so it does not propose them again and can check they worked. You choose: with the output, only what ran, or no notice."
+      "texto": "When the commands the agent proposed and you run from the panel finish, the panel tells the agent what ran and how it went, so it does not propose them again and can check they worked. What you type by hand is not relayed. You choose: with the output, only what ran, or no notice."
     },
     "modelo": {
       "titulo": "Model per agent and a compact list",

@@ -31,8 +31,8 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 - **Archivos y rutas en el mensaje**: arrastra o pega archivos e imágenes, o elige una carpeta, y su ruta se inserta para el agente.
 - **Una terminal por agente**: abre una terminal en la carpeta de trabajo del agente y ejecuta los comandos que propone, solo después de que los marques y confirmes.
 - **Terminal en un panel lateral**: la terminal de cada agente va en un panel que redimensionas arrastrando su borde, con **A−**/**A+** para el tamaño de la letra.
-- **Relevo al agente**: lo que ejecutas en esa terminal vuelve al agente (qué se ejecutó y, si quieres, la salida), para que no repita los comandos; se configura en Configuración.
-- **Auto-continuar** (apagado por defecto): si el agente cierra su turno con `[[dixi:sigo]]`, la torre le envía un «continúa» tras una espera que puedes cancelar, hasta un máximo.
+- **Relevo al agente**: lo que ejecutas desde el panel de los comandos que propuso el agente vuelve al agente (qué se ejecutó y, si quieres, la salida), para que no los repita; lo que tecleas a mano no se releva; se configura en Configuración.
+- **Auto-continuar** (apagado por defecto): si el agente cierra su turno con `[[dixi:sigo]]`, la torre le envía un «continúa» tras una espera que puedes cancelar, hasta un máximo. Solo con Claude Code y Codex, no con motores propios.
 - **Modelo por agente y lista compacta**: cada agente muestra su modelo (`Claude Code · Opus 5.5`) y la lista usa dos líneas por agente (o la densidad **Cómoda**).
 - **Dictado**: mantén presionada la barra espaciadora para hablar en vez de escribir (usa el reconocimiento de voz del navegador).
 - **Ajustes por agente**: motor, nivel de autonomía (supervisada, equilibrada o autónoma), subagentes permitidos y cuántos, y límites de uso de la cuenta.
@@ -72,7 +72,7 @@ Abre el panel y pulsa **＋ Nuevo agente**. Elige un repositorio de tu carpeta d
 
 > **Paso a paso, con capturas:** el [manual de operación](docs/manual.es.md) cubre la instalación, la configuración y el uso diario.
 
-Ejecuta `dixi-tower` sin argumentos para ver todos los comandos. La interfaz del panel está en español, inglés, portugués de Brasil, francés y alemán (selector en el pie; o `DIXI_TOWER_LANG=es|en|pt|fr|de`). El CLI y sus mensajes están en español e inglés, y el resto de idiomas recurre al inglés.
+Ejecuta `dixi-tower` sin argumentos para ver todos los comandos. La interfaz del panel está en español, inglés, portugués de Brasil, francés y alemán (selector en el pie; o `DIXI_TOWER_LANG=es|en|pt|fr|de`). La ayuda del CLI (`dixi-tower` sin argumentos) está en español e inglés (en inglés para los demás idiomas); sus mensajes también en portugués, francés y alemán, con respaldo a inglés; lo que va dirigido al agente, en inglés.
 
 ## Cómo funciona
 

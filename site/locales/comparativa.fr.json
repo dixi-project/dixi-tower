@@ -47,7 +47,7 @@
     "dixi-tower.revision_diffs": "Affiche les commits et les fichiers non commités de chaque agent ; le diff se relit dans la pull request.",
     "dixi-tower.issues": "Ne s'intègre pas à GitHub Issues, Linear ni Jira. Avec un tasks/TASKS.md au format sys_task, il déplace les cartes selon la branche de chaque tâche.",
     "dixi-tower.gobierno": "Trois niveaux d'autonomie et un garde-fou propre avec Claude Code : l'agent ne fusionne pas, ne déploie pas en production, ne publie pas sur la branche de base et ne lit pas les secrets. Avec Codex, le garde-fou est son sandbox ; avec des moteurs personnalisés, aucun.",
-    "dixi-tower.terminal": "Pas encore dans la dernière version publiée sur PyPI : pour l'essayer, installe depuis GitHub. Les commandes que l'agent propose ne s'exécutent qu'après ta confirmation.",
+    "dixi-tower.terminal": "Disponible depuis la version 0.3.0 sur PyPI. Les commandes que l'agent propose ne s'exécutent qu'après ta confirmation.",
     "dixi-tower.remoto_movil": "Uniquement local aujourd'hui : le panneau ne doit pas être exposé au réseau. Les applis mobiles figurent dans la ROADMAP.",
     "dixi-tower.gratuito": "Le logiciel est gratuit ; le moteur (Claude Code, Codex) utilise ton abonnement, que tu paies à part.",
     "orca.sandbox": "VM cloud en option par worktree.",
@@ -99,7 +99,7 @@
   },
   "productos": {
     "dixi-tower": {
-      "resumen": "Une tour de contrôle locale : elle lance des agents de terminal dans tmux, chacun dans son worktree et sa branche, et les affiche dans un panneau web sur 127.0.0.1. Elle est en alpha. Le terminal par agent, le lancement depuis n'importe quel dossier et les réglages par onglets sont en développement et pas encore dans la dernière version PyPI."
+      "resumen": "Une tour de contrôle locale : elle lance des agents de terminal dans tmux, chacun dans son worktree et sa branche, et les affiche dans un panneau web sur 127.0.0.1. Elle est en alpha. Le terminal par agent, le lancement depuis n'importe quel dossier et les réglages par onglets sont arrivés dans la version 0.3.0 sur PyPI."
     },
     "orca": {
       "resumen": "Appli de bureau (macOS, Windows, Linux) et mobile (iOS, Android) pour tout agent de terminal : worktrees isolés, diffs avec commentaires et tâches GitHub et Linear."
@@ -158,7 +158,7 @@
     "Chaque fait provient d'une source primaire (site officiel du produit, dépôt, documentation ou changelog), consultée à la date indiquée à côté.",
     "« Oui » signifie que la source le documente ; « Partiel », qu'elle le couvre avec des limites expliquées dans la note ; « Non », que la source consultée ne le mentionne pas ; « Sans données », que nous n'avons pas pu le confirmer et ne le supposons pas.",
     "Nous avons retenu quelques critères comparables et vérifiables. Nous laissons de côté les mesures de popularité et les prix, qui changent tous les jours.",
-    "Les fonctions de Dixi Tower qui ne sont pas encore dans la dernière version publiée sur PyPI portent l'étiquette « en développement » : pour les essayer, il faut installer depuis GitHub."
+    "Si une fonction de Dixi Tower n'est pas encore publiée sur PyPI, elle porte l'étiquette « en développement » : pour l'essayer, il faut installer depuis GitHub."
   ],
   "correcciones": "Un fait est faux ou périmé ? Ouvre une issue avec la source et nous la vérifierons.",
   "fortalezas": [

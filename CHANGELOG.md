@@ -16,7 +16,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Documentación
 
-- README y guías de uso al día con 0.3.0: auto-continuar, relevo al agente, terminal lateral, modelo por agente, panel en cinco idiomas (el CLI sigue en español e inglés), y las tarjetas del sitio de relevo, auto-continuar y modelo por agente en los cinco idiomas.
+- README y guías de uso al día con 0.3.0: auto-continuar, relevo al agente, terminal lateral, modelo por agente, panel en cinco idiomas (la ayuda del CLI sigue en español e inglés; sus mensajes también en pt/fr/de, con respaldo a inglés), y las tarjetas del sitio de relevo, auto-continuar y modelo por agente en los cinco idiomas.
 
 ## [0.3.0] — 2026-11-29
 
