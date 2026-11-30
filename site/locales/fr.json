@@ -80,7 +80,7 @@
     },
     "reglas": {
       "titulo": "Règles injectées, ton dépôt intact",
-      "texto": "Permissions, hooks et règles de l'agent sont transmis de l'extérieur à l'ouverture de la session. Les règles ne sont jamais écrites dans ton dépôt. La seule exception est l'initialisation de git dans un dossier qui ne l'utilise pas, et seulement avec ton accord (une fonction en développement)."
+      "texto": "Permissions, hooks et règles de l'agent sont transmis de l'extérieur à l'ouverture de la session. Les règles ne sont jamais écrites dans ton dépôt. La seule exception est l'initialisation de git dans un dossier qui ne l'utilise pas, et seulement avec ton accord."
     },
     "tareas": {
       "titulo": "Tableau de tâches en option",
@@ -88,7 +88,7 @@
     },
     "terminal": {
       "titulo": "Un terminal par agent, et des commandes proposées",
-      "texto": "Ouvre un terminal dédié dans le dossier de travail de l'agent. Le panneau repère les commandes que l'agent propose, les affiche telles quelles avec un avertissement quand elles sont risquées, et ne les envoie au terminal qu'après que tu les as cochées et confirmées."
+      "texto": "Ouvre un terminal dédié dans le dossier de travail de l'agent. Le panneau repère les commandes que l'agent propose, les affiche telles quelles avec un avertissement quand elles sont risquées, et ne les envoie au terminal qu'après que tu les as cochées et confirmées. Le terminal vit dans un panneau latéral redimensionnable, avec A−/A+ pour la taille de la police."
     },
     "carpeta": {
       "titulo": "Lance depuis n'importe quel dossier",
@@ -104,10 +104,22 @@
     },
     "idioma": {
       "titulo": "En cinq langues",
-      "texto": "Le panneau, les commandes et l'aide s'affichent en français, espagnol, anglais, portugais ou allemand : la langue de ton système, ou celle que tu fixes avec DIXI_TOWER_LANG. Les règles de l'agent restent en anglais."
+      "texto": "Le panneau s'affiche en français, espagnol, anglais, portugais ou allemand : la langue de ton système, ou celle que tu fixes avec DIXI_TOWER_LANG. L'aide du CLI est en espagnol ou en anglais. Les règles de l'agent restent en anglais."
     },
     "comparar_texto": "Si tu connais déjà d'autres outils pour orchestrer des agents :",
-    "comparar_enlace": "consulte le comparatif, avec sources et dates"
+    "comparar_enlace": "consulte le comparatif, avec sources et dates",
+    "auto": {
+      "titulo": "Auto-continuer, seulement si tu veux",
+      "texto": "Désactivé par défaut. Si l'agent termine son tour avec [[dixi:sigo]], la tour colle un « continue » après une attente que tu peux annuler, jusqu'à un maximum. Seulement avec Claude Code et Codex. Jamais face à une question, une demande de permission ou une limite d'usage."
+    },
+    "relevo": {
+      "titulo": "Ce que tu exécutes revient à l'agent",
+      "texto": "Quand les commandes que l'agent a proposées et que tu lances depuis le panneau se terminent, celui-ci indique à l'agent ce qui a tourné et comment ça s'est passé, pour qu'il ne les repropose pas et vérifie qu'elles ont marché. Ce que tu tapes à la main n'est pas relayé. Tu choisis : avec la sortie, seulement ce qui a tourné, ou sans prévenir."
+    },
+    "modelo": {
+      "titulo": "Modèle par agent et liste compacte",
+      "texto": "Chaque agent affiche son modèle (par exemple, Claude Code · Opus 5.5) dans la liste et sur sa fiche. La liste est compacte par défaut, deux lignes par agent, et tu peux passer à confortable."
+    }
   },
   "seguridad": {
     "titulo": "Sécurité : l'autonomie en laisse courte",

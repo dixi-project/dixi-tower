@@ -80,7 +80,7 @@
     },
     "reglas": {
       "titulo": "Rules injected, your repo untouched",
-      "texto": "Permissions, hooks and agent rules are passed in from outside when the session opens. Rules are never written into your repository. The only exception is initializing git in a folder that does not use it, and only with your consent (a feature under development)."
+      "texto": "Permissions, hooks and agent rules are passed in from outside when the session opens. Rules are never written into your repository. The only exception is initializing git in a folder that does not use it, and only with your consent."
     },
     "tareas": {
       "titulo": "Optional task board integration",
@@ -88,7 +88,7 @@
     },
     "terminal": {
       "titulo": "A terminal per agent, and proposed commands",
-      "texto": "Open a terminal of its own in the agent's working folder. The panel spots the commands the agent proposes, shows them verbatim with a warning when they are risky, and sends them to the terminal only after you tick and confirm them."
+      "texto": "Open a terminal of its own in the agent's working folder. The panel spots the commands the agent proposes, shows them verbatim with a warning when they are risky, and sends them to the terminal only after you tick and confirm them. The terminal lives in a side panel you can resize, with A−/A+ for its font size."
     },
     "carpeta": {
       "titulo": "Launch in any folder",
@@ -104,10 +104,22 @@
     },
     "idioma": {
       "titulo": "In five languages",
-      "texto": "The panel, the commands and the help come out in English, Spanish, Portuguese, French or German: your system language, or the one you set with DIXI_TOWER_LANG. The agent rules are in Spanish or English."
+      "texto": "The panel comes out in English, Spanish, Portuguese, French or German: your system language, or the one you set with DIXI_TOWER_LANG. The CLI help is in English or Spanish. The agent rules are in Spanish or English."
     },
     "comparar_texto": "If you already know other tools for orchestrating agents:",
-    "comparar_enlace": "see the comparison, with sources and dates"
+    "comparar_enlace": "see the comparison, with sources and dates",
+    "auto": {
+      "titulo": "Auto-continue, only if you want it",
+      "texto": "Off by default. If the agent ends its turn with [[dixi:sigo]], the tower pastes a \"continue\" after a wait you can cancel, up to a maximum. Only with Claude Code and Codex. It never does so on a question, a permission prompt or a usage limit."
+    },
+    "relevo": {
+      "titulo": "What you run goes back to the agent",
+      "texto": "When the commands the agent proposed and you run from the panel finish, the panel tells the agent what ran and how it went, so it does not propose them again and can check they worked. What you type by hand is not relayed. You choose: with the output, only what ran, or no notice."
+    },
+    "modelo": {
+      "titulo": "Model per agent and a compact list",
+      "texto": "Each agent shows its model (for example, Claude Code · Opus 5.5) in the list and on its card. The list is compact by default, two lines per agent, and you can switch it to comfortable."
+    }
   },
   "seguridad": {
     "titulo": "Security: autonomy on a short leash",

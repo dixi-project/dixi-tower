@@ -105,8 +105,9 @@ What to expect with Codex:
 | `hooks/codex-notify.py` | End of a Codex turn: updates its state and notifies you |
 | `comandos.json` | Each engine's own commands, for autocomplete |
 | `hooks/guardia.py` | Blocks merge, pushing to the base branch, force push, deploys, writes to AWS and reading secrets |
-| `panel.py` | Web panel: reads the state files, git and tmux; texts in `locales/` |
-| `mensajes.py` | Messages of the launcher in English and Spanish |
+| `panel.py` | Web panel: reads the state files, git and tmux; texts in `locales/` (es, en, pt, fr, de) |
+| `mensajes.py` | Messages of the launcher in English and Spanish, with `locales/mensajes.{pt,fr,de}.json` layers that fall back to English |
+| `auto.py`, `relevo.py`, `shell.py`, `propuestos.py` | Auto-continue on `[[dixi:sigo]]`, relay to the agent after the terminal, a terminal per agent and proposed commands |
 | `tareas.py`, `estado.py`, `ocupado.py` | Reading `tasks/TASKS.md`, the status table and in-use worktree checks |
 
 ## Your own engines

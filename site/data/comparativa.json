@@ -1,5 +1,5 @@
 {
-  "verificado": "2026-11-28",
+  "verificado": "2026-11-29",
   "criterios": ["licencia", "plataformas", "multi_motor", "sandbox", "revision_diffs", "issues", "gobierno", "terminal", "remoto_movil", "gratuito"],
   "productos": [
     {"id": "dixi-tower", "nombre": "Dixi Tower", "web": "https://dixi-tower.dixi-project.com", "repo": "https://github.com/dixi-project/dixi-tower",
@@ -11,7 +11,7 @@
        "revision_diffs": {"v": "no", "fuentes": ["dt-readme", "dt-manual"]},
        "issues": {"v": "no", "fuentes": ["dt-readme", "dt-uso"]},
        "gobierno": {"v": "si", "fuentes": ["dt-uso", "dt-roadmap"]},
-       "terminal": {"v": "si", "estado": "en_desarrollo", "fuentes": ["dt-changelog"]},
+       "terminal": {"v": "si", "fuentes": ["dt-changelog"]},
        "remoto_movil": {"v": "no", "fuentes": ["dt-readme", "dt-uso"]},
        "gratuito": {"v": "si", "fuentes": ["dt-readme", "dt-license"]}
      }},

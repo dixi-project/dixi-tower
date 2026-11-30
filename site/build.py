@@ -478,6 +478,10 @@ class Sitio:
             "webp": "/%s.webp" % captura["archivo"], "jpg": "/%s.jpg" % captura["archivo"],
             "ancho": str(captura["ancho"]), "alto": str(captura["alto"])}).rstrip()
         ctx["tarjetas"] = self.tarjetas(idioma)
+        sin_publicar = any(f["estado"] == "sin_publicar"
+                           for f in leer_json(SITIO / "data" / "funciones.json")["funciones"])
+        ctx["bloque_desarrollo"] = self.render("parciales/desarrollo.html", idioma, {}).rstrip() \
+            if sin_publicar else ""
         if pagina["id"] == "comparativa":
             ctx.update(self.ctx_comparativa(idioma))
         cuerpo = self.render(pagina["plantilla"], idioma, ctx).rstrip()

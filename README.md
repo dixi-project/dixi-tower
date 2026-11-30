@@ -30,8 +30,16 @@ It runs on the subscription you already have: no API keys, no cloud service, not
 - **Bring your own agent**: besides Claude Code and Codex, define any terminal agent as an engine.
 - **Files and paths in the prompt**: drag or paste files and images, or pick a folder, and its path is inserted for the agent.
 - **A terminal per agent**: open a terminal in the agent's working folder and run the commands it proposes, after you tick and confirm them.
+- **Terminal in a side panel**: each agent's terminal sits in a panel you resize by dragging its edge, with **A−**/**A+** for the font size.
+- **Relay to the agent**: what you run from the panel out of the commands the agent proposed goes back to the agent (what ran and, if you want, the output), so it does not repeat them; what you type by hand is not relayed; set it in Settings.
+- **Auto-continue** (off by default): if the agent ends its turn with `[[dixi:sigo]]`, the tower sends a "continue" after a wait you can cancel, up to a maximum. Only with Claude Code and Codex, not custom engines.
+- **Model per agent and a compact list**: each agent shows its model (`Claude Code · Opus 5.5`) and the list uses two lines per agent (or the **Comfortable** density).
 - **Dictation**: hold the space bar to speak instead of typing (uses your browser's speech recognition).
-- **Per-agent settings**: engine, autonomy level, subagents allowed and how many, and account-usage limits.
+- **Per-agent settings**: engine, autonomy level (supervised, balanced or autonomous), subagents allowed and how many, and account-usage limits.
+- **Launch in any folder**: give its path; if it does not use git, the tower asks before running `git init` and an initial commit.
+- **Open projects up front**: "New agent" groups the projects that already have open agents first.
+- **Settings in tabs**: Agents, Projects and Tasks; the projects folder and the task board change without restarting the panel.
+- **Panel in five languages**: Spanish, English, Brazilian Portuguese, French and German, with a selector and one URL per language.
 - **Guardrails**: an agent never merges, deploys, pushes to the base branch or reads secrets. It ends in a pull request (or in commits on its branch if the repository has no remote).
 
 ## Requirements
@@ -64,7 +72,7 @@ Open the panel and click **＋ New agent**. Pick a repository from your projects
 
 > **Step by step, with screenshots:** the [operations manual](https://github.com/dixi-project/dixi-tower/blob/main/docs/manual.md) covers installation, setup and daily use.
 
-Run `dixi-tower` with no arguments to list every command. Everything is available in English and Spanish, following your system language (or `DIXI_TOWER_LANG=en|es`).
+Run `dixi-tower` with no arguments to list every command. The panel interface is available in Spanish, English, Brazilian Portuguese, French and German (selector in the footer, or `DIXI_TOWER_LANG=es|en|pt|fr|de`). The CLI help (`dixi-tower` with no arguments) is in English and Spanish (English for the other languages); its messages also come in Portuguese, French and German, falling back to English; what is aimed at the agent is in English.
 
 ## How it works
 

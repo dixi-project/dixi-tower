@@ -47,7 +47,7 @@
     "dixi-tower.revision_diffs": "Muestra los commits y los archivos sin commit de cada agente; el diff se revisa en el pull request.",
     "dixi-tower.issues": "No se integra con GitHub Issues, Linear ni Jira. Con un tasks/TASKS.md en formato sys_task, mueve las tarjetas mediante la rama de cada tarea.",
     "dixi-tower.gobierno": "Tres niveles de autonomía y barrera propia con Claude Code: el agente no integra, no despliega, no publica en la rama base ni lee secretos. Con Codex, la barrera es su sandbox; con motores propios, ninguna.",
-    "dixi-tower.terminal": "Aún no está en la última versión de PyPI: para probarla, instala desde GitHub. Los comandos que propone el agente solo se ejecutan tras confirmarlos.",
+    "dixi-tower.terminal": "Disponible desde la versión 0.3.0 de PyPI. Los comandos que propone el agente solo se ejecutan tras confirmarlos.",
     "dixi-tower.remoto_movil": "Hoy solo local: el panel no debe exponerse a la red. Las apps móviles están en el ROADMAP.",
     "dixi-tower.gratuito": "El software es gratuito; el motor (Claude Code, Codex) usa tu suscripción, que se paga aparte.",
     "orca.sandbox": "VM en la nube opcional por worktree.",
@@ -99,7 +99,7 @@
   },
   "productos": {
     "dixi-tower": {
-      "resumen": "Torre de control local: lanza agentes de terminal en tmux, cada uno en su worktree y su rama, y los muestra en un panel web en 127.0.0.1. Es alfa. La terminal por agente, lanzar en cualquier carpeta y la configuración por pestañas están en desarrollo, aún fuera de la última versión de PyPI."
+      "resumen": "Torre de control local: lanza agentes de terminal en tmux, cada uno en su worktree y su rama, y los muestra en un panel web en 127.0.0.1. Es alfa. La terminal por agente, lanzar en cualquier carpeta y la configuración por pestañas llegaron en la versión 0.3.0 de PyPI."
     },
     "orca": {
       "resumen": "App de escritorio (macOS, Windows, Linux) y móvil (iOS, Android) para cualquier agente de terminal: worktrees aislados, diffs con comentarios y tareas de GitHub y Linear."
@@ -158,7 +158,7 @@
     "Cada dato sale de una fuente primaria (sitio oficial, repositorio, documentación o registro de cambios), consultada en la fecha que figura junto a ella.",
     "«Sí»: la fuente lo documenta; «Parcial»: lo cubre con límites que explica la nota; «No»: no consta en la fuente consultada; «Sin dato»: no pudimos confirmarlo y no lo damos por hecho.",
     "Pocos criterios, comparables y verificables; sin métricas de popularidad ni precios, que cambian a diario.",
-    "Las funciones de Dixi Tower que aún no están en la última versión de PyPI llevan la etiqueta «en desarrollo»: para probarlas hay que instalar desde GitHub."
+    "Si una función de Dixi Tower aún no está publicada en PyPI, se marca con la etiqueta «en desarrollo»: para probarla hay que instalar desde GitHub."
   ],
   "correcciones": "¿Algún dato es incorrecto o está desactualizado? Abre una incidencia con la fuente y lo revisaremos.",
   "fortalezas": [

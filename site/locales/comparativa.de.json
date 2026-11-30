@@ -47,7 +47,7 @@
     "dixi-tower.revision_diffs": "Zeigt die Commits und die uncommitteten Dateien jedes Agenten; der Diff wird im Pull Request geprüft.",
     "dixi-tower.issues": "Keine Anbindung an GitHub Issues, Linear oder Jira. Mit einer tasks/TASKS.md im sys_task-Format verschiebt es die Karten über den Branch jeder Aufgabe.",
     "dixi-tower.gobierno": "Drei Autonomiestufen und eine eigene Leitplanke mit Claude Code: Der Agent mergt nicht, rollt nicht in Produktion aus, veröffentlicht nicht auf den Basis-Branch und liest keine Secrets. Mit Codex ist die Leitplanke dessen Sandbox; mit eigenen Engines gibt es keine.",
-    "dixi-tower.terminal": "Noch nicht in der neuesten auf PyPI veröffentlichten Version: Zum Ausprobieren von GitHub installieren. Befehle, die der Agent vorschlägt, laufen erst nach deiner Bestätigung.",
+    "dixi-tower.terminal": "Verfügbar seit Version 0.3.0 auf PyPI. Befehle, die der Agent vorschlägt, laufen erst nach deiner Bestätigung.",
     "dixi-tower.remoto_movil": "Derzeit nur lokal: Das Panel darf nicht ins Netzwerk gestellt werden. Mobile Apps stehen auf der ROADMAP.",
     "dixi-tower.gratuito": "Die Software ist kostenlos; die Engine (Claude Code, Codex) nutzt dein Abo, das du separat bezahlst.",
     "orca.sandbox": "Optionale Cloud-VM pro Worktree.",
@@ -99,7 +99,7 @@
   },
   "productos": {
     "dixi-tower": {
-      "resumen": "Ein lokaler Kontrollturm: startet Terminal-Agenten in tmux, jeden in einem eigenen Worktree und Branch, und zeigt sie in einem Web-Panel auf 127.0.0.1. Er ist in Alpha. Das Terminal pro Agent, der Start in jedem Ordner und die Einstellungen in Tabs sind in Entwicklung und noch nicht in der neuesten PyPI-Version."
+      "resumen": "Ein lokaler Kontrollturm: startet Terminal-Agenten in tmux, jeden in einem eigenen Worktree und Branch, und zeigt sie in einem Web-Panel auf 127.0.0.1. Er ist in Alpha. Das Terminal pro Agent, der Start in jedem Ordner und die Einstellungen in Tabs kamen mit Version 0.3.0 auf PyPI."
     },
     "orca": {
       "resumen": "Desktop-App (macOS, Windows, Linux) und mobile App (iOS, Android) für jeden Terminal-Agenten: isolierte Worktrees, Diffs mit Kommentaren und Aufgaben aus GitHub und Linear."
@@ -158,7 +158,7 @@
     "Jede Angabe stammt aus einer Primärquelle (offizielle Website, Repository, Dokumentation oder Changelog des Produkts), abgerufen am daneben genannten Datum.",
     "„Ja“ heißt, die Quelle dokumentiert es; „Teilweise“, dass es mit in der Anmerkung erklärten Einschränkungen abgedeckt ist; „Nein“, dass die geprüfte Quelle es nicht erwähnt; „Keine Daten“, dass wir es nicht bestätigen konnten und nicht annehmen.",
     "Wir haben wenige vergleichbare und überprüfbare Kriterien gewählt. Popularitätskennzahlen und Preise, die sich täglich ändern, lassen wir weg.",
-    "Funktionen von Dixi Tower, die noch nicht in der neuesten auf PyPI veröffentlichten Version sind, tragen das Etikett „in Entwicklung“: Zum Ausprobieren musst du von GitHub installieren."
+    "Ist eine Funktion von Dixi Tower noch nicht auf PyPI veröffentlicht, trägt sie das Etikett „in Entwicklung“: Zum Ausprobieren musst du von GitHub installieren."
   ],
   "correcciones": "Stimmt eine Angabe nicht oder ist sie veraltet? Eröffne ein Issue mit der Quelle, und wir prüfen es.",
   "fortalezas": [

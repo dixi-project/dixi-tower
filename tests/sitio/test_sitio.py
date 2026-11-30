@@ -949,7 +949,6 @@ class SitioTest(unittest.TestCase):
         self.assertGreaterEqual(len(funciones), 8)
         self.assertTrue(all(f["estado"] in ("publicado", "sin_publicar") for f in funciones))
         sin = [f for f in funciones if f["estado"] == "sin_publicar"]
-        self.assertGreaterEqual(len(sin), 2, "terminal/comandos propuestos y carpeta sin git/por ruta")
         for i, d in self.paginas_idioma().items():
             for f in funciones:
                 tarjetas = d.todos(data_funcion=f["id"])
@@ -962,8 +961,9 @@ class SitioTest(unittest.TestCase):
                                     "/%s/ %s sin insignia" % (i, f["id"]))
                 else:
                     self.assertFalse(insignias, "/%s/ %s publicada con insignia" % (i, f["id"]))
-            self.assertIn("uv tool install git+https://github.com/dixi-project/dixi-tower",
-                          " ".join(d.nodos_texto()))
+            if sin:
+                self.assertIn("uv tool install git+https://github.com/dixi-project/dixi-tower",
+                              " ".join(d.nodos_texto()))
 
     # ---- contenido minimo del plan ----------------------------------------
     def test_contenido_instalacion_y_version(self):

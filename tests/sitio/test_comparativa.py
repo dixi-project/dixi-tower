@@ -247,7 +247,6 @@ class ComparativaTest(unittest.TestCase):
         d = self.datos()
         dt = next(p for p in d["productos"] if p["id"] == "dixi-tower")
         marcadas = [c for c, v in dt["valores"].items() if v.get("estado") == "en_desarrollo"]
-        self.assertTrue(marcadas, "Dixi Tower debe marcar sus funciones sin publicar (en_desarrollo)")
         for i in IDIOMAS:
             doc = self.pag(i)
             fila = doc.uno("tr", data_producto="dixi-tower")
