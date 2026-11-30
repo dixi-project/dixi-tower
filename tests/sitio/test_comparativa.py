@@ -29,8 +29,10 @@ Paginas (registradas en `site/sitio.json` como id `comparativa`):
   x-default de la comparativa = la pagina en ingles.
 Marcado: region `div[role=region][aria-labelledby][tabindex=0]` con una unica
   `<table>` con `<caption>`; `th[scope=col][data-criterio]` por criterio;
-  `tr[data-producto]` con `th[scope=row]`; `td[data-criterio][data-valor]`
-  con icono `[aria-hidden=true]` + texto visible (es: Si/Parcial/No/Sin dato;
+  `tr[data-producto]` con `th[scope=row]`; `td[data-valor]` (sin
+  `data-criterio`: el criterio de cada celda es el de su columna, en el orden de
+  los `th[scope=col][data-criterio]`, para no repetirlo en cada celda) con
+  icono `[aria-hidden=true]` + texto visible (es: Si/Parcial/No/Sin dato;
   en: Yes/Partial/No/No data); `td[data-estado=en_desarrollo]` con insignia
   visible ("en desarrollo" / "in development"); nota enlazada con
   `a[href="#nota-<producto>-<criterio>"]` y ancla `id="nota-<producto>-<criterio>"`;
@@ -188,6 +190,18 @@ class ComparativaTest(unittest.TestCase):
         self.assertTrue(ruta.is_file(), "falta site/locales/comparativa.%s.json" % idioma)
         return cargar(ruta)
 
+    def celdas_de_fila(self, doc, fila):
+        """{criterio: td} por posicion: el criterio de una celda es el de su columna."""
+        tabla = doc.todos("table")[0]
+        orden = [n.attrs.get("data-criterio") for n in tabla.buscar("th")
+                 if n.attrs.get("scope") == "col" and n.attrs.get("data-criterio")]
+        tds = list(fila.buscar("td"))
+        self.assertEqual(len(tds), len(orden), "una celda por criterio en %s" % fila.attrs.get("data-producto"))
+        for td in tds:
+            self.assertNotIn("data-criterio", td.attrs,
+                             "las celdas no repiten data-criterio: lo da su columna (peso de la pagina)")
+        return dict(zip(orden, tds))
+
     def celdas(self, datos):
         for p in datos["productos"]:
             for c in datos["criterios"]:
@@ -252,14 +266,13 @@ class ComparativaTest(unittest.TestCase):
             fila = doc.uno("tr", data_producto="dixi-tower")
             self.assertIsNotNone(fila)
             for c in marcadas:
-                td = next((n for n in fila.buscar("td") if n.attrs.get("data-criterio") == c), None)
+                td = self.celdas_de_fila(doc, fila).get(c)
                 self.assertIsNotNone(td, "%s/%s" % (i, c))
                 self.assertEqual(td.attrs.get("data-estado"), "en_desarrollo")
                 self.assertRegex(visible(td), "(?i)" + re.escape(EN_DESARROLLO[i]), "%s: insignia visible en %s" % (i, c))
             for p, c, cel in self.celdas(d):
                 if cel.get("estado") != "en_desarrollo":
-                    td = next(n for n in doc.uno("tr", data_producto=p["id"]).buscar("td")
-                              if n.attrs.get("data-criterio") == c)
+                    td = self.celdas_de_fila(doc, doc.uno("tr", data_producto=p["id"]))[c]
                     self.assertNotEqual(td.attrs.get("data-estado"), "en_desarrollo")
 
     # ---- catalogos de la comparativa --------------------------------------------
@@ -349,7 +362,7 @@ class ComparativaTest(unittest.TestCase):
                 filas_th = [n for n in fila.buscar("th") if n.attrs.get("scope") == "row"]
                 self.assertEqual(len(filas_th), 1, p["id"])
                 self.assertIn(p["nombre"], visible(filas_th[0]))
-                tds = {n.attrs.get("data-criterio"): n for n in fila.buscar("td")}
+                tds = self.celdas_de_fila(doc, fila)
                 self.assertEqual(set(tds), set(d["criterios"]), p["id"])
                 for c, cel in p["valores"].items():
                     td = tds[c]
