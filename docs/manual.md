@@ -6,7 +6,7 @@
 
 A step-by-step walkthrough of Dixi Tower, from installation to daily operation, with screenshots of what you will see. For every option and internal detail, see the [usage guide](usage.md).
 
-The screenshots come from a demo with two sample repositories: `acme-store` (a static storefront, with Claude Code) and `acme-api` (a small Python API with a task list, with Codex).
+The screenshots come from a demo with made-up data: four sample repositories (`tienda-web`, `api-pagos`, `app-movil` and `docs-producto`) with Claude Code and Codex agents.
 
 ## Contents
 
@@ -110,6 +110,8 @@ dixi-tower panel             # any system: runs the panel inside tmux
 
 Open **http://localhost:4310/**. It opens in your browser's language; switch with the language selector (**ES**, **EN**, **PT**, **FR**, **DE**) at the bottom left of the side panel: each language has its own address (`/es/`, `/en/`, `/pt/`, `/fr/`, `/de/`) and the choice is part of the URL. Available languages: Spanish, English, Brazilian Portuguese, French and German. The agent replies to you in the language you launched it with, but its own rules and the messages it reads stay in English for pt, fr and de.
 
+![Language selector open at the bottom of the side panel](img/en-language.png)
+
 ![Empty panel](img/en-empty.jpg)
 
 The left column is your list of agents; the right side shows the selected agent. The panel only listens on your own machine.
@@ -121,8 +123,6 @@ Each agent takes two lines: the first has its name (the last thing to be cut off
 **Settings** in the left column sets the values every new agent starts with. It has three tabs (move between them with the arrow keys): **Agents**, **Projects** and **Tasks**.
 
 ![Tower settings](img/en-settings.jpg)
-
-> The Settings and New agent screenshots in this manual predate the tabs and the “Another repository (path)…” field; they will be updated.
 
 **Agents**
 
@@ -236,6 +236,8 @@ Type in the box under the console and press **Enter** to send (**Shift+Enter** a
 ### Your own terminal for the agent
 
 **Terminal** (in the console bar) opens a terminal of its own for that agent, in the working folder (worktree) where the agent works. It is one more tmux window, named `~<agent>`, running your login shell without the agent's variables. It is not an agent: it does not show up in the list or in `dixi-tower status`. It also works while the agent is stopped. **Stopping** the agent does not close it; **deleting** the agent does. Restarting the panel keeps it. **Close terminal** (with confirmation) closes it; if the shell exits on its own, you will see "Terminal closed" with **Open**.
+
+![Side terminal with the commands the agent proposes, two of them ticked](img/en-terminal.png)
 
 - **Side panel.** The terminal lives in a panel on the right, next to the agent's console (on narrow screens it overlays it). **Collapse** (or **Esc** inside the panel) tucks it into a vertical "Terminal" tab without closing the terminal or cancelling the queue; the tab shows how many commands are proposed. Drag the panel's left edge, or use **←**/**→** (**Shift** jumps further; **Home** and **End** go to the minimum and maximum), to change its width; the **A−** and **A+** buttons in its header change the terminal font size (8 to 18 px, independent of the console). The browser remembers the width and whether you left it open; restoring it only looks at the terminal and never creates a new one: if none exists you will see "Terminal closed" with **Open**.
 - **Proposed commands.** When the agent's last message proposes commands, **Run in a terminal (N)** appears. It opens the terminal and lists each command with its exact text. Nothing runs unless you tick it and press **Run selected**; the boxes start unticked. **Select all except risky ones** never ticks those involving deletion, `sudo`, deployments, forced git pushes, destructive SQL, and so on (they carry a "Risk: …" badge and, if you pick them, you must confirm a second time).
