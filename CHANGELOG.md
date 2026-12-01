@@ -14,6 +14,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - La portada del sitio, en los cinco idiomas, tiene una tarjeta para la autorrevisión del panel publicada en 0.4.0: «Se recupera solo».
 
+### Corregido
+
+- El dictado ya no falla en silencio cuando el navegador usa un micrófono que no entrega audio (p. ej. el de un iPhone por Continuidad, que Chrome puede tomar como predeterminado). En Configuración › Agentes se elige el micrófono para dictar, guardado en ese navegador, y si una sesión de voz termina sola sin recibir audio el panel lo avisa.
+
 ## [0.4.0] — 2026-11-30
 
 ### Añadido
