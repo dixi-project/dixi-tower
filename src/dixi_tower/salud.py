@@ -27,6 +27,9 @@ TOPE = 3                    # consultas seguidas sin respuesta para darlo por co
 GRACIA = 120.0              # tras arrancar no se reinicia antes de este tiempo: evita bucles
 SALIDA_COLGADO = 70         # código de salida cuando el vigilante termina el proceso
 ETIQUETA_LAUNCHD = "com.dixi-project.dixi-tower"
+TOPE_LOG = 1024 * 1024      # bytes a partir de los que se rota panel.log
+COPIAS_LOG = 3              # copias que se guardan: panel.log.1 (la más reciente) … panel.log.3
+CADA_LOG = 3600.0           # segundos entre revisiones del tamaño
 
 
 def version():
@@ -65,6 +68,40 @@ def registrar(texto, salida=None):
         print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} [panel] {texto}", file=salida, flush=True)
     except (OSError, ValueError):
         pass
+
+
+def rotar(ruta, tope=TOPE_LOG, copias=COPIAS_LOG):
+    """Si el log pasa del tope, lo copia a ruta.1 (corriendo las copias anteriores) y lo vacía.
+
+    Se vacía en vez de renombrarlo porque launchd y systemd lo tienen abierto en modo añadir:
+    un archivo renombrado seguiría recibiendo sus líneas. Lo que se escriba entre la copia y
+    el vaciado se pierde; es un instante y pasa como mucho una vez por hora.
+    Devuelve True si rotó. Un error de disco no se propaga: el log no debe tumbar el panel.
+    """
+    try:
+        if os.path.getsize(ruta) < tope:
+            return False
+        for n in range(copias - 1, 0, -1):
+            if os.path.exists(f"{ruta}.{n}"):
+                os.replace(f"{ruta}.{n}", f"{ruta}.{n + 1}")
+        shutil.copyfile(ruta, f"{ruta}.1")
+        with open(ruta, "r+b") as fh:
+            fh.truncate(0)
+        return True
+    except OSError:
+        return False
+
+
+def mantener_log(ruta, cada=CADA_LOG, dormir=time.sleep, rotar=rotar, vueltas=None):
+    """Bucle que revisa el tamaño del log cada hora. Los parámetros permiten probarlo sin esperas."""
+    n = 0
+    while vueltas is None or n < vueltas:
+        n += 1
+        dormir(cada)
+        try:
+            rotar(ruta)
+        except Exception:
+            pass
 
 
 def estado(carpeta_datos, ahora=None):
