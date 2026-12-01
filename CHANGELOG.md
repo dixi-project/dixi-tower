@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La portada del sitio, en los cinco idiomas, tiene una tarjeta para la autorrevisión del panel publicada en 0.4.0: «Se recupera solo».
+
 ## [0.4.0] — 2026-11-30
 
 ### Añadido

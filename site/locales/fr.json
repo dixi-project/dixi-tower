@@ -116,6 +116,10 @@
       "titulo": "Ce que tu exécutes revient à l'agent",
       "texto": "Quand les commandes que l'agent a proposées et que tu lances depuis le panneau se terminent, celui-ci indique à l'agent ce qui a tourné et comment ça s'est passé, pour qu'il ne les repropose pas et vérifie qu'elles ont marché. Ce que tu tapes à la main n'est pas relayé. Tu choisis : avec la sortie, seulement ce qui a tourné, ou sans prévenir."
     },
+    "autorrevision": {
+      "titulo": "Se rétablit tout seul",
+      "texto": "Si le panneau tourne comme service et ne répond plus, un veilleur interne s'en aperçoit en moins de deux minutes et le redémarre sans toucher aux agents, qui continuent dans tmux. Chaque démarrage est noté dans panel.log, et dixi-tower doctor te dit si l'autocontrôle est actif."
+    },
     "modelo": {
       "titulo": "Modèle par agent et liste compacte",
       "texto": "Chaque agent affiche son modèle (par exemple, Claude Code · Opus 5.5) dans la liste et sur sa fiche. La liste est compacte par défaut, deux lignes par agent, et tu peux passer à confortable."

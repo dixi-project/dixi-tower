@@ -116,6 +116,10 @@
       "titulo": "Was du ausführst, geht zurück an den Agenten",
       "texto": "Wenn die vom Agenten vorgeschlagenen Befehle, die du im Panel ausführst, fertig sind, sagt das Panel dem Agenten, was lief und wie es ausging, damit er sie nicht erneut vorschlägt und prüft, ob sie geklappt haben. Was du von Hand tippst, wird nicht weitergegeben. Du wählst: mit der Ausgabe, nur was lief, oder keine Meldung."
     },
+    "autorrevision": {
+      "titulo": "Erholt sich von selbst",
+      "texto": "Läuft das Panel als Dienst und reagiert nicht mehr, bemerkt ein interner Wächter das in weniger als zwei Minuten und startet es neu, ohne deine Agenten anzufassen – sie laufen in tmux weiter. Jeder Start steht in panel.log, und dixi-tower doctor zeigt, ob die Selbstprüfung aktiv ist."
+    },
     "modelo": {
       "titulo": "Modell pro Agent und kompakte Liste",
       "texto": "Jeder Agent zeigt sein Modell (zum Beispiel Claude Code · Opus 5.5) in der Liste und auf seiner Karte. Die Liste ist standardmäßig kompakt, zwei Zeilen pro Agent, und lässt sich auf „Komfortabel“ umschalten."
