@@ -63,6 +63,8 @@ jobs:
         run: tests/auto-continuar.sh
       - name: Robustez de auto-continuar (gracia, pegado, rotación, pantallas)
         run: tests/auto-continuar-robustez.sh
+      - name: Cola de tareas por proyecto (siguiente tarea al entregar)
+        run: tests/cola.sh
       - name: Relevo al agente tras ejecutar sus comandos propuestos
         run: tests/relevo.sh
       - name: Integración del relevo con auto-continuar y el panel
