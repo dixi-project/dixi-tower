@@ -8,6 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Órdenes por voz con «Dixi» (Configuración › Agentes, apagado por defecto y guardado en el navegador): abrir los ajustes, abrir un agente por su nombre, crear un agente, ejecutar en una terminal, marcar todos (o salvo los de riesgo) y ejecutar los seleccionados, con confirmación de voz. Con solo «Dixi» saluda y escucha 8 s. Responde con la voz del sistema (se puede apagar). Solo reconocimiento en el equipo: sin él no se activa y nunca envía audio a la nube. Se pausa mientras dictas.
 - `panel.log` se rota solo: al arrancar el panel y cada hora, si pasa de 1 MiB su contenido pasa a `panel.log.1` (las copias anteriores se corren hasta `panel.log.3`, y la más vieja se borra) y el archivo se vacía en su sitio, porque launchd y systemd lo tienen abierto en modo añadir. Antes crecía sin límite.
 
 ### Cambiado
