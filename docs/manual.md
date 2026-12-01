@@ -265,6 +265,16 @@ It does not continue if the agent asks or needs you, if a permission or startup 
 
 Agents you create later store their own auto-continue settings when launched and do not follow later changes to the global ones; adjust them per agent in their Settings.
 
+### Move on to the next task
+
+In **Settings › Tasks › Move on to the next task** you check the projects where the tower launches the next board task on its own. When no agent is left working in a checked project (the last one ended with `[[dixi:terminado]]`), the tower reads `tasks/TASKS.md` from the base branch and launches the next `[ ]` task with an id, by priority, skipping blocked ones, the ones it already launched and the ones that already have an agent. Turned on in a project with no agents, it launches the first one. It is tower code, with no AI.
+
+- **It never answers for you.** An agent that asks, needs a permission or is blocked keeps its slot and the project waits; other projects keep going.
+- **Brakes:** the in-review task limit, the account usage limits, a 10-minute wait after a failed launch and at most 20 launches per project a day. "Agents at a time per project" (1 to 5, 1 by default) sets how many work in parallel.
+- **Merging is still yours.** Each task ends in a PR; if you do not merge them, the review limit stops the queue.
+
+Agents launch with the global settings; autonomy set to "Autonomous" works best. Every launch, wait and failure is logged in `~/.dixi-tower/cola/registro.log`. It works while the panel is running; with `DIXI_TOWER_COLA=0` the panel does not start the thread.
+
 ## 10. Stop, turn back on and delete
 
 **Stop agent** closes the session. Nothing is lost: the worktree, the branch and the conversation are kept.
