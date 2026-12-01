@@ -36,6 +36,7 @@ import config
 import propuestos
 import relevo
 import salud
+import cola
 import shell
 from mensajes import IDIOMAS, t as tr
 
@@ -831,6 +832,17 @@ def carpetas():
     return [n for n in nombres
             if NOMBRE_OK.match(n) and "@" not in n and not n.startswith(".")
             and os.path.exists(os.path.join(base, n, ".git"))]
+
+
+def datos_config():
+    """Lo que responde GET /api/config: la configuración global y lo que la pestaña Tareas necesita."""
+    try:
+        with open(REGISTRO, encoding="utf-8") as fh:
+            registro = json.load(fh)
+    except (OSError, ValueError):
+        registro = {}
+    return {"config": config.global_(), "carpeta_proyectos": info_carpeta(), "tablero": config.tablero() or "",
+            "cola": config.cola(), "proyectos_cola": sorted(registro, key=str.lower) if isinstance(registro, dict) else []}
 
 
 def info_carpeta():
@@ -1752,10 +1764,22 @@ JS = """
         $('aj-tope').value=c.tope_revision||0;
         ajTablero=d.tablero||'';$('aj-tablero').value=ajTablero;
         rellenarCarpeta(d.carpeta_proyectos);
+        rellenarCola(d);
       }
       mostrarPestana(pestana||'agentes',!!pestana);
       aj.showModal();
     }).catch(mal);
+  }
+  function rellenarCola(d){
+    var l=$('aj-cola-lista'),c=d.cola||{proyectos:[],max_agentes:1},ps=d.proyectos_cola||[];
+    l.textContent='';
+    if(!ps.length){var v=document.createElement('p');v.className='tenue';v.textContent=l.dataset.vacio;l.appendChild(v);}
+    ps.forEach(function(n){
+      var lb=document.createElement('label'),i=document.createElement('input');
+      lb.className='fila';i.type='checkbox';i.value=n;i.checked=c.proyectos.indexOf(n)>=0;
+      lb.appendChild(i);lb.appendChild(document.createTextNode(' '+n));l.appendChild(lb);
+    });
+    $('aj-cola-max').value=c.max_agentes||1;
   }
   $('abrir-config').addEventListener('click',function(){abrirAjustes(null);});
   $('aviso-carpeta-abrir').addEventListener('click',function(){abrirAjustes(null,'proyectos');});
@@ -1787,6 +1811,8 @@ JS = """
       }
       if(cs.modo&&(cs.modo!==ajCarpeta0.modo||cs.ruta!==ajCarpeta0.ruta))c.carpeta_proyectos=cs.modo==='ninguna'?'':cs.ruta;
       c.tablero=$('aj-tablero').value.trim();
+      c.cola={proyectos:[].map.call(document.querySelectorAll('#aj-cola-lista input:checked'),function(i){return i.value;}),
+        max_agentes:parseInt($('aj-cola-max').value,10)||1};
     }
     fetch('/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},
@@ -2366,6 +2392,12 @@ def pagina(idioma):
     <div role="tabpanel" id="pan-tareas" aria-labelledby="tab-tareas" hidden>
       <label>{e(t["tope_revision"])}<input type="number" id="aj-tope" min="0" max="99" step="1"></label>
       <p class="tenue">{e(t["tope_revision_ayuda"])}</p>
+      <fieldset id="aj-cola">
+        <legend>{e(t["cola_titulo"])}</legend>
+        <label>{e(t["cola_max"])}<input type="number" id="aj-cola-max" min="1" max="5" step="1"></label>
+        <div id="aj-cola-lista" data-vacio="{e(t["cola_sin_proyectos"], quote=True)}"></div>
+      </fieldset>
+      <p class="tenue">{e(t["cola_ayuda"])}</p>
       <label>{e(t["tablero_label"])}<input type="url" id="aj-tablero" autocomplete="off" spellcheck="false" placeholder="https://"></label>
       <p class="tenue">{e(t["tablero_ayuda"])}</p>
     </div>
@@ -2419,8 +2451,7 @@ class Manejador(BaseHTTPRequestHandler):
         partes =[unquote(p) for p in ruta.split("/") if p]
         if partes[:2] == ["api", "config"] and len(partes) <= 3:
             if len(partes) == 2:
-                return self._enviar(200, json.dumps({"config": config.global_(), "carpeta_proyectos": info_carpeta(),
-                                                     "tablero": config.tablero() or ""}))
+                return self._enviar(200, json.dumps(datos_config()))
             if NOMBRE_OK.match(partes[2]) and partes[2] in proyectos_con_estado():
                 return self._enviar(200, json.dumps({"config": config.de_agente(partes[2]),
                                                      "vivo": partes[2] in ventanas_vivas()}))
@@ -2501,6 +2532,8 @@ if __name__ == "__main__":
                     + ("con servicio que lo relanza" if salud.supervisado() else "sin servicio"))
     if salud.vigilante_activo():
         threading.Thread(target=salud.vigilar, args=(PUERTO,), name="vigilante", daemon=True).start()
+    if os.environ.get("DIXI_TOWER_COLA") != "0":
+        threading.Thread(target=cola.bucle, name="cola", daemon=True).start()
     cargar_enviados()
     relevo.persistir(os.path.join(HOME_AG, "relevo.json"))
     threading.Thread(target=relevo.bucle, args=(estado_para_relevo, escribir_relevo), name="relevo", daemon=True).start()
