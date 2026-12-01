@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Autorrevisión del panel (src/dixi_tower/salud.py): ruta de salud, registro de
-# arranques y vigilante que termina un panel colgado para que el servicio lo relance.
+# arranques, vigilante que termina un panel colgado para que el servicio lo relance
+# y rotación de panel.log.
 #
 # El vigilante se prueba con un reloj y una consulta simulados; la ruta de salud y el
 # registro, contra un panel real en un puerto libre y una carpeta de datos temporal.
@@ -93,6 +94,69 @@ echo "3. Puerto ocupado"
 python3 -B "$SRC/panel.py" "$P" > "$T/segundo.log" 2>&1; codigo=$?
 debe "un segundo panel en el mismo puerto sale con 1 y lo deja anotado" "[ $codigo = 1 ] && grep -E '\[panel\] no arranca: no se pudo abrir el puerto $P' '$T/segundo.log'"
 debe "y el primero sigue respondiendo" "curl -s -o /dev/null -m 3 http://127.0.0.1:$P/api/salud"
+
+echo "4. Rotación de panel.log (simulada)"
+python3 -B - <<'PY' || fallos=$((fallos + 1))
+import os, sys, tempfile
+sys.path.insert(0, os.environ["SRC"])
+import salud
+
+fallos = 0
+def debe(nombre, cond):
+    global fallos
+    print(("  ok   " if cond else "  FAIL ") + nombre)
+    fallos += 0 if cond else 1
+
+d = tempfile.mkdtemp(dir=os.environ["T"])
+log = os.path.join(d, "panel.log")
+leer = lambda r: open(r, encoding="utf-8").read() if os.path.exists(r) else None
+
+debe("sin archivo no hace nada", salud.rotar(log, tope=10, copias=3) is False and not os.path.exists(log))
+open(log, "w").write("corto\n")
+debe("bajo el tope no rota", salud.rotar(log, tope=100, copias=3) is False and leer(log) == "corto\n" and not os.path.exists(log + ".1"))
+
+open(log, "w").write("A" * 50 + "\n")
+inodo = os.stat(log).st_ino
+debe("pasado el tope rota", salud.rotar(log, tope=10, copias=3) is True)
+debe("lo anterior queda en panel.log.1", leer(log + ".1") == "A" * 50 + "\n")
+debe("panel.log queda vacío y es el mismo archivo (el servicio sigue escribiendo en él)",
+     leer(log) == "" and os.stat(log).st_ino == inodo)
+
+for letra in "BCDE":
+    open(log, "w").write(letra * 50 + "\n")
+    salud.rotar(log, tope=10, copias=3)
+debe("guarda solo las copias pedidas, la más reciente en .1",
+     leer(log + ".1").startswith("E") and leer(log + ".2").startswith("D") and leer(log + ".3").startswith("C")
+     and not os.path.exists(log + ".4"))
+
+escritor = open(log, "a", encoding="utf-8")
+escritor.write("X" * 50 + "\n"); escritor.flush()
+salud.rotar(log, tope=10, copias=3)
+escritor.write("después\n"); escritor.flush(); escritor.close()
+debe("quien escribe en modo añadir sigue al principio, sin huecos", leer(log) == "después\n")
+
+debe("un error de disco no revienta: devuelve False", salud.rotar(os.path.join(d, "no", "existe.log"), tope=0) is False)
+
+llamadas, dormidos = [], []
+salud.mantener_log(log, cada=3600, dormir=dormidos.append, rotar=lambda r: llamadas.append(r), vueltas=3)
+debe("mantener_log revisa el log cada hora", llamadas == [log] * 3 and dormidos == [3600] * 3)
+def revienta(r): raise OSError("x")
+salud.mantener_log(log, dormir=lambda s: None, rotar=revienta, vueltas=2)
+debe("y un fallo al rotar no detiene el hilo", True)
+debe("el tope por omisión es 1 MiB con 3 copias", salud.TOPE_LOG == 1024 * 1024 and salud.COPIAS_LOG == 3)
+sys.exit(1 if fallos else 0)
+PY
+
+echo "5. Rotación al arrancar (panel real)"
+P2=$(python3 -c "import socket; s=socket.socket(); s.bind(('127.0.0.1', 0)); print(s.getsockname()[1])")
+python3 -c "open('$T/datos/panel.log', 'w').write('viejo\\n' * 200000)"
+python3 -B "$SRC/panel.py" "$P2" >> "$T/datos/panel.log" 2>&1 &
+PID2=$!
+espera "grep -q 'arranca:.*puerto $P2' '$T/datos/panel.log'"
+debe "un panel.log de más de 1 MiB pasa a panel.log.1 al arrancar" "[ \"\$(head -n 1 '$T/datos/panel.log.1')\" = viejo ]"
+debe "y el nuevo panel.log empieza por el arranque" "head -n 1 '$T/datos/panel.log' | grep -E '\\[panel\\] arranca: .*puerto $P2'"
+debe "el nuevo panel.log ya no trae lo viejo" "! grep -q '^viejo' '$T/datos/panel.log'"
+kill "$PID2" 2>/dev/null
 
 echo
 if [ "$fallos" = 0 ]; then echo "Todo pasó."; else echo "$fallos fallos."; fi
