@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- `panel.log` se rota solo: al arrancar el panel y cada hora, si pasa de 1 MiB su contenido pasa a `panel.log.1` (las copias anteriores se corren hasta `panel.log.3`, y la más vieja se borra) y el archivo se vacía en su sitio, porque launchd y systemd lo tienen abierto en modo añadir. Antes crecía sin límite.
+
 ### Cambiado
 
 - La portada del sitio, en los cinco idiomas, tiene una tarjeta para la autorrevisión del panel publicada en 0.4.0: «Se recupera solo».

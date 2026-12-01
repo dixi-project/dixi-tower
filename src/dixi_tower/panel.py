@@ -2497,6 +2497,9 @@ if __name__ == "__main__":
     except OSError as ex:
         salud.registrar(f"no arranca: no se pudo abrir el puerto {PUERTO} ({ex})")
         sys.exit(1)
+    log_panel = os.path.join(HOME_AG, "panel.log")
+    salud.rotar(log_panel)
+    threading.Thread(target=salud.mantener_log, args=(log_panel,), name="rotar-log", daemon=True).start()
     salud.registrar(f"arranca: versión {salud.version()}, puerto {PUERTO}, pid {os.getpid()}, "
                     + ("con servicio que lo relanza" if salud.supervisado() else "sin servicio"))
     if salud.vigilante_activo():
