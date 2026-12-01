@@ -232,7 +232,7 @@ Escribe en la caja bajo la consola y pulsa **Enter** para enviar (**Shift+Enter*
 
 - **Archivos e imágenes.** Arrástralos o pégalos sobre la caja. El navegador no revela la ruta real de lo que sueltas, así que el panel guarda una copia (hasta 25 MB) e inserta su ruta.
 - **Rutas reales.** **Ruta** abre un explorador de las carpetas de tu carpeta personal e inserta la ruta real del archivo o carpeta que elijas, sin copiar nada.
-- **Dictado.** Mantén presionada la **barra espaciadora** con la caja vacía, o el botón **Dictar**, y habla; suelta para terminar. El texto queda en la caja para que lo revises. Usa el reconocimiento de voz del navegador, que no es local: Chrome envía el audio a Google y Safari a Apple.
+- **Dictado.** Mantén presionada la **barra espaciadora** con la caja vacía, o el botón **Dictar**, y habla; suelta para terminar. El texto queda en la caja para que lo revises. Usa el reconocimiento de voz del navegador, que no es local: Chrome envía el audio a Google y Safari a Apple. Si al dictar no se escribe nada y aparece «No llega audio del micrófono», el navegador está usando un micrófono que no entrega sonido (por ejemplo, el de un iPhone por Continuidad): elige el tuyo en **Configuración › Agentes › Micrófono para dictar**, que se guarda en ese navegador.
 - **Interrumpir.** **Esc (interrumpir)** detiene lo que el agente está haciendo sin cerrarlo.
 
 ### Tu propia terminal para el agente

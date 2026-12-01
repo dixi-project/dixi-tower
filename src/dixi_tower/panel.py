@@ -1581,30 +1581,52 @@ JS = """
 
   // ── Dictado: mantener presionada la barra espaciadora (con la caja vacía) o el botón.
   // Usa el reconocimiento de voz del navegador; el texto queda en la caja, no se envía solo.
+  // El micrófono puede elegirse en Configuración › Agentes (se guarda en este navegador): el
+  // predeterminado de Chrome puede ser uno que no entrega audio, p. ej. el de un iPhone por Continuidad.
   var Rec=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('dictar'),ayudaVoz=$('ayuda-dictado'),
-      rec=null,dictando=false,esperaVoz=null,baseVoz='';
+      rec=null,dictando=false,esperaVoz=null,baseVoz='',flujo=null,soltado=false,oyo=false;
   if(!Rec)mic.hidden=true;
+  function soltarMic(){if(flujo){flujo.getTracks().forEach(function(x){x.stop();});flujo=null;}}
+  function abrirMic(){
+    var id=localStorage.getItem('torre.mic')||'';
+    if(!id||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.resolve(null);
+    return navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id}}}).catch(function(){return null;});
+  }
+  function finVoz(){rec=null;dictando=false;mic.classList.remove('grabando');sugerir(propuesta);txt.focus();}
   function idiomaVoz(){
     var n=navigator.language||lang;
     return n.toLowerCase().indexOf(lang)===0?n:document.documentElement.dataset.voz;
   }
   function empezarVoz(){
     if(!Rec||dictando||!sel)return;
+    dictando=true;soltado=false;oyo=false;
     baseVoz=txt.value?txt.value.replace(/ *$/,' '):'';
-    rec=new Rec();rec.lang=idiomaVoz();rec.continuous=true;rec.interimResults=true;
-    rec.onresult=function(ev){
-      var dicho='';
-      for(var i=0;i<ev.results.length;i++)dicho+=ev.results[i][0].transcript;
-      txt.value=baseVoz+dicho.replace(/^ +/,'');
-    };
-    rec.onerror=function(ev){
-      if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ayudaVoz.textContent=ayudaVoz.dataset.permiso;ayudaVoz.hidden=false;}
-    };
-    rec.onend=function(){dictando=false;mic.classList.remove('grabando');sugerir(propuesta);txt.focus();};
-    try{rec.start();}catch(e){return;}
-    dictando=true;mic.classList.add('grabando');ayudaVoz.hidden=true;txt.placeholder=txt.dataset.escuchando;
+    mic.classList.add('grabando');ayudaVoz.hidden=true;txt.placeholder=txt.dataset.escuchando;
+    abrirMic().then(function(s){
+      if(soltado){if(s)s.getTracks().forEach(function(x){x.stop();});finVoz();return;}
+      flujo=s;
+      rec=new Rec();rec.lang=idiomaVoz();rec.continuous=true;rec.interimResults=true;
+      rec.onaudiostart=function(){oyo=true;};
+      rec.onresult=function(ev){
+        var dicho='';
+        for(var i=0;i<ev.results.length;i++)dicho+=ev.results[i][0].transcript;
+        txt.value=baseVoz+dicho.replace(/^ +/,'');
+      };
+      rec.onerror=function(ev){
+        if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ayudaVoz.textContent=ayudaVoz.dataset.permiso;ayudaVoz.hidden=false;}
+      };
+      rec.onend=function(){
+        // Terminó sola, sin que llegara audio y sin que soltaras: el micrófono no entrega sonido.
+        if(!oyo&&!soltado&&ayudaVoz.hidden){ayudaVoz.textContent=ayudaVoz.dataset.sinaudio;ayudaVoz.hidden=false;}
+        soltarMic();finVoz();
+      };
+      var pista=flujo&&flujo.getAudioTracks()[0];
+      try{
+        if(pista){try{rec.start(pista);}catch(e){rec.start();}}else rec.start();
+      }catch(e){soltarMic();finVoz();}
+    });
   }
-  function terminarVoz(){if(rec&&dictando){try{rec.stop();}catch(e){}}}
+  function terminarVoz(){soltado=true;if(rec&&dictando){try{rec.stop();}catch(e){}}}
   mic.addEventListener('pointerdown',function(ev){ev.preventDefault();txt.focus();empezarVoz();});
   ['pointerup','pointerleave','pointercancel'].forEach(function(n){mic.addEventListener(n,terminarVoz);});
   txt.addEventListener('keydown',function(ev){
@@ -1766,6 +1788,7 @@ JS = """
         rellenarCarpeta(d.carpeta_proyectos);
         rellenarCola(d);
       }
+      rellenarMic();
       mostrarPestana(pestana||'agentes',!!pestana);
       aj.showModal();
     }).catch(mal);
@@ -1780,6 +1803,17 @@ JS = """
       lb.appendChild(i);lb.appendChild(document.createTextNode(' '+n));l.appendChild(lb);
     });
     $('aj-cola-max').value=c.max_agentes||1;
+  }
+  function rellenarMic(){
+    var s=$('aj-mic'),act=localStorage.getItem('torre.mic')||'';
+    if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){s.disabled=true;return;}
+    navigator.mediaDevices.enumerateDevices().then(function(l){
+      while(s.options.length>1)s.remove(1);
+      l.filter(function(d){return d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default';}).forEach(function(d,n){
+        var o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('🎙 '+(n+1));s.appendChild(o);
+      });
+      s.value=act;if(s.value!==act)s.value='';
+    }).catch(function(){});
   }
   $('abrir-config').addEventListener('click',function(){abrirAjustes(null);});
   $('aviso-carpeta-abrir').addEventListener('click',function(){abrirAjustes(null,'proyectos');});
@@ -1799,6 +1833,7 @@ JS = """
   });
   $('form-ajustes').addEventListener('submit',function(ev){
     ev.preventDefault();ajE.hidden=true;
+    if($('aj-mic').value)localStorage.setItem('torre.mic',$('aj-mic').value);else localStorage.removeItem('torre.mic');
     var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,relevo:$('aj-relevo').value,
       subagentes:{permitidos:$('aj-sub').checked,max:parseInt($('aj-submax').value,10)||1},
       limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0},
@@ -2261,7 +2296,7 @@ def pagina(idioma):
       <p class="ayuda discreta">{e(t["teclado"])}</p>
       <p class="ayuda discreta">{e(t["adjuntos_ayuda"])}</p>
       <p class="ayuda" id="ayuda-adjunto" role="status" data-subiendo="{e(t["adjunto_subiendo"], quote=True)}" data-error="{e(t["adjunto_error"], quote=True)}" data-grande="{e(t["adjunto_grande"], quote=True)}" data-carpeta="{e(t["adjunto_carpeta"], quote=True)}" hidden></p>
-      <p class="ayuda" id="ayuda-dictado" role="status" data-permiso="{e(t["dictado_permiso"], quote=True)}" hidden></p>
+      <p class="ayuda" id="ayuda-dictado" role="status" data-permiso="{e(t["dictado_permiso"], quote=True)}" data-sinaudio="{e(t["dictado_sin_audio"], quote=True)}" hidden></p>
     </form>
     <div id="apagado" hidden>
       <span>{e(t["pantalla_vacia"])}</span>
@@ -2361,6 +2396,8 @@ def pagina(idioma):
       <label>{e(t["autonomia"])}<select id="aj-autonomia">{op_autonomia}</select></label>
     </div>
     <p class="tenue">{e(t["autonomia_ayuda"])}</p>
+    <label>{e(t["mic_label"])}<select id="aj-mic"><option value="">{e(t["mic_predeterminado"])}</option></select></label>
+    <p class="tenue" id="aj-mic-ayuda">{e(t["mic_ayuda"])}</p>
     <label>{e(t["relevo"])}<select id="aj-relevo">{op_relevo}</select></label>
     <p class="tenue">{e(t["relevo_ayuda"])}</p>
     <label class="fila"><input type="checkbox" id="aj-sub"> {e(t["subagentes_permitir"])}</label>
