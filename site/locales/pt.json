@@ -116,6 +116,10 @@
       "titulo": "O que você executa volta ao agente",
       "texto": "Quando terminam os comandos que o agente propôs e você executa pelo painel, este conta ao agente o que foi executado e como saiu, para que ele não os proponha de novo e confira se funcionaram. O que você digita à mão não é repassado. Você configura: com a saída, só o que foi executado ou sem avisar."
     },
+    "autorrevision": {
+      "titulo": "Se recupera sozinho",
+      "texto": "Se o painel roda como serviço e para de responder, um vigia interno percebe em menos de dois minutos e o reinicia sem mexer nos agentes, que continuam no tmux. Cada início fica registrado no panel.log, e o dixi-tower doctor diz se a autoverificação está ativa."
+    },
     "modelo": {
       "titulo": "Modelo por agente e lista compacta",
       "texto": "Cada agente mostra seu modelo (por exemplo, Claude Code · Opus 5.5) na lista e na ficha. A lista é compacta por padrão, com duas linhas por agente, e você pode trocar para confortável."
