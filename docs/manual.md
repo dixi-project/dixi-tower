@@ -230,7 +230,7 @@ Type in the box under the console and press **Enter** to send (**Shift+Enter** a
 
 - **Files and images.** Drag or paste them onto the box. The browser does not reveal the real path of what you drop, so the panel saves a copy (up to 25 MB) and inserts its path.
 - **Real paths.** **Path** opens a browser of the folders inside your home folder and inserts the real path of the file or folder you pick, without copying anything.
-- **Dictation.** Hold the **space bar** with the box empty, or the **Dictate** button, and speak; release to stop. The text stays in the box for you to review. It uses your browser's speech recognition, which is not local: Chrome sends the audio to Google and Safari to Apple.
+- **Dictation.** Hold the **space bar** with the box empty, or the **Dictate** button, and speak; release to stop. The text stays in the box for you to review. It uses your browser's speech recognition, which is not local: Chrome sends the audio to Google and Safari to Apple. If dictation writes nothing and "No audio is coming from the microphone" shows up, the browser is using a microphone that delivers no sound (for example, an iPhone through Continuity): pick yours in **Settings › Agents › Dictation microphone**, which is saved in that browser.
 - **Interrupt.** **Esc (interrupt)** stops what the agent is doing without closing it.
 
 ### Your own terminal for the agent
