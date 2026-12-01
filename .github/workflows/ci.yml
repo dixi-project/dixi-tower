@@ -65,6 +65,8 @@ jobs:
         run: tests/auto-continuar-robustez.sh
       - name: Dictado (micrófono elegido y aviso sin audio)
         run: tests/dictado.sh
+      - name: Órdenes por voz con «Dixi» (intérprete y escucha local)
+        run: tests/voz.sh
       - name: Relevo al agente tras ejecutar sus comandos propuestos
         run: tests/relevo.sh
       - name: Integración del relevo con auto-continuar y el panel
