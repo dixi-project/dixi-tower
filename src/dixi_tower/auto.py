@@ -190,6 +190,7 @@ def _caja(lineas):
 
 def _pantalla_libre(pantalla, motor):
     """"" si la pantalla permite continuar; si no, el motivo."""
+    motor = config.motor_base(motor) or motor
     lineas = _cola(pantalla)
     cola = ANSI.sub("", "\n".join(lineas)).lower()
     if MENU_NUMERADO.search(cola) or any(p.lower() in cola for p in CLAUDE_ARRANQUE + CLAUDE_ESPERA + CODEX_ESPERA + OCUPADO):
@@ -205,7 +206,7 @@ def decidir(estado, conf, auto, pantalla, ahora, bloqueo_ts, limite):
     if not conf.get("activo"):
         return "nada", "off"
     motor = (estado.get("config") or {}).get("motor") or "claude"
-    if motor not in ("claude", "codex"):
+    if config.motor_base(motor) is None:
         return "nada", "motor"
     ft = estado.get("fin_turno") if isinstance(estado.get("fin_turno"), dict) else {}
     fts = ft.get("ts")

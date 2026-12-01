@@ -122,6 +122,7 @@
   "guardar": "Enregistrer",
   "error_config": "Impossible d'enregistrer les réglages.",
   "uso_codex": "indisponible avec ce moteur",
+  "uso_local": "modèle local : n’utilise pas votre abonnement ni ses limites",
   "uso_pendiente": "affichée dès que Codex la communique dans son pied de page",
   "uso_sin_control": "les limites ne sont pas appliquées avec ce moteur",
   "codex_nota": "Avec Codex : son sandbox protège .git, donc en supervisée et en équilibrée il te demande de valider chaque commit, et en autonome un relecteur automatique le valide. La première fois dans chaque dépôt, il demande de faire confiance au dossier. L'utilisation est affichée mais les limites ne peuvent pas être appliquées, et le plafond de sous-agents s'applique à l'allumage de l'agent.",

@@ -131,6 +131,28 @@ Besides Claude Code and Codex, you can use any agent that runs in a terminal: an
 
 With your own engine, Dixi Tower gives you everything that does not depend on the engine: its own worktree and branch, live console, keyboard, lifecycle and an approximate state (from changes on its screen). Autonomy, subagents, usage limits and the own guard do not apply: that depends on what your engine offers.
 
+## Local models (Ollama and LM Studio)
+
+You can use a model running on your machine without losing the tower integration. Claude Code or Codex stay as the engine, so hooks, the end-of-turn mark, auto-continue and the queue keep working; only the model behind them changes. Define them under the `modelos_locales` key of `config.json`:
+
+```json
+{
+  "modelos_locales": {
+    "qwen": {"motor": "claude", "proveedor": "ollama", "modelo": "qwen3-coder:30b"},
+    "glm":  {"motor": "claude", "proveedor": "lmstudio", "modelo": "glm-4.7-flash"},
+    "oss":  {"motor": "codex",  "proveedor": "ollama", "modelo": "gpt-oss:20b"}
+  }
+}
+```
+
+- `motor`: `claude` or `codex`. `proveedor`: `ollama` (Ollama 0.14 or later) or `lmstudio` (LM Studio 0.4.1 or later). `modelo`: the name as your server serves it.
+- `url` is optional: `http://localhost:11434` for Ollama and `http://localhost:1234` for LM Studio by default. **Only an address on this machine is accepted** (`localhost`, `127.0.0.1` or `[::1]`, with no user or path): never a cloud URL or another machine on the network. Codex always uses its provider's default port (`--oss --local-provider`). An invalid entry is ignored.
+- Each entry shows up in the engine selectors as “Claude Code · Ollama · qwen3-coder:30b”, and `dixi-tower doctor` tells you whether its server answers.
+- With Claude Code, the tower clears the cloud keys as always, then exports `ANTHROPIC_BASE_URL` (the local address) and `ANTHROPIC_AUTH_TOKEN` (`ollama` or `lmstudio`, which is not a key), and passes `--model`.
+- A local model does not use your subscription: the account usage limits do not apply to it.
+
+First pull the model (`ollama pull qwen3-coder:30b`) and raise the server context to 32,768 tokens or more (in Ollama, in its settings or with `OLLAMA_CONTEXT_LENGTH`): the default is too short for an agent. Pick a model that is good at tool calling and fits in your memory. Local models do worse than cloud ones on long tasks: try them first on something small.
+
 ## Files and paths in the prompt
 
 To tell the agent which file or folder you mean:
