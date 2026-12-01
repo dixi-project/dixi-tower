@@ -83,6 +83,7 @@ def modelo_de(agente, motor):
     return limpiar_modelo(u.get("modelo"))
 
 COLUMNAS, FILAS = 140, 45
+VOZ_ACCIONES = ("despertar", "ajustes", "nuevo", "agente", "terminal", "marcar_todos", "marcar_seguros", "ejecutar", "si", "no")
 TECLAS = {"Enter", "Escape", "Up", "Down", "1", "2", "3"}
 
 
@@ -1231,6 +1232,7 @@ button.peligro.armado{background:var(--rojo);border-color:var(--rojo);color:var(
 #ex-lista .ex-carpeta{font-weight:600}
 #ex-error{color:var(--rojo)}
 #dictar{display:inline-flex;align-items:center;gap:6px}
+.voz{margin:2px 10px 4px;font-size:12px}
 #dictar.grabando{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-azul)}
 #ayuda-dictado{color:var(--rojo)}
 input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;background:var(--fondo);color:var(--texto);font:13.5px/1.4 inherit;font-family:inherit}
@@ -1580,14 +1582,14 @@ JS = """
     if(!id||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.resolve(null);
     return navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id}}}).catch(function(){return null;});
   }
-  function finVoz(){rec=null;dictando=false;mic.classList.remove('grabando');sugerir(propuesta);txt.focus();}
+  function finVoz(){rec=null;dictando=false;mic.classList.remove('grabando');sugerir(propuesta);txt.focus();reanudarEscucha();}
   function idiomaVoz(){
     var n=navigator.language||lang;
     return n.toLowerCase().indexOf(lang)===0?n:document.documentElement.dataset.voz;
   }
   function empezarVoz(){
     if(!Rec||dictando||!sel)return;
-    dictando=true;soltado=false;oyo=false;
+    dictando=true;soltado=false;oyo=false;pausarEscucha();
     baseVoz=txt.value?txt.value.replace(/ *$/,' '):'';
     mic.classList.add('grabando');ayudaVoz.hidden=true;txt.placeholder=txt.dataset.escuchando;
     abrirMic().then(function(s){
@@ -1776,6 +1778,8 @@ JS = """
         rellenarCarpeta(d.carpeta_proyectos);
       }
       rellenarMic();
+      $('aj-voz').checked=localStorage.getItem('torre.voz')==='1';
+      $('aj-voz-habla').checked=localStorage.getItem('torre.voz.habla')!=='0';
       mostrarPestana(pestana||'agentes',!!pestana);
       aj.showModal();
     }).catch(mal);
@@ -1810,6 +1814,11 @@ JS = """
   $('form-ajustes').addEventListener('submit',function(ev){
     ev.preventDefault();ajE.hidden=true;
     if($('aj-mic').value)localStorage.setItem('torre.mic',$('aj-mic').value);else localStorage.removeItem('torre.mic');
+    localStorage.setItem('torre.voz.habla',$('aj-voz-habla').checked?'1':'0');
+    if($('aj-voz').checked!==(localStorage.getItem('torre.voz')==='1')){
+      localStorage.setItem('torre.voz',$('aj-voz').checked?'1':'0');
+      if($('aj-voz').checked)activarEscucha();else desactivarEscucha();
+    }
     var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,relevo:$('aj-relevo').value,
       subagentes:{permitidos:$('aj-sub').checked,max:parseInt($('aj-submax').value,10)||1},
       limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0},
@@ -2170,6 +2179,158 @@ JS = """
   setInterval(propsCargar,4000);
   setInterval(function(){cargarTerm(false);},1500);
   setInterval(function(){cargarLista().then(cargarFicha);},4000);
+  // ── Voz: órdenes con «Dixi». Intérprete puro: se prueba con Node en tests/voz.sh.
+  function normalizarVoz(t){
+    return String(t||'').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+      .replace(/[^a-z0-9]+/g,' ').trim();
+  }
+  function prepararFrases(textos){
+    var f={};
+    Object.keys(textos).forEach(function(k){
+      f[k]=String(textos[k]).split('|').map(function(x){return normalizarVoz(x).split(' ').filter(Boolean);})
+        .filter(function(x){return x.length;}).sort(function(a,b){return b.length-a.length;});
+    });
+    return f;
+  }
+  function encontrarVoz(pal,frases){
+    for(var i=0;i<pal.length;i++)for(var j=0;j<(frases||[]).length;j++){
+      var fr=frases[j],k=0;while(k<fr.length&&pal[i+k]===fr[k])k++;
+      if(k===fr.length)return {ini:i,fin:i+k};
+    }
+    return null;
+  }
+  function parecidoVoz(a,b){
+    if(!a||!b)return 0;if(a===b)return 1;
+    if((a.length>=3&&b.indexOf(a)>=0)||(b.length>=3&&a.indexOf(b)>=0))return 0.9;
+    var m=a.length,n=b.length,d=[],i,j;
+    for(i=0;i<=m;i++)d[i]=[i];
+    for(j=1;j<=n;j++)d[0][j]=j;
+    for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    return 1-d[m][n]/Math.max(m,n);
+  }
+  var ORDENES_VOZ=['marcar_seguros','marcar_todos','ejecutar','terminal','nuevo','ajustes','agente'];
+  function interpretarVoz(texto,frases,agentes,despierto){
+    var pal=normalizarVoz(texto).split(' ').filter(Boolean),r={despierta:!!despierto,accion:null,agente:null,opciones:[]};
+    var w=encontrarVoz(pal,frases.despertar);
+    if(w){r.despierta=true;pal=pal.slice(w.fin);}
+    else if(!despierto)return r;
+    if(!pal.length)return r;
+    if(despierto){
+      if(encontrarVoz(pal,frases.si)){r.accion='si';return r;}
+      if(encontrarVoz(pal,frases.no)){r.accion='no';return r;}
+    }
+    for(var i=0;i<ORDENES_VOZ.length;i++){
+      var m=encontrarVoz(pal,frases[ORDENES_VOZ[i]]);
+      if(!m)continue;
+      r.accion=ORDENES_VOZ[i];
+      if(r.accion==='agente'){
+        var dicho=pal.slice(m.fin).join('');
+        var notas=(agentes||[]).map(function(n){return {n:n,p:parecidoVoz(dicho,normalizarVoz(n).replace(/ /g,''))};})
+          .filter(function(x){return x.p>=0.6;}).sort(function(a,b){return b.p-a.p;});
+        if(notas.length===1||(notas.length>1&&notas[0].p-notas[1].p>=0.05))r.agente=notas[0].n;
+        else r.opciones=notas.map(function(x){return x.n;});
+      }
+      return r;
+    }
+    r.accion='desconocida';
+    return r;
+  }
+
+  // ── Voz: escucha. Solo reconocimiento en el equipo (processLocally): nunca se envía audio a la nube.
+  var vozEl=$('voz-estado'),vozFrases=prepararFrases(JSON.parse(vozEl.dataset.frases)),vozT=JSON.parse(vozEl.dataset.textos),
+      vozRec=null,vozFlujo=null,vozActiva=false,vozPausa=0,vozHablando=false,vozDespierto=0,vozPendiente=null,vozPendienteHasta=0,vozDesde=0;
+  function vozMostrar(t){vozEl.textContent=t||'';vozEl.hidden=!t;}
+  function vozSoltarMic(){if(vozFlujo){vozFlujo.getTracks().forEach(function(x){x.stop();});vozFlujo=null;}}
+  function vozDetener(){var r=vozRec;vozRec=null;if(r){try{r.abort();}catch(e){}}vozSoltarMic();}
+  function vozArrancar(){
+    if(!vozActiva||vozPausa||vozHablando||vozRec||!Rec)return;
+    abrirMic().then(function(s){
+      if(!vozActiva||vozPausa||vozHablando||vozRec){if(s)s.getTracks().forEach(function(x){x.stop();});return;}
+      vozFlujo=s;var r=new Rec();vozRec=r;vozDesde=Date.now();
+      r.lang=idiomaVoz();r.continuous=true;r.interimResults=false;r.processLocally=true;
+      r.onresult=function(ev){var res=ev.results[ev.results.length-1];if(res&&res.isFinal)vozOir(res[0].transcript);};
+      r.onerror=function(ev){
+        if(['not-allowed','service-not-allowed','language-not-supported'].indexOf(ev.error)>=0){vozActiva=false;vozMostrar(vozT.no_local);}
+      };
+      r.onend=function(){
+        if(vozRec!==r)return;
+        vozRec=null;vozSoltarMic();
+        // Una sesión que se corta enseguida (sin micrófono, sin audio) no se reintenta en bucle.
+        setTimeout(vozArrancar,Date.now()-vozDesde<1500?5000:300);
+      };
+      var p=s&&s.getAudioTracks()[0];
+      try{if(p){try{r.start(p);}catch(e){r.start();}}else r.start();}catch(e){vozRec=null;vozSoltarMic();}
+      if(!(vozDespierto>Date.now()))vozMostrar(vozT.escuchando);
+    });
+  }
+  function pausarEscucha(){vozPausa++;vozDetener();}
+  function reanudarEscucha(){if(vozPausa>0)vozPausa--;setTimeout(vozArrancar,300);}
+  function vozDecir(t,luego){
+    vozMostrar(t);
+    if(localStorage.getItem('torre.voz.habla')==='0'||!window.speechSynthesis){if(luego)luego();return;}
+    vozHablando=true;vozDetener();
+    var u=new SpeechSynthesisUtterance(t);u.lang=document.documentElement.dataset.voz;
+    var fin=function(){if(!vozHablando)return;vozHablando=false;if(luego)luego();vozArrancar();};
+    u.onend=fin;u.onerror=fin;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }
+  function vozOir(texto){
+    var ahora=Date.now(),pendiente=vozPendiente&&ahora<vozPendienteHasta?vozPendiente:null;
+    var nombres=items().map(function(b){return b.dataset.p;});
+    var r=interpretarVoz(texto,vozFrases,nombres,!!pendiente||vozDespierto>ahora);
+    if(!r.despierta)return;
+    vozDespierto=0;
+    if(pendiente){vozPendiente=null;if(r.accion==='si')pendiente();else vozDecir(vozT.cancelado);return;}
+    vozPendiente=null;
+    if(r.accion===null){vozDecir(vozT.hola,function(){vozDespierto=Date.now()+8000;vozMostrar(vozT.te_escucho);});return;}
+    vozHacer(r,nombres);
+  }
+  function vozHacer(r,nombres){
+    var a=r.accion;
+    if(a==='ajustes'){vozDecir(vozT.ok_ajustes);abrirAjustes(null);}
+    else if(a==='nuevo'){vozDecir(vozT.ok_nuevo);$('abrir-nuevo').click();}
+    else if(a==='agente'){
+      if(r.agente){vozDecir(vozT.ok_agente.replace('{agente}',function(){return r.agente;}));elegir(r.agente);}
+      else vozDecir(vozT.agente_no.replace('{opciones}',function(){return (r.opciones.length?r.opciones:nombres).slice(0,5).join(', ');}));
+    }
+    else if(a==='terminal'){
+      if(bEj&&!bEj.hidden&&!bEj.disabled){vozDecir(vozT.ok_terminal);bEj.click();}else vozDecir(vozT.nada_terminal);
+    }
+    else if(a==='marcar_seguros'){$('p-todos').click();vozDecir(vozT.ok_marcar_seguros);}
+    else if(a==='marcar_todos'){
+      [].forEach.call(shProps.querySelectorAll('li'),function(li){
+        var c=li.querySelector('.p-sel');
+        if(c&&!c.disabled&&li.dataset.ejec==='1'&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));}
+      });
+      vozDecir(vozT.ok_marcar_todos);
+    }
+    else if(a==='ejecutar'){
+      var l=elegidos();
+      if(!l.length){vozDecir(vozT.nada_seleccionado);return;}
+      var riesgo=l.some(function(li){return li.dataset.riesgo==='1';});
+      // Ejecutar comandos pide confirmación de voz; con riesgo, el botón necesita su segundo clic.
+      vozPendiente=function(){vozDecir(vozT.ok_ejecutar);pEj.click();if(riesgo)setTimeout(function(){pEj.click();},700);};
+      vozPendienteHasta=Date.now()+15000;
+      vozDecir((riesgo?vozT.confirmar_riesgo:vozT.confirmar_ejecutar).replace('{n}',l.length));
+    }
+    else vozDecir(vozT.no_entendi);
+  }
+  function activarEscucha(){
+    if(!Rec||typeof Rec.available!=='function'){vozMostrar(vozT.no_local);return;}
+    var opc={langs:[idiomaVoz()],processLocally:true};
+    Rec.available(opc).then(function(e){
+      if(e==='available'){vozActiva=true;vozArrancar();}
+      else if((e==='downloadable'||e==='downloading')&&typeof Rec.install==='function'){
+        vozMostrar(vozT.descargando);
+        Rec.install(opc).then(function(ok){if(ok){vozActiva=true;vozArrancar();}else vozMostrar(vozT.no_local);})
+          .catch(function(){vozMostrar(vozT.no_local);});
+      }
+      else vozMostrar(vozT.no_local);
+    }).catch(function(){vozMostrar(vozT.no_local);});
+  }
+  function desactivarEscucha(){vozActiva=false;vozPendiente=null;vozDespierto=0;vozDetener();vozMostrar('');}
+  if(localStorage.getItem('torre.voz')==='1')activarEscucha();
+
 })();
 """
 
@@ -2230,6 +2391,7 @@ def pagina(idioma):
       <button type="button" class="b" id="densidad" aria-pressed="false" aria-label="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" title="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" data-titulo="{e(t["densidad"], quote=True)}" data-compacta="{e(t["densidad_compacta"], quote=True)}" data-comoda="{e(t["densidad_comoda"], quote=True)}"><span aria-hidden="true">☰</span></button></span>
     </div>
   </div>
+  <p id="voz-estado" class="tenue voz" role="status" hidden data-frases="{e(json.dumps({a: t["voz_f_" + a] for a in VOZ_ACCIONES}, ensure_ascii=False), quote=True)}" data-textos="{e(json.dumps({k[4:]: v for k, v in t.items() if k.startswith("voz_") and not k.startswith("voz_f_")}, ensure_ascii=False), quote=True)}"></p>
   <div id="lado">
 {lista(idioma)}
   </div>
@@ -2372,6 +2534,9 @@ def pagina(idioma):
     <p class="tenue">{e(t["autonomia_ayuda"])}</p>
     <label>{e(t["mic_label"])}<select id="aj-mic"><option value="">{e(t["mic_predeterminado"])}</option></select></label>
     <p class="tenue" id="aj-mic-ayuda">{e(t["mic_ayuda"])}</p>
+    <label class="fila"><input type="checkbox" id="aj-voz"> {e(t["voz_activar"])}</label>
+    <label class="fila"><input type="checkbox" id="aj-voz-habla"> {e(t["voz_hablar"])}</label>
+    <p class="tenue">{e(t["voz_ayuda"])}</p>
     <label>{e(t["relevo"])}<select id="aj-relevo">{op_relevo}</select></label>
     <p class="tenue">{e(t["relevo_ayuda"])}</p>
     <label class="fila"><input type="checkbox" id="aj-sub"> {e(t["subagentes_permitir"])}</label>
