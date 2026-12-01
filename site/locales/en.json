@@ -116,6 +116,10 @@
       "titulo": "What you run goes back to the agent",
       "texto": "When the commands the agent proposed and you run from the panel finish, the panel tells the agent what ran and how it went, so it does not propose them again and can check they worked. What you type by hand is not relayed. You choose: with the output, only what ran, or no notice."
     },
+    "autorrevision": {
+      "titulo": "Recovers on its own",
+      "texto": "If the panel runs as a service and stops responding, an internal watchdog notices within two minutes and restarts it without touching your agents, which keep running in tmux. Every start is logged in panel.log, and dixi-tower doctor tells you whether the self-check is on."
+    },
     "modelo": {
       "titulo": "Model per agent and a compact list",
       "texto": "Each agent shows its model (for example, Claude Code · Opus 5.5) in the list and on its card. The list is compact by default, two lines per agent, and you can switch it to comfortable."

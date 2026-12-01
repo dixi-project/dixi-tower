@@ -116,6 +116,10 @@
       "titulo": "Lo que ejecutas vuelve al agente",
       "texto": "Cuando terminan los comandos que el agente propuso y ejecutas desde el panel, este le cuenta al agente qué se ejecutó y cómo salió, para que no los proponga de nuevo y compruebe si funcionaron. Lo que tecleas a mano no se releva. Lo configuras: con la salida, solo qué se ejecutó o sin avisar."
     },
+    "autorrevision": {
+      "titulo": "Se recupera solo",
+      "texto": "Si el panel corre como servicio y deja de responder, un vigilante interno lo nota en menos de dos minutos y lo reinicia sin tocar a los agentes, que siguen en tmux. Cada arranque queda en panel.log, y dixi-tower doctor te dice si la autorrevisión está activa."
+    },
     "modelo": {
       "titulo": "Modelo por agente y lista compacta",
       "texto": "Cada agente muestra su modelo (por ejemplo, Claude Code · Opus 5.5) en la lista y en su ficha. La lista es compacta por defecto, con dos líneas por agente, y puedes pasarla a cómoda."
