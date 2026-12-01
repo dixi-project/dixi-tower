@@ -152,7 +152,12 @@ P2=$(python3 -c "import socket; s=socket.socket(); s.bind(('127.0.0.1', 0)); pri
 python3 -c "open('$T/datos/panel.log', 'w').write('viejo\\n' * 200000)"
 python3 -B "$SRC/panel.py" "$P2" >> "$T/datos/panel.log" 2>&1 &
 PID2=$!
-espera "grep -q 'arranca:.*puerto $P2' '$T/datos/panel.log'"
+# El runner de macOS de la CI es lento: se espera hasta 60 s a que el panel responda y anote su arranque.
+for i in $(seq 1 240); do
+  curl -s -o /dev/null -m 2 "http://127.0.0.1:$P2/api/salud" && grep -q "arranca:.*puerto $P2" "$T/datos/panel.log" && break
+  sleep 0.25
+done
+grep -q "arranca:.*puerto $P2" "$T/datos/panel.log" || echo "  (el panel de prueba no anotó su arranque: $(tail -c 300 "$T/datos/panel.log" | tr '\n' ' '); copias: $(ls "$T/datos" | tr '\n' ' '))"
 debe "un panel.log de más de 1 MiB pasa a panel.log.1 al arrancar" "[ \"\$(head -n 1 '$T/datos/panel.log.1')\" = viejo ]"
 debe "y el nuevo panel.log empieza por el arranque" "head -n 1 '$T/datos/panel.log' | grep -E '\\[panel\\] arranca: .*puerto $P2'"
 debe "el nuevo panel.log ya no trae lo viejo" "! grep -q '^viejo' '$T/datos/panel.log'"
