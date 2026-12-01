@@ -267,6 +267,16 @@ No continúa si el agente pregunta o te necesita, si hay una caja de permiso o d
 
 Los agentes que crees después guardan su propia configuración de auto-continuar al lanzarse y no siguen los cambios posteriores de la global; ajústalos por agente en sus Ajustes.
 
+### Seguir con la siguiente tarea
+
+En **Configuración › Tareas › Seguir con la siguiente tarea** marcas los proyectos en los que la torre lanza sola la siguiente tarea del tablero. Cuando en un proyecto marcado no queda ningún agente trabajando (el último cerró con `[[dixi:terminado]]`), la torre lee `tasks/TASKS.md` de la rama base y lanza la siguiente tarea `[ ]` con id, por prioridad, saltando las bloqueadas, las que ya lanzó y las que ya tienen agente. Al activarla en un proyecto sin agentes, lanza la primera. Es código de la torre, sin IA.
+
+- **No contesta por ti.** Un agente que pregunta, pide permiso o está bloqueado sigue ocupando su plaza y el proyecto espera; los demás proyectos siguen.
+- **Frenos:** el tope de tareas en revisión, los límites de uso de la cuenta, 10 minutos de espera tras un lanzamiento fallido y como mucho 20 lanzamientos por proyecto al día. Con «Agentes a la vez por proyecto» (1 a 5, por defecto 1) decides cuántos trabajan en paralelo.
+- **Integrar sigue siendo tuyo.** Cada tarea termina en un PR; si no los integras, el tope de revisión detiene la cola.
+
+Los agentes se lanzan con la configuración global; conviene la autonomía «Autónoma». Cada lanzamiento, cada espera y cada fallo quedan en `~/.dixi-tower/cola/registro.log`. Funciona mientras el panel esté encendido; con `DIXI_TOWER_COLA=0` el panel no arranca el hilo.
+
 ## 10. Detener, encender de nuevo y eliminar
 
 **Detener agente** cierra la sesión. No se pierde nada: el worktree, la rama y la conversación se conservan.

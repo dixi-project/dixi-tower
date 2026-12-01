@@ -131,6 +131,32 @@ def tablero():
     return None
 
 
+NOMBRE_PROYECTO = re.compile(r"^\w[\w.-]{0,79}$")
+COLA = {"proyectos": [], "max_agentes": 1}
+
+
+def validar_cola(valor):
+    """Qué guardar como `cola`: proyectos donde la torre lanza sola la siguiente tarea del
+    tablero al entregar un agente (cola.py), y cuántos agentes a la vez por proyecto.
+    Solo global. Sanea en vez de rechazar; un valor que no es objeto lanza ValueError."""
+    if not isinstance(valor, dict):
+        raise ValueError("p_config_invalida")
+    proyectos = []
+    for p in valor.get("proyectos") if isinstance(valor.get("proyectos"), list) else []:
+        if isinstance(p, str) and NOMBRE_PROYECTO.match(p) and p not in proyectos and len(proyectos) < 100:
+            proyectos.append(p)
+    return {"proyectos": proyectos, "max_agentes": _entero(valor.get("max_agentes"), 1, 5, COLA["max_agentes"])}
+
+
+def cola():
+    """La cola de tareas guardada; apagada (sin proyectos) por defecto."""
+    crudo = _leer(ruta_global()).get("cola")
+    try:
+        return validar_cola(crudo)
+    except ValueError:
+        return dict(COLA, proyectos=[])
+
+
 def carpeta_proyectos():
     """Carpeta donde viven tus repositorios, o "" si se eligió no tener ninguna.
 
@@ -224,7 +250,7 @@ def guardar_global(datos):
     actual = _leer(ruta_global())
     nueva = dict(actual) if isinstance(actual, dict) else {}
     nueva.update(normalizar(datos, global_()))
-    for clave, validar in (("carpeta_proyectos", validar_carpeta), ("tablero", validar_tablero)):
+    for clave, validar in (("carpeta_proyectos", validar_carpeta), ("tablero", validar_tablero), ("cola", validar_cola)):
         if clave in datos:
             valor = validar(datos[clave])
             if valor is None:
