@@ -63,6 +63,8 @@ jobs:
         run: tests/auto-continuar.sh
       - name: Robustez de auto-continuar (gracia, pegado, rotación, pantallas)
         run: tests/auto-continuar-robustez.sh
+      - name: Dictado (micrófono elegido y aviso sin audio)
+        run: tests/dictado.sh
       - name: Sugerencia del agente con varias palabras y tecla Tab
         run: tests/sugerencia.sh
       - name: Relevo al agente tras ejecutar sus comandos propuestos

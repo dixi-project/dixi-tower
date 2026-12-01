@@ -16,6 +16,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Corregido
 
+- El dictado ya no falla en silencio cuando el navegador usa un micrófono que no entrega audio (p. ej. el de un iPhone por Continuidad, que Chrome puede tomar como predeterminado). En Configuración › Agentes se elige el micrófono para dictar, guardado en ese navegador, y si una sesión de voz termina sola sin recibir audio el panel lo avisa.
 - La sugerencia del agente (el texto atenuado de su caja) ya se detecta también cuando tiene varias palabras: Claude Code pinta cada palabra en su propio bloque atenuado y el panel solo aceptaba uno, así que esas sugerencias no aparecían en la caja ni se pegaban con Tab. Nuevo botón «Tab ⇥» entre las teclas, que envía Tab a la terminal del agente para aceptar su sugerencia allí.
 
 ## [0.4.0] — 2026-11-30
