@@ -1908,16 +1908,15 @@ JS = """
       $('aj-carpeta').value=ruta;document.querySelector('input[name=aj-cmodo][value=carpeta]').checked=true;
     });
   });
+  // Las casillas de voz son de este navegador y se aplican al marcarlas, sin esperar a Guardar
+  // (el clic cuenta como gesto para que Chrome descargue el idioma).
+  $('aj-voz').addEventListener('change',function(){var si=this.checked;localStorage.setItem('torre.voz',si?'1':'0');if(si)activarEscucha();else desactivarEscucha();});
+  $('aj-voz-habla').addEventListener('change',function(){localStorage.setItem('torre.voz.habla',this.checked?'1':'0');});
   // «Mostrar lo que oye» se aplica al momento, sin esperar a Guardar.
   $('aj-voz-ver').addEventListener('change',function(){localStorage.setItem('torre.voz.ver',this.checked?'1':'0');if(!this.checked)window.vozVisto='';});
   $('form-ajustes').addEventListener('submit',function(ev){
     ev.preventDefault();ajE.hidden=true;
     if($('aj-mic').value)localStorage.setItem('torre.mic',$('aj-mic').value);else localStorage.removeItem('torre.mic');
-    localStorage.setItem('torre.voz.habla',$('aj-voz-habla').checked?'1':'0');
-    if($('aj-voz').checked!==(localStorage.getItem('torre.voz')==='1')){
-      localStorage.setItem('torre.voz',$('aj-voz').checked?'1':'0');
-      if($('aj-voz').checked)activarEscucha();else desactivarEscucha();
-    }
     var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,relevo:$('aj-relevo').value,
       subagentes:{permitidos:$('aj-sub').checked,max:parseInt($('aj-submax').value,10)||1},
       limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0},

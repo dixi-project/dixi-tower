@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Las casillas «Escuchar «Dixi»» y «Responder con voz» se aplican al marcarlas, como «Mostrar lo que oye»: antes había que pulsar Guardar, y quien la marcaba y cerraba el diálogo se quedaba sin escucha.
+
 ## [0.5.2] — 2026-12-02
 
 ### Añadido
