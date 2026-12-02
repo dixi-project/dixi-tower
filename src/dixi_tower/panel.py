@@ -33,6 +33,7 @@ from urllib.parse import quote, unquote
 import archivos
 import cambios
 import pr
+import pruebas
 import auto
 import carpeta as revision
 import config
@@ -1005,6 +1006,36 @@ def api_pr(datos, idioma):
     return codigo, res
 
 
+def api_pruebas(datos, idioma):
+    """Pestaña Pruebas: estado, correr (guarda el comando del proyecto) o detener las pruebas del agente."""
+    error = CAT[idioma]["pb_error"]
+    raiz = _worktree_de(datos)
+    if not raiz:
+        return 404, {"mensaje": error}
+    agente, op = datos["agente"], datos.get("op")
+    try:
+        proyecto = json.load(open(config.ruta_estado(agente), encoding="utf-8")).get("proyecto") or agente
+    except (OSError, ValueError):
+        proyecto = agente
+    if op == "estado":
+        codigo, res = 200, pruebas.estado(agente)
+        detectado = pruebas.detectar(raiz)
+        res.update(detectado=detectado, comando=pruebas.comando_guardado(proyecto) or detectado)
+    elif op == "correr":
+        try:
+            pruebas.guardar_comando(proyecto, datos.get("comando"))
+        except ValueError:
+            return 400, {"mensaje": CAT[idioma]["pb_comando_invalido"]}
+        codigo, res = pruebas.correr(agente, raiz, datos.get("comando"))
+    elif op == "detener":
+        codigo, res = pruebas.detener(agente)
+    else:
+        return 400, {"mensaje": error}
+    if "clave" in res:
+        res["mensaje"] = CAT[idioma].get(res["clave"]) or error
+    return codigo, res
+
+
 def api_cambios(datos, idioma):
     """Pestaña Cambios: resumen (rama, base, commits y archivos) o diff de un archivo, solo lectura."""
     error = CAT[idioma]["cb_error"]
@@ -1398,6 +1429,13 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 #cambios{position:relative;display:flex;flex-direction:column;width:min(460px,45vw);min-width:280px;height:100vh;overflow:auto;padding:12px 14px;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
 #cb-info{overflow-wrap:anywhere;font-size:12px}
 #pr{position:relative;display:flex;flex-direction:column;width:min(440px,44vw);min-width:280px;height:100vh;overflow:auto;padding:12px 14px;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
+#pruebas{position:relative;display:flex;flex-direction:column;width:min(480px,46vw);min-width:280px;height:100vh;overflow:auto;padding:12px 14px;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
+.pb-cmd{display:grid;gap:4px;margin-top:8px;font-size:12px;color:var(--tenue)}
+#pb-comando{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pb-botones{margin-top:8px}
+.pb-est{margin:8px 0 0;font-size:12.5px;font-weight:600}
+.pb-ok{color:#3fb950}.pb-fallo{color:#f85149}.pb-corriendo{color:#d29922}.pb-detenida,.pb-interrumpida,.pb-nada{color:var(--tenue)}
+#pb-salida{flex:1 0 auto;min-height:120px;margin:8px 0 0;padding:10px 12px;background:#0d1117;color:#d7dce4;border-radius:8px;overflow:auto;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
 .pr-enlace{display:block;margin-top:6px;font-weight:600;color:var(--texto);overflow-wrap:anywhere}
 .pr-etiquetas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0;font-size:11.5px}
 .pr-et{padding:1px 7px;border:1px solid var(--borde);border-radius:9px}
@@ -1463,7 +1501,8 @@ a.pr-ch-nombre:hover{text-decoration:underline}
 .ar-pestana{bottom:132px}
 .cb-pestana{bottom:248px}
 .pr-pestana{bottom:364px}
-#archivos,#cambios,#pr{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px);min-width:0;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}}
+.pb-pestana{bottom:480px}
+#archivos,#cambios,#pr,#pruebas{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px);min-width:0;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}}
 """
 
 JS = """
@@ -1576,7 +1615,7 @@ JS = """
       if(p!==sel)return;
       ficha.innerHTML=h;
       var viva=!!(ficha.firstElementChild&&ficha.firstElementChild.dataset.viva==='1');
-      form.hidden=!viva;$('apagado').hidden=viva;shFicha();arFicha();cbFicha();prFicha();
+      form.hidden=!viva;$('apagado').hidden=viva;shFicha();arFicha();cbFicha();prFicha();pbFicha();
       if(enfocar){enfocar=false;if(!form.hidden&&!$('nuevo').open)txt.focus({preventScroll:true});}
     }).catch(mal);
   }
@@ -2151,6 +2190,7 @@ JS = """
     if(si&&arAbierto)arMostrar(false);
     if(si&&cbAbierto)cbMostrar(false);
     if(si&&prAbierto)prMostrar(false);
+    if(si&&pbAbierto)pbMostrar(false);
     [bTerm,pest,plegar].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
     if(o.usuario){prefAbierto=si;localStorage.setItem('torre.sh.abierto',si?'1':'0');}
     shModal();
@@ -2467,6 +2507,7 @@ JS = """
       if(shAbierto)shMostrar(false,{usuario:true});
       if(cbAbierto)cbMostrar(false);
       if(prAbierto)prMostrar(false);
+      if(pbAbierto)pbMostrar(false);
       arRaiz();
       if(o.foco)$('ar-t').focus({preventScroll:true});
     }else if(o.foco)arPest.focus({preventScroll:true});
@@ -2578,6 +2619,7 @@ JS = """
       if(shAbierto)shMostrar(false,{usuario:true});
       if(arAbierto)arMostrar(false);
       if(prAbierto)prMostrar(false);
+      if(pbAbierto)pbMostrar(false);
       cbCargar();
       if(o.foco)$('cb-t').focus({preventScroll:true});
     }else if(o.foco)cbPest.focus({preventScroll:true});
@@ -2674,6 +2716,7 @@ JS = """
       if(shAbierto)shMostrar(false,{usuario:true});
       if(arAbierto)arMostrar(false);
       if(cbAbierto)cbMostrar(false);
+      if(pbAbierto)pbMostrar(false);
       prCargar();
       if(o.foco)$('pr-t').focus({preventScroll:true});
     }else if(o.foco)prPest.focus({preventScroll:true});
@@ -2744,6 +2787,78 @@ JS = """
   });
   // Mientras está abierta se refresca cada minuto (los checks cambian solos).
   setInterval(function(){if(prAbierto&&!document.hidden)prCargar();},60000);
+  // ── Pruebas: correr las pruebas del proyecto en el worktree del agente (/api/pruebas). Una
+  // ejecución por agente, en segundo plano; mientras corre se consulta su estado.
+  var pbSec=$('pruebas'),pbPest=$('pb-pestana'),pbT=JSON.parse(pbSec.dataset.textos),pbAbierto=false,pbAg=null,
+      pbReloj=0,pbUltimo=null,pbIcono={ok:'✓',fallo:'✗',corriendo:'●',detenida:'⊘',interrumpida:'⊘',nada:''};
+  function pbPedir(d){
+    d.agente=pbAg||sel;
+    return fetch('/api/pruebas',{method:'POST',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(d)})
+      .then(function(r){
+        var json=(r.headers.get('Content-Type')||'').indexOf('json')>=0;
+        if(r.status===403&&!json){location.reload();throw 0;}
+        return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw (j&&j.mensaje)||pbT.pb_error;return j;});
+      });
+  }
+  function pbMostrar(si,o){
+    o=o||{};pbAbierto=si;pbSec.hidden=!si;pbPest.hidden=si;
+    [pbPest,$('pb-plegar')].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
+    if(si){
+      if(shAbierto)shMostrar(false,{usuario:true});
+      if(arAbierto)arMostrar(false);
+      if(cbAbierto)cbMostrar(false);
+      if(prAbierto)prMostrar(false);
+      pbCargar(true);
+      if(o.foco)$('pb-t').focus({preventScroll:true});
+    }else{clearTimeout(pbReloj);if(o.foco)pbPest.focus({preventScroll:true});}
+  }
+  function pbFicha(){
+    var f=ficha.firstElementChild,wt=f?(f.dataset.wt||''):'';
+    if(!wt){if(pbAbierto)pbMostrar(false);return;}
+    if(pbAbierto&&pbAg!==sel)pbCargar(true);
+  }
+  function pbPintar(d,conComando){
+    pbUltimo=d;
+    var c=$('pb-comando');
+    if(conComando||!c.value)c.value=d.comando||'';
+    c.placeholder=pbT.pb_sin_comando;
+    var corr=d.estado==='corriendo',est=$('pb-est'),t=pbT['pb_estado_'+d.estado]||'';
+    est.className='pb-est pb-'+d.estado;
+    est.textContent=(pbIcono[d.estado]?pbIcono[d.estado]+' ':'')+t+
+      (d.fin&&d.inicio?' · '+pbT.pb_duracion.replace('{s}',function(){return Math.max(0,Math.round(d.fin-d.inicio));}):'');
+    var sal=$('pb-salida'),abajo=sal.scrollTop+sal.clientHeight>=sal.scrollHeight-8;
+    sal.textContent=d.salida||'';if(abajo)sal.scrollTop=sal.scrollHeight;
+    $('pb-correr').hidden=corr;$('pb-detener').hidden=!corr;$('pb-pasar').hidden=d.estado!=='fallo';
+    clearTimeout(pbReloj);
+    if(corr&&pbAbierto)pbReloj=setTimeout(function(){pbCargar(false);},1500);
+  }
+  function pbCargar(conComando){
+    pbAg=sel;
+    return pbPedir({op:'estado'}).then(function(d){$('pb-msg').textContent='';pbPintar(d,conComando);})
+      .catch(function(m){$('pb-msg').textContent=typeof m==='string'?m:pbT.pb_error;});
+  }
+  pbPest.addEventListener('click',function(){pbMostrar(true,{foco:true});});
+  $('pb-plegar').addEventListener('click',function(){pbMostrar(false,{foco:true});});
+  $('pb-correr').addEventListener('click',function(){
+    var cmd=$('pb-comando').value.trim();
+    if(!cmd){$('pb-msg').textContent=pbT.pb_sin_comando;return;}
+    $('pb-msg').textContent='';
+    pbPedir({op:'correr',comando:cmd}).then(function(){return pbCargar(false);})
+      .catch(function(m){$('pb-msg').textContent=typeof m==='string'?m:pbT.pb_error;});
+  });
+  $('pb-comando').addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();$('pb-correr').click();}});
+  $('pb-detener').addEventListener('click',function(){pbPedir({op:'detener'}).then(function(){return pbCargar(false);});});
+  $('pb-pasar').addEventListener('click',function(){
+    if(!pbUltimo)return;
+    accion({proyecto:sel,texto:mensajeFallo(pbT.pb_mensaje_fallo,pbUltimo.comando,pbUltimo.salida)})
+      .then(function(){$('pb-msg').textContent=pbT.pb_enviado;});
+  });
+  pbSec.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
+    if(ev.target&&ev.target.id==='pb-comando')return;
+    ev.preventDefault();pbMostrar(false,{foco:true});
+  });
   function viSucio(){return !!viTexto&&!viTexto.readOnly&&viTexto.value!==viOriginal;}
   function viEstado(){viEst.textContent=viTexto?(viTexto.readOnly?visor.dataset.lectura:viSucio()?visor.dataset.singuardar:''):'';}
   function viError(m){viE.textContent=m||'';viE.hidden=!m;}
@@ -3123,6 +3238,7 @@ def pagina(idioma):
   <button type="button" class="sh-pestana ar-pestana" id="ar-pestana" aria-controls="archivos" aria-expanded="false" aria-label="{e(t["ar_pestana_aria"], quote=True)}">{e(t["ar_boton"])}</button>
   <button type="button" class="sh-pestana cb-pestana" id="cb-pestana" aria-controls="cambios" aria-expanded="false" aria-label="{e(t["cb_pestana_aria"], quote=True)}">{e(t["cb_boton"])}</button>
   <button type="button" class="sh-pestana pr-pestana" id="pr-pestana" aria-controls="pr" aria-expanded="false" aria-label="{e(t["pr_pestana_aria"], quote=True)}">{e(t["pr_boton"])}</button>
+  <button type="button" class="sh-pestana pb-pestana" id="pb-pestana" aria-controls="pruebas" aria-expanded="false" aria-label="{e(t["pb_pestana_aria"], quote=True)}">{e(t["pb_boton"])}</button>
   </div>
   <aside id="archivos" aria-labelledby="ar-t" hidden>
     <header class="sh-cab">
@@ -3159,6 +3275,22 @@ def pagina(idioma):
     <div id="pr-cab"></div>
     <div id="pr-checks"></div>
     <div id="pr-coment"></div>
+  </aside>
+  <aside id="pruebas" aria-labelledby="pb-t" hidden data-textos="{e(json.dumps({k: v for k, v in t.items() if k.startswith("pb_")}, ensure_ascii=False), quote=True)}">
+    <header class="sh-cab">
+      <h3 id="pb-t" tabindex="-1">{e(t["pb_titulo"])}</h3>
+      <span class="letra"><button type="button" class="b" id="pb-plegar" aria-controls="pruebas" aria-expanded="true">{e(t["pb_plegar"])}</button></span>
+    </header>
+    <p class="ayuda">{e(t["pb_ayuda"])}</p>
+    <label class="pb-cmd">{e(t["pb_comando"])}<input type="text" id="pb-comando" autocomplete="off" spellcheck="false" maxlength="500"></label>
+    <div class="botones pb-botones">
+      <button type="button" class="b primario" id="pb-correr">{e(t["pb_correr"])}</button>
+      <button type="button" class="b" id="pb-detener" hidden>{e(t["pb_detener"])}</button>
+      <button type="button" class="b" id="pb-pasar" hidden>{e(t["pb_pasar"])}</button>
+    </div>
+    <p class="pb-est" id="pb-est" role="status"></p>
+    <p class="ayuda" id="pb-msg" role="alert"></p>
+    <pre id="pb-salida"></pre>
   </aside>
   <aside id="shell" aria-labelledby="sh-t" hidden>
     <div id="sh-sep" role="separator" aria-orientation="vertical" aria-controls="shell" tabindex="0" aria-label="{e(t["term_ancho"], quote=True)}" aria-valuemin="320" aria-valuemax="900" aria-valuenow="480" data-texto="{e(t["term_ancho_valor"], quote=True)}" title="{e(t["term_ancho_ayuda"], quote=True)}"></div>
@@ -3424,6 +3556,8 @@ class Manejador(BaseHTTPRequestHandler):
             return self._cambios()
         if self.path == "/api/pr":
             return self._api_json(api_pr)
+        if self.path == "/api/pruebas":
+            return self._api_json(api_pruebas)
         if self.path != "/api/accion":
             return self._enviar(404, "404")
         try:

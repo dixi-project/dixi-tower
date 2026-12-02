@@ -301,6 +301,15 @@ Debajo de **Cambios** está la pestaña **PR**: el pull request de la rama del a
 - **Comentarios**: los últimos comentarios y revisiones del pull request.
 - Se refresca sola cada minuto mientras está abierta; **Actualizar** lo hace al momento. Solo lee: no integra, no comenta y no relanza nada. Sin `gh` (o sin `gh auth login`) lo avisa.
 
+### Pestaña Pruebas
+
+Debajo de **PR** está la pestaña **Pruebas**: corre las pruebas del proyecto en la carpeta del agente, con su rama y sus cambios sin commit, sin abrir una terminal.
+
+- El **comando de pruebas** se detecta solo: `npm test` (si `package.json` tiene un script `test` de verdad), `make test`, `python3 -m pytest`, `go test ./...`, `cargo test` o `composer test`. Puedes cambiarlo; el panel lo recuerda para ese proyecto.
+- **Correr pruebas** (o **Intro** en el campo) las lanza en segundo plano; mientras corren se ve la salida y **Detener** las para. Hay un tope de 30 minutos.
+- Al terminar dice si **pasaron** o **fallaron**, cuánto tardaron y su salida. Si fallaron, **Pasar al agente** le envía las últimas líneas para que busque la causa y lo corrija.
+- Es lo mismo que ejecutar el comando en la terminal del agente: solo corre cuando tú lo pides. Una ejecución por agente a la vez.
+
 ### Auto-continuar
 
 Las reglas de cada agente le piden cerrar **cada** turno con una última línea: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` o `[[dixi:sigo]]`. Con **Auto-continuar** encendido, solo `[[dixi:sigo]]` hace que la torre, pasada la espera, pegue un «continúa» (más Enter) en la sesión del agente, en el idioma con que lo lanzaste. La ficha muestra la cuenta atrás con un botón **Cancelar** (vale para ese turno) y la lista una insignia `↻ 30 s` o `auto 2/3`.
