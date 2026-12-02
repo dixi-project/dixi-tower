@@ -84,7 +84,7 @@ def modelo_de(agente, motor):
     return limpiar_modelo(u.get("modelo"))
 
 COLUMNAS, FILAS = 140, 45
-TECLAS = {"Enter", "Escape", "Up", "Down", "1", "2", "3"}
+TECLAS = {"Enter", "Escape", "Tab", "Up", "Down", "1", "2", "3"}
 
 
 def token_persistente():
@@ -576,7 +576,9 @@ def ficha(idioma, agente):
     )
 
 
-SUGERIDA = re.compile(r"^(?:\x1b\[[0-9;]*m)*❯\xa0\x1b\[2m([^\x1b]+)\x1b\[0m\s*$")
+# La caja `❯` con la sugerencia atenuada. Con varias palabras, Claude Code pinta cada una en su
+# propio bloque atenuado, separados por espacios; se aceptan uno o más bloques y se unen.
+SUGERIDA = re.compile(r"^(?:\x1b\[[0-9;]*m)*❯\xa0((?:\x1b\[2m[^\x1b]*\x1b\[0m[ \xa0]*)+)$")
 
 
 def sugerencia(crudo):
@@ -584,7 +586,7 @@ def sugerencia(crudo):
     for linea in reversed(crudo.split("\n")[-14:]):
         if "❯" in linea:
             m = SUGERIDA.match(linea)
-            texto = m.group(1).strip() if m else ""
+            texto = " ".join(ESCAPE.sub("", m.group(1)).split()) if m else ""
             return "" if texto.startswith("Try ") else texto[:500]
     return ""
 
@@ -2220,7 +2222,7 @@ def pagina(idioma):
     op_relevo = "".join(f'<option value="{r}">{e(t["relevo_" + r])}</option>' for r in config.RELEVOS)
     teclas = "".join(
         f'<button type="button" class="b" data-tecla="{k}">{e(v)}</button>'
-        for k, v in (("Enter", "Enter"), ("Escape", t["tecla_esc"]), ("Up", "↑"), ("Down", "↓"), ("1", "1"), ("2", "2"), ("3", "3"))
+        for k, v in (("Enter", "Enter"), ("Escape", t["tecla_esc"]), ("Tab", "Tab ⇥"), ("Up", "↑"), ("Down", "↓"), ("1", "1"), ("2", "2"), ("3", "3"))
     )
     url_tablero = config.tablero()
     enlace_tablero = (f'    <a href="{e(url_tablero, quote=True)}" target="_blank" rel="noopener">{e(t["tablero"])}</a>'

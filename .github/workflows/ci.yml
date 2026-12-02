@@ -67,6 +67,8 @@ jobs:
         run: tests/cola.sh
       - name: Dictado (micrófono elegido y aviso sin audio)
         run: tests/dictado.sh
+      - name: Sugerencia del agente con varias palabras y tecla Tab
+        run: tests/sugerencia.sh
       - name: Relevo al agente tras ejecutar sus comandos propuestos
         run: tests/relevo.sh
       - name: Integración del relevo con auto-continuar y el panel
