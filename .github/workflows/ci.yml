@@ -71,6 +71,8 @@ jobs:
         run: tests/sugerencia.sh
       - name: Órdenes por voz con «Dixi» (intérprete y escucha local)
         run: tests/voz.sh
+      - name: Voz «Dixi, siguiente agente» y «agente anterior»
+        run: tests/voz-siguiente.sh
       - name: Modelos locales (Ollama y LM Studio con Claude Code o Codex)
         run: tests/modelos-locales.sh
       - name: Pestaña Archivos (árbol, visor y editor del worktree)

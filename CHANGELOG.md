@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- Órdenes de voz «Dixi, siguiente agente» y «Dixi, agente anterior» (en los cinco idiomas): abren el agente de al lado en la lista tal como se ve, con sus filtros y orden, y al llegar al final vuelven a empezar. Antes «Dixi, abre el siguiente agente» buscaba un agente llamado «siguiente».
+
 ### Cambiado
 
 - Configuración de la torre y Ajustes del agente más compactos: el diálogo es más ancho (720 px), los textos de ayuda quedan plegados tras «Ver detalle» (se recuerda en el navegador) y algunos campos van de dos en dos. En una pantalla de portátil ya cabe entero sin desplazarse.
