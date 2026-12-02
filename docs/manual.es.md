@@ -73,7 +73,18 @@ Una línea con ✗ te dice qué falta. Ejecuta `dixi-tower` sin argumentos para 
 
 ### En Windows (WSL2)
 
-Dixi Tower funciona en Windows dentro de WSL2, el Linux que viene con Windows 10 y 11. El panel se abre en tu navegador de Windows de siempre. Probado en Windows Server 2025 con Ubuntu: instalación, `doctor`, el panel en Edge, un agente con Claude Code y avisos de Windows que abren el agente al hacer clic.
+Dixi Tower funciona en Windows dentro de WSL2, el Linux que viene con Windows 10 y 11. El panel se abre en tu navegador de Windows de siempre.
+
+**Con el script (recomendado).** `scripts/windows/instalar.ps1` hace por ti los pasos 1, 2 y 5 de abajo: instala WSL y Ubuntu si faltan, los requisitos dentro de Ubuntu, activa systemd (te pide confirmación, porque reinicia WSL), instala Dixi Tower con `pipx`, lo deja siempre encendido, comprueba que el panel responde y abre el navegador. Se puede correr varias veces: retoma donde se quedó. En PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/dixi-project/dixi-tower/main/scripts/windows/instalar.ps1 -OutFile $env:TEMP\instalar-dixi-tower.ps1
+powershell -ExecutionPolicy Bypass -File $env:TEMP\instalar-dixi-tower.ps1
+```
+
+La primera vez, si falta WSL, pide PowerShell **como administrador**; al terminar, reinicia si Windows lo pide, abre **Ubuntu** una vez para crear tu usuario y vuelve a correr el script. Puedes leer el script antes de correrlo (es un archivo de texto). El motor (paso 3) y la carpeta de proyectos (paso 4) siguen siendo cosa tuya.
+
+**A mano**, paso a paso: Probado en Windows Server 2025 con Ubuntu: instalación, `doctor`, el panel en Edge, un agente con Claude Code y avisos de Windows que abren el agente al hacer clic.
 
 1. En PowerShell como administrador, instala WSL con Ubuntu y reinicia cuando te lo pida:
    ```powershell
@@ -165,7 +176,7 @@ Cada agente puede tener después sus propios valores (sección 9).
 
 **Modelos locales.** Para que un agente use un modelo servido en tu equipo por **Ollama** (0.14 o posterior) o **LM Studio** (0.4.1 o posterior), añádelo en `modelos_locales` de `~/.dixi-tower/config.json`, por ejemplo `"modelos_locales": {"oss": {"motor": "claude", "proveedor": "ollama", "modelo": "gpt-oss:20b"}}`. Aparece como motor («Claude Code · Ollama · gpt-oss:20b») y conserva hooks, auto-continuar y la cola; solo se aceptan direcciones locales y no se aplican los límites de uso de la suscripción. Antes descarga el modelo (`ollama pull gpt-oss:20b`) y sube el contexto del servidor a 32k tokens o más; `dixi-tower doctor` dice si el servidor responde. Detalle en [uso](uso.md#modelos-locales-ollama-y-lm-studio).
 
-**Las reglas de tu equipo.** Para que todos los agentes sigan tus convenciones (idioma de los commits, tamaño máximo de un pull request, archivos que no se tocan), escríbelas en `~/.dixi-tower/reglas.md`. Se suman a las reglas de cada agente la próxima vez que se enciende.
+**Las reglas de tu equipo.** Para que todos los agentes sigan tus convenciones (idioma de los commits, tamaño máximo de un pull request, archivos que no se tocan) o para quitar una que no te sirva, edítalas en **Configuración › Agentes › Reglas de los agentes** y pulsa **Guardar**. Se guardan en `~/.dixi-tower/reglas.md` (también puedes editar ese archivo a mano) y se suman a las reglas de cada agente la próxima vez que se enciende o se reanuda. Debajo, en **Reglas base de Dixi Tower**, ves las que recibe todo agente antes que las tuyas: son las barreras de seguridad (un encargo y una rama, no integrar, no desplegar, no leer secretos), que además refuerzan los hooks, y no se editan desde el panel.
 
 ## 4. Lanzar un agente
 

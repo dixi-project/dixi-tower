@@ -51,7 +51,7 @@ It runs on the subscription you already have: no API keys, no cloud service, not
 
 ## Requirements
 
-- macOS, Linux, or Windows with WSL2 ([how](https://github.com/dixi-project/dixi-tower/blob/main/docs/manual.md#on-windows-wsl2)); `bash`, Python 3.9 or later (standard library only)
+- macOS, Linux, or Windows with WSL2 ([how](https://github.com/dixi-project/dixi-tower/blob/main/docs/manual.md#on-windows-wsl2); on Windows, the `scripts/windows/instalar.ps1` script sets it all up); `bash`, Python 3.9 or later (standard library only)
 - `tmux` and `git`
 - At least one engine: [Claude Code](https://claude.com/claude-code) or [Codex CLI](https://github.com/openai/codex) signed in with your subscription, or your own
 - Optional: `gh` (pull requests), `terminal-notifier` on macOS or `notify-send` on Linux (desktop notifications)

@@ -73,7 +73,18 @@ A line with ✗ tells you what is missing. Run `dixi-tower` with no arguments to
 
 ### On Windows (WSL2)
 
-Dixi Tower runs on Windows inside WSL2, the Linux that ships with Windows 10 and 11. The panel opens in your usual Windows browser. Tested on Windows Server 2025 with Ubuntu: installation, `doctor`, the panel in Edge, a Claude Code agent and Windows notifications that open the agent on click.
+Dixi Tower runs on Windows inside WSL2, the Linux that ships with Windows 10 and 11. The panel opens in your usual Windows browser.
+
+**With the script (recommended).** `scripts/windows/instalar.ps1` does steps 1, 2 and 5 below for you: it installs WSL and Ubuntu if missing, the requirements inside Ubuntu, turns systemd on (it asks first, because that restarts WSL), installs Dixi Tower with `pipx`, keeps it always on, checks that the panel responds and opens the browser. You can run it again at any time: it picks up where it left off. In PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/dixi-project/dixi-tower/main/scripts/windows/instalar.ps1 -OutFile $env:TEMP\instalar-dixi-tower.ps1
+powershell -ExecutionPolicy Bypass -File $env:TEMP\instalar-dixi-tower.ps1
+```
+
+The first time, if WSL is missing, it needs PowerShell **as administrator**; when it finishes, restart if Windows asks, open **Ubuntu** once to create your user and run the script again. You can read the script before running it (it is a text file). The engine (step 3) and the projects folder (step 4) are still up to you.
+
+**By hand**, step by step: Tested on Windows Server 2025 with Ubuntu: installation, `doctor`, the panel in Edge, a Claude Code agent and Windows notifications that open the agent on click.
 
 1. In PowerShell as administrator, install WSL with Ubuntu and restart when asked:
    ```powershell
@@ -165,7 +176,7 @@ Each agent can later have its own values (section 9).
 
 **Local models.** To run an agent on a model served on your machine by **Ollama** (0.14 or later) or **LM Studio** (0.4.1 or later), add it under `modelos_locales` in `~/.dixi-tower/config.json`, for example `"modelos_locales": {"oss": {"motor": "claude", "proveedor": "ollama", "modelo": "gpt-oss:20b"}}`. It shows up as an engine (“Claude Code · Ollama · gpt-oss:20b”) and keeps hooks, auto-continue and the queue; only local addresses are accepted and the subscription usage limits do not apply. Pull the model first (`ollama pull gpt-oss:20b`) and raise the server context to 32k tokens or more; `dixi-tower doctor` tells you whether the server answers. Details in [usage](usage.md#local-models-ollama-and-lm-studio).
 
-**Your team's rules.** To give every agent your conventions (commit language, maximum pull request size, files not to touch), write them in `~/.dixi-tower/reglas.md`. They are added to each agent's rules the next time it is turned on.
+**Your team's rules.** To give every agent your conventions (commit language, maximum pull request size, files not to touch), or to drop one you do not need, edit them in **Settings › Agents › Agent rules** and press **Save**. They are stored in `~/.dixi-tower/reglas.md` (you can also edit that file by hand) and added to each agent's rules the next time it is turned on or resumed. Below, **Dixi Tower base rules** shows the ones every agent gets before yours: the safety barriers (one task and one branch, no merging, no deploying, no reading secrets), also enforced by the hooks, which are not edited from the panel.
 
 ## 4. Launch an agent
 

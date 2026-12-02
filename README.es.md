@@ -51,7 +51,7 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 
 ## Requisitos
 
-- macOS, Linux o Windows con WSL2 ([cómo](docs/manual.es.md#en-windows-wsl2)); `bash`, Python 3.9 o posterior (solo biblioteca estándar)
+- macOS, Linux o Windows con WSL2 ([cómo](docs/manual.es.md#en-windows-wsl2); en Windows, el script `scripts/windows/instalar.ps1` lo prepara todo); `bash`, Python 3.9 o posterior (solo biblioteca estándar)
 - `tmux` y `git`
 - Al menos un motor: [Claude Code](https://claude.com/claude-code) o [Codex CLI](https://github.com/openai/codex) con sesión iniciada en tu suscripción, o el tuyo
 - Opcional: `gh` (pull requests), `terminal-notifier` en macOS o `notify-send` en Linux (avisos de escritorio)
