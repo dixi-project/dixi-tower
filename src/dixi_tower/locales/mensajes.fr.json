@@ -68,6 +68,7 @@
   "p_proyecto_invalido": "Projet invalide.",
   "p_carpeta_invalida": "Le dossier n'est pas valide : utilise le chemin absolu d'un dossier existant, ou laisse vide.",
   "p_tablero_invalido": "L'adresse du tableau n'est pas valide : elle doit commencer par http:// ou https://, sans espaces.",
+  "p_reglas_largas": "Les règles sont trop longues (20 000 caractères au maximum).",
   "p_ruta_invalida": "Le chemin n'est pas valide : utilise le chemin absolu d'un dossier existant.",
   "p_ruta_en_datos": "Ce chemin se trouve dans le dossier de données de Dixi Tower.",
   "p_ruta_sin_git": "Ce dossier n'est pas un dépôt git. Confirme que Dixi Tower doit y initialiser git pour lancer l'agent.",
