@@ -130,6 +130,7 @@ Each agent takes two lines: the first has its name (the last thing to be cut off
 |---|---|
 | **Engine** | Claude Code, Codex or an engine of your own |
 | **Autonomy** | **Supervised** asks before editing and before commands outside its list. **Balanced** edits without asking and checks in for other commands. **Autonomous** asks as little as possible |
+| **Console history (lines)** | How far back you can scroll in the agent's console and terminal (100 to 50,000; 2,000 by default). tmux keeps the largest value of all agents and the panel shows each one its own; with tmux older than 3.8, an open agent picks it up when turned back on |
 | **Subagents** | Whether the agent may open helpers, and how many at once |
 | **Usage limits** | Percentage of your account's weekly and 5-hour usage at which agents stop and tell you. 0 means no limit |
 | **Auto-continue** | Off by default. When on, the tower types a "continue" to an agent that stopped midway (see "Auto-continue" below). Maximum consecutive continuations (1 to 10, default 3) and the wait before sending (10 to 600 s, default 45) |

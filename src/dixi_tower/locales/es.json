@@ -323,5 +323,7 @@
   "ar_sin_cambios": "Sin cambios",
   "ar_sin_guardar": "Sin guardar",
   "ar_recortada": "Se muestran las primeras 2000 entradas.",
-  "ar_ayuda": "Doble clic en un archivo para abrirlo. Ctrl/⌘+S guarda."
+  "ar_ayuda": "Doble clic en un archivo para abrirlo. Ctrl/⌘+S guarda.",
+  "historial_label": "Historial de la consola (líneas)",
+  "historial_ayuda": "Cuántas líneas puedes subir en la consola y en la terminal del agente (de 100 a 50 000). tmux guarda el mayor valor de todos los agentes; con tmux anterior a 3.8, un agente ya abierto lo toma al encenderlo de nuevo."
 }

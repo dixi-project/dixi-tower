@@ -323,5 +323,7 @@
   "ar_sin_cambios": "Aucune modification",
   "ar_sin_guardar": "Non enregistré",
   "ar_recortada": "Affichage des 2000 premières entrées.",
-  "ar_ayuda": "Double-cliquez sur un fichier pour l’ouvrir. Ctrl/⌘+S enregistre."
+  "ar_ayuda": "Double-cliquez sur un fichier pour l’ouvrir. Ctrl/⌘+S enregistre.",
+  "historial_label": "Historique de la console (lignes)",
+  "historial_ayuda": "Nombre de lignes que vous pouvez remonter dans la console et le terminal de l’agent (de 100 à 50 000). tmux garde la plus grande valeur de tous les agents ; avec un tmux antérieur à 3.8, un agent déjà ouvert l’applique quand il est rallumé."
 }

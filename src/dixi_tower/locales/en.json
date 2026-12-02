@@ -323,5 +323,7 @@
   "ar_sin_cambios": "No changes",
   "ar_sin_guardar": "Unsaved",
   "ar_recortada": "Showing the first 2000 entries.",
-  "ar_ayuda": "Double-click a file to open it. Ctrl/⌘+S saves."
+  "ar_ayuda": "Double-click a file to open it. Ctrl/⌘+S saves.",
+  "historial_label": "Console history (lines)",
+  "historial_ayuda": "How many lines you can scroll back in the agent's console and terminal (100 to 50,000). tmux keeps the largest value of all agents; with tmux older than 3.8, an agent that is already open picks it up when turned back on."
 }
