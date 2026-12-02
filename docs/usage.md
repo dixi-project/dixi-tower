@@ -179,6 +179,8 @@ In the panel you can dictate instead of typing: hold the **space bar** with the 
 
 It uses the browser's speech recognition, which is **not local**: in Chrome the audio is transcribed on Google's servers, and in Safari Apple processes it. If that is not acceptable for your work, do not use it.
 
+Voice commands with “Dixi” are different: they only use on-device recognition, so they only work in **Chrome**, the recommended browser for the panel. In Safari and Firefox listening does not turn on. Details in the [manual](manual.md).
+
 ## Agent rules
 
 Every agent gets the rules in `worker-prompt.md`: one task, one branch, ends in a pull request (or in commits on its branch if the repository has no remote), never merges, deploys or reads secrets.

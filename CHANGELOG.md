@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Documentación: Chrome es el navegador recomendado y se explica por qué. Las órdenes por voz con «Dixi» solo aceptan reconocimiento dentro del equipo, y Chrome es el único que permite pedirlo y comprobarlo; en Safari y Firefox la escucha no se activa. Tabla por navegador en el manual (sección 2), aviso de que la casilla se activa al pulsar Guardar y de dejar una sola pestaña del panel.
+
 ### Añadido
 
 - Órdenes de voz «Dixi, siguiente agente» y «Dixi, agente anterior» (en los cinco idiomas): abren el agente de al lado en la lista tal como se ve, con sus filtros y orden, y al llegar al final vuelven a empezar. Antes «Dixi, abre el siguiente agente» buscaba un agente llamado «siguiente».

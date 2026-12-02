@@ -179,6 +179,8 @@ En el panel puedes dictar en vez de escribir: mantén presionada la **barra espa
 
 Usa el reconocimiento de voz del navegador, que **no es local**: en Chrome el audio se transcribe en servidores de Google y en Safari lo procesa Apple. Si eso no es aceptable para tu trabajo, no lo uses.
 
+Las órdenes por voz con «Dixi» son distintas: solo usan reconocimiento dentro del equipo y por eso solo funcionan en **Chrome**, el navegador recomendado para el panel. En Safari y Firefox la escucha no se activa. Detalles en el [manual](manual.es.md).
+
 ## Reglas del agente
 
 Todo agente recibe las reglas de `worker-prompt.md`: un encargo, una rama, termina en un pull request (o en commits en su rama si el repositorio no tiene remoto), nunca integra, despliega ni lee secretos.
