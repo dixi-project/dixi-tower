@@ -20,6 +20,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 ### Corregido
 
 - Las pestañas Agentes, Proyectos y Tareas de la configuración volvían a ir en fila: la regla de las pestañas Terminal y Archivos (0.5.0) las apilaba en columna.
+- Tras responder en voz alta (por ejemplo, el saludo al decir solo «Dixi»), la escucha de órdenes no se retomaba si Chrome no avisaba del final de la frase: ya no oía «abre los ajustes». Ahora la frase queda referenciada mientras suena y, si el aviso no llega, la escucha se retoma igualmente por tiempo.
 
 ## [0.5.1] — 2026-12-02
 
