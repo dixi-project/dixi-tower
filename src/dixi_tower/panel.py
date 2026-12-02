@@ -2563,6 +2563,9 @@ JS = """
       if(encontrarVoz(pal,frases.si)){r.accion='si';return r;}
       if(encontrarVoz(pal,frases.no)){r.accion='no';return r;}
     }
+    // «siguiente agente» / «agente anterior»: van antes que «agente», que también casaría.
+    if(frases.siguiente&&encontrarVoz(pal,frases.siguiente)){r.accion='agente';r.paso=1;return r;}
+    if(frases.anterior&&encontrarVoz(pal,frases.anterior)){r.accion='agente';r.paso=-1;return r;}
     for(var i=0;i<ORDENES_VOZ.length;i++){
       var m=encontrarVoz(pal,frases[ORDENES_VOZ[i]]);
       if(!m)continue;
@@ -2579,9 +2582,17 @@ JS = """
     r.accion='desconocida';
     return r;
   }
+  // El agente al que ir desde `actual` en la lista visible, con vuelta al principio o al final.
+  function pasoAgente(nombres,actual,paso){
+    var n=(nombres||[]).length;if(!n)return null;
+    var i=nombres.indexOf(actual);
+    if(i<0)return nombres[paso>0?0:n-1];
+    return nombres[((i+paso)%n+n)%n];
+  }
 
   // ── Voz: escucha. Solo reconocimiento en el equipo (processLocally): nunca se envía audio a la nube.
-  var vozEl=$('voz-estado'),vozFrases=prepararFrases(JSON.parse(vozEl.dataset.frases)),vozT=JSON.parse(vozEl.dataset.textos),
+  var vozEl=$('voz-estado'),vozT=JSON.parse(vozEl.dataset.textos),
+      vozFrases=prepararFrases(Object.assign(JSON.parse(vozEl.dataset.frases),{siguiente:vozT.n_siguiente||'',anterior:vozT.n_anterior||''})),
       vozRec=null,vozFlujo=null,vozActiva=false,vozPausa=0,vozHablando=false,vozDespierto=0,vozPendiente=null,vozPendienteHasta=0,vozDesde=0;
   function vozMostrar(t){vozEl.textContent=t||'';vozEl.hidden=!t;}
   function vozSoltarMic(){if(vozFlujo){vozFlujo.getTracks().forEach(function(x){x.stop();});vozFlujo=null;}}
@@ -2634,7 +2645,12 @@ JS = """
     if(a==='ajustes'){vozDecir(vozT.ok_ajustes);abrirAjustes(null);}
     else if(a==='nuevo'){vozDecir(vozT.ok_nuevo);$('abrir-nuevo').click();}
     else if(a==='agente'){
-      if(r.agente){vozDecir(vozT.ok_agente.replace('{agente}',function(){return r.agente;}));elegir(r.agente);}
+      if(r.paso){
+        var ir=pasoAgente(visibles().map(function(b){return b.dataset.p;}),sel,r.paso);
+        if(ir){vozDecir(vozT.ok_agente.replace('{agente}',function(){return ir;}));elegir(ir);}
+        else vozDecir(vozT.sin_agentes);
+      }
+      else if(r.agente){vozDecir(vozT.ok_agente.replace('{agente}',function(){return r.agente;}));elegir(r.agente);}
       else vozDecir(vozT.agente_no.replace('{opciones}',function(){return (r.opciones.length?r.opciones:nombres).slice(0,5).join(', ');}));
     }
     else if(a==='terminal'){
