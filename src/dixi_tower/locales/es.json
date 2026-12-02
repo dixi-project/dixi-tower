@@ -112,6 +112,8 @@
   "ajustes": "Ajustes",
   "ajustes_titulo": "Ajustes de {agente}",
   "ajustes_nota": "Los límites, los subagentes y el aviso tras ejecutar en tu terminal aplican de inmediato. El motor y la autonomía aplican la próxima vez que enciendas este agente.",
+  "ajustes_ver_detalle": "Ver detalle",
+  "ajustes_ocultar_detalle": "Ocultar detalle",
   "config_boton": "Configuración",
   "config_titulo": "Configuración de la torre",
   "config_nota": "Valores con los que nace cada agente nuevo. Los agentes que ya existen conservan los suyos; se cambian en sus Ajustes.",

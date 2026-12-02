@@ -116,6 +116,8 @@
   "ajustes": "Réglages",
   "ajustes_titulo": "Réglages de {agente}",
   "ajustes_nota": "Les limites, les sous-agents et ce qui se passe après exécution dans ton terminal s'appliquent tout de suite. Le moteur et l'autonomie s'appliquent la prochaine fois que tu rallumes cet agent.",
+  "ajustes_ver_detalle": "Voir le détail",
+  "ajustes_ocultar_detalle": "Masquer le détail",
   "config_boton": "Réglages",
   "config_titulo": "Réglages de la tour",
   "config_nota": "Valeurs avec lesquelles démarre chaque nouvel agent. Les agents existants gardent les leurs ; modifie-les dans leurs Réglages.",

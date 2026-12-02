@@ -6,6 +6,14 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Configuración de la torre y Ajustes del agente más compactos: el diálogo es más ancho (720 px), los textos de ayuda quedan plegados tras «Ver detalle» (se recuerda en el navegador) y algunos campos van de dos en dos. En una pantalla de portátil ya cabe entero sin desplazarse.
+
+### Corregido
+
+- Las pestañas Agentes, Proyectos y Tareas de la configuración volvían a ir en fila: la regla de las pestañas Terminal y Archivos (0.5.0) las apilaba en columna.
+
 ## [0.5.1] — 2026-12-02
 
 ### Añadido

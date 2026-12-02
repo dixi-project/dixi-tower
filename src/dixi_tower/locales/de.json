@@ -116,6 +116,8 @@
   "ajustes": "Einstellungen",
   "ajustes_titulo": "Einstellungen für {agente}",
   "ajustes_nota": "Limits, Subagenten und das, was nach der Ausführung in deinem Terminal passiert, gelten sofort. Engine und Autonomie gelten, sobald du diesen Agenten das nächste Mal einschaltest.",
+  "ajustes_ver_detalle": "Details anzeigen",
+  "ajustes_ocultar_detalle": "Details ausblenden",
   "config_boton": "Einstellungen",
   "config_titulo": "Einstellungen des Turms",
   "config_nota": "Werte, mit denen jeder neue Agent startet. Bestehende Agenten behalten ihre eigenen; ändere sie in deren Einstellungen.",
