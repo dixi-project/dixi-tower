@@ -6,21 +6,23 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
-### Cambiado
-
-- Documentación: Chrome es el navegador recomendado y se explica por qué. Las órdenes por voz con «Dixi» solo aceptan reconocimiento dentro del equipo, y Chrome es el único que permite pedirlo y comprobarlo; en Safari y Firefox la escucha no se activa. Tabla por navegador en el manual (sección 2), aviso de que la casilla se activa al pulsar Guardar y de dejar una sola pestaña del panel.
+## [0.5.2] — 2026-12-02
 
 ### Añadido
 
 - Órdenes de voz «Dixi, siguiente agente» y «Dixi, agente anterior» (en los cinco idiomas): abren el agente de al lado en la lista tal como se ve, con sus filtros y orden, y al llegar al final vuelven a empezar. Antes «Dixi, abre el siguiente agente» buscaba un agente llamado «siguiente».
+- Cuando no entiende una orden de voz, el panel muestra también lo que oyó («Oí: «…»»), para ver si el reconocimiento transcribió otra cosa. Las órdenes de ajustes aceptan el singular («Dixi, abre ajuste»).
+- Casilla «Mostrar lo que oye» en Configuración › Agentes (se aplica al marcarla y se guarda en el navegador): bajo los controles aparece cada frase que transcribe el navegador, aunque no empiece por «Dixi», para revisar el reconocimiento.
 
 ### Cambiado
 
+- Documentación: Chrome es el navegador recomendado y se explica por qué. Las órdenes por voz con «Dixi» solo aceptan reconocimiento dentro del equipo, y Chrome es el único que permite pedirlo y comprobarlo; en Safari y Firefox la escucha no se activa. Tabla por navegador en el manual (sección 2), aviso de que la casilla se activa al pulsar Guardar y de dejar una sola pestaña del panel.
 - Configuración de la torre y Ajustes del agente más compactos: el diálogo es más ancho (720 px), los textos de ayuda quedan plegados tras «Ver detalle» (se recuerda en el navegador) y algunos campos van de dos en dos. En una pantalla de portátil ya cabe entero sin desplazarse.
 
 ### Corregido
 
 - Las pestañas Agentes, Proyectos y Tareas de la configuración volvían a ir en fila: la regla de las pestañas Terminal y Archivos (0.5.0) las apilaba en columna.
+- Tras responder en voz alta (por ejemplo, el saludo al decir solo «Dixi»), la escucha de órdenes no se retomaba si Chrome no avisaba del final de la frase: ya no oía «abre los ajustes». Ahora la frase queda referenciada mientras suena y, si el aviso no llega, la escucha se retoma igualmente por tiempo.
 
 ## [0.5.1] — 2026-12-02
 

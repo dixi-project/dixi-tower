@@ -130,7 +130,7 @@ Each agent takes two lines: the first has its name (the last thing to be cut off
 
 ## 3. Set your defaults
 
-**Settings** in the left column sets the values every new agent starts with. It has three tabs (move between them with the arrow keys): **Agents**, **Projects** and **Tasks**.
+**Settings** in the left column sets the values every new agent starts with. It has three tabs (move between them with the arrow keys): **Agents**, **Projects** and **Tasks**. The help text under each option is folded so the dialog fits without scrolling; **Show details**, at the top right, reveals it (remembered in that browser).
 
 ![Tower settings](img/en-settings.jpg)
 
