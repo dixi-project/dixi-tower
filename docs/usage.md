@@ -152,6 +152,15 @@ You can use a model running on your machine without losing the tower integration
 - A local model does not use your subscription: the account usage limits do not apply to it.
 
 First pull the model (`ollama pull qwen3-coder:30b`) and raise the server context to 32,768 tokens or more (in Ollama, in its settings or with `OLLAMA_CONTEXT_LENGTH`): the default is too short for an agent. Pick a model that is good at tool calling and fits in your memory. Local models do worse than cloud ones on long tasks: try them first on something small.
+## Files tab
+
+Next to the Terminal tab, on the right, the **Files** tab shows the tree of the agent's folder (its worktree), hidden files included. A click opens or closes a folder, and the arrow keys move through the tree.
+
+- **Double-click** (or Enter) a file to open it in a large viewer. PDFs and images are view-only; binaries and files over 1 MiB do not open.
+- A text file can be **edited and saved** (Save button or Ctrl/⌘+S). Code is colored by language (Python, JavaScript, TypeScript, PHP, shell, Go, Rust, SQL, YAML…). Tab inserts four spaces and Esc closes.
+- If the file changed since you opened it (for example, because the agent edited it), it is not overwritten: the viewer tells you and offers to reload it.
+- Closing with unsaved changes asks for a second click.
+- Only what is inside the agent's folder can be seen: no `..` and no links that point outside.
 
 ## Files and paths in the prompt
 

@@ -152,6 +152,15 @@ Puedes usar un modelo que corre en tu equipo sin perder la integración con la t
 - Un modelo local no gasta tu suscripción: no se le aplican los límites de uso de la cuenta.
 
 Antes, descarga el modelo (`ollama pull qwen3-coder:30b`) y sube el contexto del servidor a 32 768 tokens o más (en Ollama, en sus ajustes o con `OLLAMA_CONTEXT_LENGTH`): con el valor por defecto el agente se queda corto. Elige un modelo que llame bien a herramientas y que quepa en tu memoria. Los modelos locales rinden menos que los de la nube en tareas largas: pruébalos primero con algo acotado.
+## Pestaña Archivos
+
+Junto a la pestaña Terminal, a la derecha, la pestaña **Archivos** muestra el árbol de la carpeta del agente (su worktree), con los archivos ocultos incluidos. Un clic abre o cierra una carpeta y con las flechas se recorre el árbol.
+
+- **Doble clic** (o Intro) en un archivo lo abre en un visor amplio. Los PDF y las imágenes solo se ven; los binarios y los de más de 1 MiB no se abren.
+- Un archivo de texto se puede **editar y guardar** (botón Guardar o Ctrl/⌘+S). Si es código, se colorea según su lenguaje (Python, JavaScript, TypeScript, PHP, shell, Go, Rust, SQL, YAML…). Tab inserta cuatro espacios y Esc cierra.
+- Si el archivo cambió desde que lo abriste (por ejemplo, porque el agente lo editó), no se sobrescribe: el visor lo avisa y ofrece recargarlo.
+- Cerrar con cambios sin guardar pide un segundo clic.
+- Solo se puede ver lo que está dentro de la carpeta del agente: ni `..` ni enlaces que apunten fuera.
 
 ## Archivos y rutas en el mensaje
 

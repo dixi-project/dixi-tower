@@ -73,6 +73,8 @@ jobs:
         run: tests/voz.sh
       - name: Modelos locales (Ollama y LM Studio con Claude Code o Codex)
         run: tests/modelos-locales.sh
+      - name: Pestaña Archivos (árbol, visor y editor del worktree)
+        run: tests/archivos.sh
       - name: Relevo al agente tras ejecutar sus comandos propuestos
         run: tests/relevo.sh
       - name: Integración del relevo con auto-continuar y el panel
