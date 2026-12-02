@@ -29,7 +29,10 @@ debe() {
   if salida="$(eval "$2" 2>&1)"; then ok "$1"
   else mal "$1"; [ -n "$salida" ] && printf '%s\n' "$salida" | tail -n 4 | sed 's/^/         | /'; fi
 }
-limpiar() { tmux kill-session -t "=$DIXI_TOWER_SESSION" 2>/dev/null; rm -rf "$T"; }
+# Servidor tmux propio: las ventanas heredan el entorno del servidor, no el de la prueba. Con
+# el servidor de otra prueba (o el del usuario) no encontrarían el motor falso de $T/bin.
+TMUX_TMPDIR="$(mktemp -d /tmp/dth.XXXXXX)"; export TMUX_TMPDIR; unset TMUX
+limpiar() { tmux kill-server 2>/dev/null; rm -rf "$T" "$TMUX_TMPDIR"; }
 trap limpiar EXIT
 S="$DIXI_TOWER_SESSION"
 
@@ -57,7 +60,7 @@ tmux kill-session -t "=$S" 2>/dev/null
 debe "lanzar sin sesión previa: la ventana del agente nace con el historial global" "'$DT' launch simple free --instruction '$T/encargo.txt' >/dev/null && [ \"\$(limite simple)\" = 5000 ]"
 debe "no queda ninguna ventana auxiliar" "[ \"\$(tmux list-windows -t '=$S' -F '#W' | tr '\n' ' ')\" = 'simple ' ]"
 py 'import config; config.guardar_global({"historial": 300})'
-debe "otro agente con otra global; el primero no cambia" "'$DT' launch simple free --instruction '$T/encargo.txt' >/dev/null && [ \"\$(limite simple@2)\" = 300 ] && [ \"\$(limite simple)\" = 5000 ]"
+debe "otro agente con otra global; el primero no cambia" "'$DT' launch simple free --instruction '$T/encargo.txt' >/dev/null && [ \"\$(limite simple@2)\" = 300 ] && [ \"\$(limite simple)\" = 5000 ] || { echo \"simple@2=\$(limite simple@2) simple=\$(limite simple) ventanas=\$(tmux list-windows -t '=$S' -F '#W' | tr '\\n' ' ')\"; false; }"
 py 'import config; c = config.de_agente("simple"); c["historial"] = 700; config.guardar_agente("simple", c)'
 debe "reanudar aplica el historial propio del agente" "'$DT' stop simple >/dev/null && '$DT' resume simple >/dev/null && [ \"\$(limite simple)\" = 700 ]"
 debe "la terminal propia del agente usa su historial" "py '
