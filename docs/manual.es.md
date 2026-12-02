@@ -120,7 +120,7 @@ Cada agente ocupa dos líneas: en la primera, su nombre (lo último que se recor
 
 ## 3. Fijar tus valores de partida
 
-**Configuración**, en la columna izquierda, fija los valores con los que nace cada agente nuevo. Tiene tres pestañas (se recorren con las flechas del teclado): **Agentes**, **Proyectos** y **Tareas**.
+**Configuración**, en la columna izquierda, fija los valores con los que nace cada agente nuevo. Tiene tres pestañas (se recorren con las flechas del teclado): **Agentes**, **Proyectos** y **Tareas**. Los textos de ayuda de cada opción están plegados para que el diálogo quepa sin desplazarse; **Ver detalle**, arriba a la derecha, los muestra (se recuerda en ese navegador).
 
 ![Configuración de la torre](img/es-settings.jpg)
 
