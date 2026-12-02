@@ -122,6 +122,7 @@
   "guardar": "Speichern",
   "error_config": "Die Einstellungen konnten nicht gespeichert werden.",
   "uso_codex": "mit dieser Engine nicht verfügbar",
+  "uso_local": "lokales Modell: verbraucht dein Abo nicht und hat keine Limits",
   "uso_pendiente": "wird angezeigt, sobald Codex sie in seiner Fußzeile meldet",
   "uso_sin_control": "Limits werden mit dieser Engine nicht durchgesetzt",
   "codex_nota": "Mit Codex: Seine Sandbox schützt .git, deshalb will er in „Beaufsichtigt“ und „Ausgewogen“ jeden Commit von dir bestätigt haben, und in „Autonom“ bestätigt ihn ein automatischer Reviewer. Beim ersten Mal in jedem Repository bittet er darum, dem Ordner zu vertrauen. Die Nutzung wird angezeigt, Limits lassen sich aber nicht durchsetzen, und die Obergrenze für Subagenten gilt beim Einschalten des Agenten.",

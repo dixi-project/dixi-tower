@@ -58,6 +58,10 @@ def sesion():
 
 
 def nombre_motor(t, motor):
+    local = config.modelos_locales().get(motor)
+    if local:
+        return " · ".join((t.get("motor_" + local["motor"], local["motor"]),
+                           config.PROVEEDORES[local["proveedor"]]["nombre"], local["modelo"]))
     return t.get("motor_" + motor, motor)
 
 
@@ -75,7 +79,11 @@ def limpiar_modelo(valor):
 
 
 def modelo_de(agente, motor):
-    """Modelo que reportó la sesión del agente; "" si no hay o es de otro motor."""
+    """Modelo que reportó la sesión del agente; "" si no hay o es de otro motor.
+    Con un modelo local, el configurado: el pie de Claude Code no lo nombra bien."""
+    local = config.modelos_locales().get(motor)
+    if local:
+        return local["modelo"][:32]
     if motor not in config.MOTORES:
         return ""
     u = config.uso(agente)
@@ -384,11 +392,12 @@ def ligero():
         estado = d.get("estado", "lanzando") if viva else "cerrado"
         edad = max(0, int(time.time() - d.get("actualizado", time.time())))
         motor = (d.get("config") or {}).get("motor") or "claude"
-        if viva and motor == "codex":
+        base = config.motor_base(motor)
+        if viva and base == "codex":
             estado, edad = estado_codex(ag)
-        elif viva and motor == "claude" and estado == "lanzando" and espera_al_arrancar(ag):
+        elif viva and base == "claude" and estado == "lanzando" and espera_al_arrancar(ag):
             estado = "te_necesita"
-        elif viva and motor != "claude":
+        elif viva and base != "claude":
             estado, edad = estado_por_pantalla(ag)
         agentes.append({
             "agente": ag,
@@ -561,6 +570,8 @@ def ficha(idioma, agente):
         partes.append(f'<span class="tenue">{e(t["uso_sin_control"])}</span>')
     if partes:
         filas.append((t["uso"], " · ".join(partes)))
+    elif config.motor_base(conf["motor"]) and conf["motor"] not in config.MOTORES:
+        filas.append((t["uso"], f'<span class="tenue">{e(t["uso_local"])}</span>'))
     elif conf["motor"] != "claude":
         clave = "uso_pendiente" if conf["motor"] == "codex" else "uso_codex"
         filas.append((t["uso"], f'<span class="tenue">{e(t[clave])}</span>'))
@@ -641,7 +652,8 @@ def _detectar(agente):
     else:
         crudo = sh("tmux", "capture-pane", "-p", "-J", "-t", wid, "-S", "-2000")
         ancho = sh("tmux", "display-message", "-p", "-t", wid, "#{window_width}")
-        res = propuestos.extraer(crudo, int(ancho) if ancho.isdigit() else COLUMNAS, config.de_agente(agente)["motor"])
+        motor = config.de_agente(agente)["motor"]
+        res = propuestos.extraer(crudo, int(ancho) if ancho.isdigit() else COLUMNAS, config.motor_base(motor) or motor)
     with _envio_lock:
         if agente in _enviados:
             antes = len(_enviados[agente])
@@ -801,7 +813,7 @@ def comandos(idioma, agente):
     a = next((x for x in ligero() if x["agente"] == agente), None)
     if a is None:
         return []
-    motor = a["motor"]
+    motor = config.motor_base(a["motor"]) or a["motor"]
     lista = []
     if motor == "claude":
         if os.path.isdir(a["worktree"]):

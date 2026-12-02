@@ -131,6 +131,28 @@ Además de Claude Code y Codex, puedes usar cualquier agente que se abra desde l
 
 Con un motor propio, Dixi Tower te da lo que no depende del motor: worktree y rama propios, consola en vivo, teclado, ciclo de vida y estado aproximado (por cambios en su pantalla). No aplican la autonomía, los subagentes, los límites de uso ni la barrera propia: eso depende de lo que tu motor ofrezca.
 
+## Modelos locales (Ollama y LM Studio)
+
+Puedes usar un modelo que corre en tu equipo sin perder la integración con la torre. Claude Code o Codex siguen siendo el motor, así que se conservan los hooks, la marca de cierre, auto-continuar y la cola; solo cambia el modelo que tienen detrás. Se definen en la clave `modelos_locales` de `config.json`:
+
+```json
+{
+  "modelos_locales": {
+    "qwen": {"motor": "claude", "proveedor": "ollama", "modelo": "qwen3-coder:30b"},
+    "glm":  {"motor": "claude", "proveedor": "lmstudio", "modelo": "glm-4.7-flash"},
+    "oss":  {"motor": "codex",  "proveedor": "ollama", "modelo": "gpt-oss:20b"}
+  }
+}
+```
+
+- `motor`: `claude` o `codex`. `proveedor`: `ollama` (Ollama 0.14 o posterior) o `lmstudio` (LM Studio 0.4.1 o posterior). `modelo`: el nombre tal como lo sirve tu servidor.
+- `url` es opcional: por defecto `http://localhost:11434` con Ollama y `http://localhost:1234` con LM Studio. **Solo se acepta una dirección de este equipo** (`localhost`, `127.0.0.1` o `[::1]`, sin usuario ni ruta): nunca una URL en la nube ni otra máquina de la red. Codex usa siempre el puerto por defecto de su proveedor (`--oss --local-provider`). Una entrada no válida se ignora.
+- Cada entrada aparece en los selectores de motor como «Claude Code · Ollama · qwen3-coder:30b», y `dixi-tower doctor` dice si su servidor responde.
+- Con Claude Code, la torre borra las llaves de la nube como siempre y después exporta `ANTHROPIC_BASE_URL` (la dirección local) y `ANTHROPIC_AUTH_TOKEN` (`ollama` o `lmstudio`, que no es una llave), y pasa `--model`.
+- Un modelo local no gasta tu suscripción: no se le aplican los límites de uso de la cuenta.
+
+Antes, descarga el modelo (`ollama pull qwen3-coder:30b`) y sube el contexto del servidor a 32 768 tokens o más (en Ollama, en sus ajustes o con `OLLAMA_CONTEXT_LENGTH`): con el valor por defecto el agente se queda corto. Elige un modelo que llame bien a herramientas y que quepa en tu memoria. Los modelos locales rinden menos que los de la nube en tareas largas: pruébalos primero con algo acotado.
+
 ## Archivos y rutas en el mensaje
 
 Para que el agente sepa de qué archivo o carpeta le hablas:

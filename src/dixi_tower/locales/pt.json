@@ -122,6 +122,7 @@
   "guardar": "Salvar",
   "error_config": "Não foi possível salvar os ajustes.",
   "uso_codex": "indisponível com este motor",
+  "uso_local": "modelo local: não gasta sua assinatura nem aplica seus limites",
   "uso_pendiente": "aparece quando o Codex o informar no rodapé",
   "uso_sin_control": "os limites não são aplicados com este motor",
   "codex_nota": "Com o Codex: o sandbox dele protege o .git, então nos modos supervisionado e equilibrado ele pede que você aprove cada commit, e no autônomo um revisor automático aprova. Na primeira vez em cada repositório, ele pede para confiar na pasta. O uso é exibido, mas os limites não podem ser aplicados, e o teto de subagentes vale quando o agente é ligado.",
