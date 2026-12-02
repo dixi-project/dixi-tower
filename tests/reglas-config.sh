@@ -8,11 +8,12 @@
 #   panel    datos_config() trae "reglas"; guardar_config global con "reglas" las guarda; desde
 #            los Ajustes de un agente no se tocan; demasiado largas → 400 con p_reglas_largas;
 #            /api/accion acepta cuerpos de hasta ACCION_MAX (≥ 60000) bytes
-#   html     Configuración trae la pestaña #tab-reglas / #pan-reglas con <textarea id="aj-reglas">
-#            y, de solo lectura, las reglas base de Dixi Tower del idioma de la página en
+#   html     Configuración › Agentes termina con <section id="aj-reglas-sec"> (no se añade otra
+#            pestaña: la configuración sigue con 3) con <textarea id="aj-reglas"> y, de solo
+#            lectura, las reglas base de Dixi Tower del idioma de la página en
 #            <details id="aj-reglas-base">; claves reglas_* en los 5 idiomas
-#   js       al abrir Configuración se rellena #aj-reglas con d.reglas; al guardar la global se
-#            envía `reglas`
+#   js       al abrir Configuración se rellena #aj-reglas con d.reglas; la sección se oculta en los
+#            Ajustes de un agente; al guardar la global se envía `reglas`
 #   arranque las reglas propias se siguen sumando a las de cada agente (config.ruta_reglas_propias)
 #
 #   tests/reglas-config.sh
@@ -68,12 +69,13 @@ debe("demasiado largas → 400 con mensaje", r[0] == 400 and r[1] == panel.CAT["
 debe("/api/accion acepta cuerpos de hasta ACCION_MAX ≥ 60000", getattr(panel, "ACCION_MAX", 0) >= 60000 and "largo > ACCION_MAX" in open(panel.__file__, encoding="utf-8").read())
 
 print("3. HTML y JS")
-CLAVES = ("reglas_tab", "reglas_label", "reglas_ayuda", "reglas_base", "reglas_base_ayuda", "p_reglas_largas")
+CLAVES = ("reglas_titulo", "reglas_label", "reglas_ayuda", "reglas_base", "reglas_base_ayuda", "p_reglas_largas")
 ok = True
 for i in ("es", "en", "pt", "fr", "de"):
     h = panel.pagina(i)
-    ok = ok and 'id="tab-reglas"' in h and 'aria-controls="pan-reglas"' in h
-    m = re.search(r'<div role="tabpanel" id="pan-reglas"[^>]*>(.*?)</details>', h, re.S)
+    a = h[h.index('id="pan-agentes"'):]; a = a[:a.index('role="tabpanel"', 10)]
+    ok = ok and h.count('role="tab"') == 3
+    m = re.search(r'<section id="aj-reglas-sec"[^>]*>(.*?)</details>', a, re.S)
     ok = ok and bool(m) and re.search(r'<textarea[^>]*id="aj-reglas"', m.group(1)) is not None
     base = re.search(r'<details id="aj-reglas-base"[^>]*>(.*?)$', m.group(1), re.S) if m else None
     nombre = "worker-prompt.md" if i == "es" else f"worker-prompt.{i}.md"
@@ -84,9 +86,10 @@ for i in ("es", "en", "pt", "fr", "de"):
     ok = ok and all(panel.CAT[i].get(k) for k in CLAVES)
     if not ok:
         print("         | falla en", i); break
-debe("pestaña Reglas con editor y las reglas base de su idioma; claves en los 5 idiomas", ok)
+debe("sección Reglas en Configuración › Agentes con editor y las reglas base de su idioma; claves en los 5 idiomas", ok)
 js = panel.JS.replace(" ", "")
 debe("al abrir se rellena con d.reglas", "$('aj-reglas').value=d.reglas" in js)
+debe("se oculta en los Ajustes de un agente", "$('aj-reglas-sec').hidden=!!agente" in js)
 debe("al guardar la global se envían", re.search(r"reglas:\$\('aj-reglas'\)\.value", js) is not None)
 arr = open(os.path.join(os.environ["SRC"], "arranque.py"), encoding="utf-8").read()
 debe("arranque sigue sumando las reglas propias", "config.ruta_reglas_propias()" in arr)
