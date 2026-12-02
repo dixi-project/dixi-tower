@@ -77,6 +77,8 @@ jobs:
         run: tests/archivos.sh
       - name: Historial de la consola configurable (tmux y panel)
         run: tests/historial.sh
+      - name: tests/servicio.sh solo corre donde no puede romper nada
+        run: tests/servicio-protegido.sh
       - name: Relevo al agente tras ejecutar sus comandos propuestos
         run: tests/relevo.sh
       - name: Integración del relevo con auto-continuar y el panel

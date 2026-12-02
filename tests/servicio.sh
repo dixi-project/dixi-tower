@@ -10,6 +10,17 @@ set -uo pipefail
 if [ "${CI:-}" != true ] && [ "${DIXI_TOWER_PROBAR_SERVICIO:-}" != 1 ]; then
   echo "Esta prueba instala el servicio de verdad: solo corre con CI=true o DIXI_TOWER_PROBAR_SERVICIO=1." >&2; exit 2
 fi
+# Aun con la variable, nunca donde ya se usa Dixi Tower: la prueba reemplaza el servicio, usa la
+# sesión tmux `dixi-tower` y al salir hace `tmux kill-server`, que apagaría los agentes abiertos.
+if [ "$(uname -s)" != Linux ]; then
+  echo "Esta prueba es del servicio de systemd: solo corre en Linux." >&2; exit 2
+fi
+if [ -e "$HOME/.config/systemd/user/dixi-tower.service" ]; then
+  echo "Ya hay un servicio instalado ($HOME/.config/systemd/user/dixi-tower.service): esta prueba lo reemplazaría. Córrela en una máquina desechable." >&2; exit 2
+fi
+if tmux has-session -t '=dixi-tower' 2>/dev/null; then
+  echo "Hay una sesión tmux dixi-tower abierta: al terminar, esta prueba apagaría sus agentes. Córrela en una máquina desechable." >&2; exit 2
+fi
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DT="${DIXI_TOWER_BIN:-$AQUI/dixi-tower}"
 T="$(mktemp -d "${TMPDIR:-/tmp}/dixi-tower-servicio.XXXXXX")"
