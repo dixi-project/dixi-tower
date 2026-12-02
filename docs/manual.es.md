@@ -291,6 +291,16 @@ Debajo de **Archivos** está la pestaña **Cambios**: lo que el agente cambió f
 - Un clic en un archivo muestra su **diff** con colores. Los binarios no tienen diff de texto y los muy grandes se recortan.
 - **Actualizar** vuelve a leer los cambios. Solo lee dentro de la carpeta del agente. Terminal, Archivos y Cambios se turnan: abrir una pliega las otras.
 
+### Pestaña PR y CI
+
+Debajo de **Cambios** está la pestaña **PR**: el pull request de la rama del agente, leído con la CLI de GitHub (`gh`) y tu sesión.
+
+- Arriba, el número y el título (un clic lo abre en GitHub), su estado (**Abierto**, **Integrado**, **Cerrado**, **Borrador**), la revisión (**Aprobado**, **Piden cambios**, **Falta revisión**) y si **tiene conflictos** con la base.
+- **Checks**: cada check de la CI con su resultado (✓ correcto, ✗ falló, ● en curso). Si el mismo check corrió varias veces, cuenta el peor resultado. Un clic en el nombre abre su página.
+- En un check rojo de GitHub Actions, **Pasar al agente** lee las últimas líneas del log del fallo y se las envía al agente, con la indicación de buscar la causa, corregirla y volver a empujar su rama.
+- **Comentarios**: los últimos comentarios y revisiones del pull request.
+- Se refresca sola cada minuto mientras está abierta; **Actualizar** lo hace al momento. Solo lee: no integra, no comenta y no relanza nada. Sin `gh` (o sin `gh auth login`) lo avisa.
+
 ### Auto-continuar
 
 Las reglas de cada agente le piden cerrar **cada** turno con una última línea: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` o `[[dixi:sigo]]`. Con **Auto-continuar** encendido, solo `[[dixi:sigo]]` hace que la torre, pasada la espera, pegue un «continúa» (más Enter) en la sesión del agente, en el idioma con que lo lanzaste. La ficha muestra la cuenta atrás con un botón **Cancelar** (vale para ese turno) y la lista una insignia `↻ 30 s` o `auto 2/3`.

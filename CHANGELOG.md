@@ -8,6 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Pestaña **PR y CI** en el panel lateral: el pull request de la rama del agente (estado, revisión, conflictos), cada check de la CI con su resultado y los últimos comentarios, leídos con `gh`. En un check rojo de GitHub Actions, «Pasar al agente» le envía las últimas líneas del log del fallo para que lo corrija. Solo lectura; se refresca cada minuto mientras está abierta.
 - Pestaña **Cambios** en el panel lateral, junto a Terminal y Archivos: la rama del agente frente a su base (`origin/HEAD`, `origin/main`…), los commits de su rama y los archivos cambiados (nuevos, modificados y borrados, con líneas añadidas y quitadas y la marca «sin commit»), con el diff de cada uno en colores. Solo lectura y dentro del worktree del agente.
 
 ### Cambiado
