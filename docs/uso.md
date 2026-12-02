@@ -152,6 +152,7 @@ Puedes usar un modelo que corre en tu equipo sin perder la integración con la t
 - Un modelo local no gasta tu suscripción: no se le aplican los límites de uso de la cuenta.
 
 Antes, descarga el modelo (`ollama pull qwen3-coder:30b`) y sube el contexto del servidor a 32 768 tokens o más (en Ollama, en sus ajustes o con `OLLAMA_CONTEXT_LENGTH`): con el valor por defecto el agente se queda corto. Elige un modelo que llame bien a herramientas y que quepa en tu memoria. Los modelos locales rinden menos que los de la nube en tareas largas: pruébalos primero con algo acotado.
+
 ## Pestaña Archivos
 
 Junto a la pestaña Terminal, a la derecha, la pestaña **Archivos** muestra el árbol de la carpeta del agente (su worktree), con los archivos ocultos incluidos. Un clic abre o cierra una carpeta y con las flechas se recorre el árbol.

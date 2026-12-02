@@ -24,7 +24,7 @@ It runs on the subscription you already have: no API keys, no cloud service, not
 ## What you get
 
 - **One panel for every agent**: search, filter by state, sort by who is waiting for you.
-- **Live console** of each agent, with clickable links and keyboard control (arrows, Enter, Esc, 1–3).
+- **Live console** of each agent, with clickable links and keyboard control (arrows, Enter, Esc, Tab, 1–3).
 - **Slash-command autocomplete**: the engine's commands, your own, and the ones installed in the project (for example the `/dixi.*` commands of [dixi-spec-kit](https://github.com/dixi-project/dixi-spec-kit)).
 - **Full session lifecycle**: launch, stop, turn back on (resuming the conversation) and delete.
 - **Bring your own agent**: besides Claude Code and Codex, define any terminal agent as an engine.
@@ -35,6 +35,10 @@ It runs on the subscription you already have: no API keys, no cloud service, not
 - **Auto-continue** (off by default): if the agent ends its turn with `[[dixi:sigo]]`, the tower sends a "continue" after a wait you can cancel, up to a maximum. Only with Claude Code and Codex, not custom engines.
 - **Model per agent and a compact list**: each agent shows its model (`Claude Code · Opus 5.5`) and the list uses two lines per agent (or the **Comfortable** density).
 - **Dictation**: hold the space bar to speak instead of typing (uses your browser's speech recognition).
+- **Voice commands with “Dixi”** (off by default): “Dixi, open settings”, “Dixi, open agent…”, “Dixi, run in a terminal”, “Dixi, check all except risky ones”, “Dixi, run selected” (with confirmation). On-device recognition only: audio never goes to the cloud.
+- **Files tab**: the tree of the agent's folder, hidden files included; double-click opens a viewer (PDFs and images) or an editor with syntax colors that never overwrites the agent's changes.
+- **Per-project task queue** (off by default): when an agent delivers, the tower launches the next task on the board, with brakes (in-review limit, usage limits, daily maximum).
+- **Local models**: Claude Code or Codex on top of an **Ollama** or **LM Studio** model on your machine, keeping hooks, auto-continue and the queue. Local addresses only.
 - **Per-agent settings**: engine, autonomy level (supervised, balanced or autonomous), subagents allowed and how many, and account-usage limits.
 - **Launch in any folder**: give its path; if it does not use git, the tower asks before running `git init` and an initial commit.
 - **Open projects up front**: "New agent" groups the projects that already have open agents first.

@@ -152,6 +152,7 @@ You can use a model running on your machine without losing the tower integration
 - A local model does not use your subscription: the account usage limits do not apply to it.
 
 First pull the model (`ollama pull qwen3-coder:30b`) and raise the server context to 32,768 tokens or more (in Ollama, in its settings or with `OLLAMA_CONTEXT_LENGTH`): the default is too short for an agent. Pick a model that is good at tool calling and fits in your memory. Local models do worse than cloud ones on long tasks: try them first on something small.
+
 ## Files tab
 
 Next to the Terminal tab, on the right, the **Files** tab shows the tree of the agent's folder (its worktree), hidden files included. A click opens or closes a folder, and the arrow keys move through the tree.
