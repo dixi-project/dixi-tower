@@ -99,6 +99,8 @@ jobs:
         run: tests/ajustes-panel.sh
       - name: Configuración y Ajustes compactos (más anchos, ayudas tras «Ver detalle»)
         run: tests/ajustes-compactos.sh
+      - name: Caja del agente compacta (ayuda plegable, sin 1/2/3)
+        run: tests/caja-compacta.sh
       - name: Catálogos del panel en 5 idiomas (paridad, mensajes y reglas del agente)
         run: python3 -m unittest tests/idiomas_catalogos.py
       - name: Panel en 5 idiomas (rutas, hreflang, selector compacto y redirección de la raíz)

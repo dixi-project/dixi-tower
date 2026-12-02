@@ -58,6 +58,7 @@
   "agentes": "Agents",
   "sugerida": "{texto}   ⇥ Tab pour utiliser cette suggestion de l'agent",
   "teclado": "Clavier : avec la zone vide, ↑ ↓ Entrée et Échap vont directement à l'agent, Tab prend sa suggestion et maintenir la barre d'espace lance la dictée. Quand l'agent a besoin de toi, 1, 2 et 3 choisissent l'option du menu.",
+  "caja_ayuda": "Raccourcis et pièces jointes",
   "nuevo": "＋ Nouvel agent",
   "nuevo_titulo": "Lancer un nouvel agent",
   "nuevo_nota": "Une nouvelle branche et un nouveau worktree sont créés pour le projet. L'agent tourne sur ton abonnement et termine par une pull request ; il ne fusionne et ne déploie jamais.",
