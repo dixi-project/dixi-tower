@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- Pestaña **Cambios** en el panel lateral, junto a Terminal y Archivos: la rama del agente frente a su base (`origin/HEAD`, `origin/main`…), los commits de su rama y los archivos cambiados (nuevos, modificados y borrados, con líneas añadidas y quitadas y la marca «sin commit»), con el diff de cada uno en colores. Solo lectura y dentro del worktree del agente.
+
 ### Cambiado
 
 - Las casillas «Escuchar «Dixi»» y «Responder con voz» se aplican al marcarlas, como «Mostrar lo que oye»: antes había que pulsar Guardar, y quien la marcaba y cerraba el diálogo se quedaba sin escucha.
