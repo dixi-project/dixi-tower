@@ -58,6 +58,7 @@
   "agentes": "Agenten",
   "sugerida": "{texto}   ⇥ Tab, um diesen Vorschlag des Agenten zu übernehmen",
   "teclado": "Tastatur: Bei leerem Feld gehen ↑ ↓ Enter und Esc direkt an den Agenten, Tab übernimmt seinen Vorschlag, und die Leertaste gedrückt zu halten startet das Diktieren. Wenn der Agent dich braucht, wählen 1, 2 und 3 die Menüoption.",
+  "caja_ayuda": "Tastenkürzel und Anhänge",
   "nuevo": "＋ Neuer Agent",
   "nuevo_titulo": "Neuen Agenten starten",
   "nuevo_nota": "Für das Projekt werden ein neuer Branch und ein neuer Worktree angelegt. Der Agent läuft mit deinem Abo und endet mit einem Pull Request; er merged und deployt nie.",

@@ -54,6 +54,7 @@
   "agentes": "Agents",
   "sugerida": "{texto}   ⇥ Tab to use this suggestion from the agent",
   "teclado": "Keyboard: with the box empty, ↑ ↓ Enter and Esc go straight to the agent, Tab takes its suggestion and holding the space bar dictates. When the agent needs you, 1, 2 and 3 pick the menu option.",
+  "caja_ayuda": "Shortcuts and attachments",
   "nuevo": "＋ New agent",
   "nuevo_titulo": "Launch a new agent",
   "nuevo_nota": "A new branch and worktree are created for the project. The agent runs on your subscription and ends with a pull request; it never merges or deploys.",
