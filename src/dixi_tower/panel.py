@@ -2594,7 +2594,7 @@ JS = """
   // ── Voz: escucha. Solo reconocimiento en el equipo (processLocally): nunca se envía audio a la nube.
   var vozEl=$('voz-estado'),vozT=JSON.parse(vozEl.dataset.textos),
       vozFrases=prepararFrases(Object.assign(JSON.parse(vozEl.dataset.frases),{siguiente:vozT.n_siguiente||'',anterior:vozT.n_anterior||''})),
-      vozRec=null,vozFlujo=null,vozActiva=false,vozPausa=0,vozHablando=false,vozDespierto=0,vozPendiente=null,vozPendienteHasta=0,vozDesde=0;
+      vozRec=null,vozFlujo=null,vozActiva=false,vozPausa=0,vozHablando=false,vozDespierto=0,vozPendiente=null,vozPendienteHasta=0,vozDesde=0,vozFrase=null;
   function vozMostrar(t){vozEl.textContent=t||'';vozEl.hidden=!t;}
   function vozSoltarMic(){if(vozFlujo){vozFlujo.getTracks().forEach(function(x){x.stop();});vozFlujo=null;}}
   function vozDetener(){var r=vozRec;vozRec=null;if(r){try{r.abort();}catch(e){}}vozSoltarMic();}
@@ -2626,8 +2626,11 @@ JS = """
     if(localStorage.getItem('torre.voz.habla')==='0'||!window.speechSynthesis){if(luego)luego();return;}
     vozHablando=true;vozDetener();
     var u=new SpeechSynthesisUtterance(t);u.lang=document.documentElement.dataset.voz;
-    var fin=function(){if(!vozHablando)return;vozHablando=false;if(luego)luego();vozArrancar();};
-    u.onend=fin;u.onerror=fin;
+    // La frase queda referenciada mientras suena: sin eso Chrome a veces la recoge y nunca dispara
+    // onend. Plan B por tiempo por si aun así no llega: la escucha siempre se retoma.
+    var fin=function(){if(!vozHablando)return;vozHablando=false;vozFrase=null;if(luego)luego();vozArrancar();};
+    vozFrase=u;u.onend=fin;u.onerror=fin;
+    setTimeout(fin,Math.min(15000,2500+String(t).length*90));
     speechSynthesis.cancel();speechSynthesis.speak(u);
   }
   function vozOir(texto){

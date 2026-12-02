@@ -11,6 +11,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 - Órdenes de voz «Dixi, siguiente agente» y «Dixi, agente anterior» (en los cinco idiomas): abren el agente de al lado en la lista tal como se ve, con sus filtros y orden, y al llegar al final vuelven a empezar. Antes «Dixi, abre el siguiente agente» buscaba un agente llamado «siguiente».
 - Cuando no entiende una orden de voz, el panel muestra también lo que oyó («Oí: «…»»), para ver si el reconocimiento transcribió otra cosa. Las órdenes de ajustes aceptan el singular («Dixi, abre ajuste»).
 
+### Corregido
+
+- Tras responder en voz alta (por ejemplo, el saludo al decir solo «Dixi»), la escucha de órdenes no se retomaba si Chrome no avisaba del final de la frase: ya no oía «abre los ajustes». Ahora la frase queda referenciada mientras suena y, si el aviso no llega, la escucha se retoma igualmente por tiempo.
+
 ## [0.5.1] — 2026-12-02
 
 ### Añadido
