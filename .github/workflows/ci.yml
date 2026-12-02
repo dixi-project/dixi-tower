@@ -73,11 +73,11 @@ jobs:
         run: tests/voz.sh
       - name: Voz «Dixi, siguiente agente» y «agente anterior»
         run: tests/voz-siguiente.sh
-      - name: Voz: dice qué oyó al no entender y acepta «ajuste»
+      - name: Voz — dice qué oyó al no entender y acepta «ajuste»
         run: tests/voz-oido.sh
-      - name: Voz: tras responder en voz alta, la escucha se retoma
+      - name: Voz — tras responder en voz alta, la escucha se retoma
         run: tests/voz-retoma.sh
-      - name: Voz: casilla «Mostrar lo que oye»
+      - name: Voz — casilla «Mostrar lo que oye»
         run: tests/voz-ver.sh
       - name: Modelos locales (Ollama y LM Studio con Claude Code o Codex)
         run: tests/modelos-locales.sh
