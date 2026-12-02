@@ -228,7 +228,7 @@ Cuando un agente pide un permiso o una decisión, sube al principio de la lista 
 
 ![Codex pide aprobar un comando](img/es-needs-you.jpg)
 
-Responde con **1**, **2** o **3** para elegir una opción, **↑ / ↓** y **Enter** para moverte y confirmar, o **Esc** para cancelar. El botón **Tab ⇥** acepta lo que sugiere el agente (el texto gris de su caja). Los botones y tu teclado (con la caja de texto vacía) hacen lo mismo.
+Responde con las teclas **1**, **2** o **3** de tu teclado (con la caja de texto vacía) para elegir una opción, o con **↑ / ↓** y **Enter** para moverte y confirmar; **Esc** cancela. Los botones **Enter**, **Esc**, **Tab ⇥**, **↑** y **↓**, junto a **Detener agente**, hacen lo mismo que esas teclas; **Tab ⇥** acepta lo que sugiere el agente (el texto gris de su caja). Los atajos y la ayuda de adjuntos están plegados bajo la caja, en **Atajos y adjuntos**; el panel recuerda si los dejaste abiertos.
 
 Codex en supervisada y equilibrada pregunta antes de cada edición y de cada commit, porque su sandbox protege `.git`. Claude Code en equilibrada edita por su cuenta y solo pregunta por comandos fuera de su lista.
 
