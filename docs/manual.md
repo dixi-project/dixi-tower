@@ -73,7 +73,18 @@ A line with ✗ tells you what is missing. Run `dixi-tower` with no arguments to
 
 ### On Windows (WSL2)
 
-Dixi Tower runs on Windows inside WSL2, the Linux that ships with Windows 10 and 11. The panel opens in your usual Windows browser. Tested on Windows Server 2025 with Ubuntu: installation, `doctor`, the panel in Edge, a Claude Code agent and Windows notifications that open the agent on click.
+Dixi Tower runs on Windows inside WSL2, the Linux that ships with Windows 10 and 11. The panel opens in your usual Windows browser.
+
+**With the script (recommended).** `scripts/windows/instalar.ps1` does steps 1, 2 and 5 below for you: it installs WSL and Ubuntu if missing, the requirements inside Ubuntu, turns systemd on (it asks first, because that restarts WSL), installs Dixi Tower with `pipx`, keeps it always on, checks that the panel responds and opens the browser. You can run it again at any time: it picks up where it left off. In PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/dixi-project/dixi-tower/main/scripts/windows/instalar.ps1 -OutFile $env:TEMP\instalar-dixi-tower.ps1
+powershell -ExecutionPolicy Bypass -File $env:TEMP\instalar-dixi-tower.ps1
+```
+
+The first time, if WSL is missing, it needs PowerShell **as administrator**; when it finishes, restart if Windows asks, open **Ubuntu** once to create your user and run the script again. You can read the script before running it (it is a text file). The engine (step 3) and the projects folder (step 4) are still up to you.
+
+**By hand**, step by step: Tested on Windows Server 2025 with Ubuntu: installation, `doctor`, the panel in Edge, a Claude Code agent and Windows notifications that open the agent on click.
 
 1. In PowerShell as administrator, install WSL with Ubuntu and restart when asked:
    ```powershell
