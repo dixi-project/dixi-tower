@@ -10,6 +10,7 @@ Uso como programa:
   config.py valor <clave>                   imprime un valor global (p. ej. tope_revision)
   config.py proyectos                       imprime la carpeta de proyectos en uso (vacía si no hay)
   config.py agente <agente>                 imprime la de un agente
+  config.py historial <agente>              imprime las líneas de historial del agente
   config.py nueva [--motor M] [--autonomia A]   global + lo indicado, validada
 """
 import json
@@ -56,6 +57,9 @@ PREDETERMINADA = {
     # Continuar solo a un agente que termina su turno con [[dixi:sigo]] (auto.py).
     # Apagado por defecto; `max` envíos seguidos y `espera` segundos de gracia.
     "auto_continuar": {"activo": False, "max": 3, "espera": 45},
+    # Líneas que se pueden subir en la consola y en la terminal del agente (history-limit
+    # de tmux). Solo vale para ventanas nuevas: un agente abierto lo toma al encenderse.
+    "historial": 2000,
 }
 
 
@@ -87,6 +91,7 @@ def normalizar(datos, base=None):
             "sesion": _entero(lim.get("sesion"), 0, 100, base["limites"]["sesion"]),
         },
         "tope_revision": _entero(datos.get("tope_revision"), 0, 99, base.get("tope_revision", 0)),
+        "historial": _entero(datos.get("historial"), 100, 50000, base.get("historial", PREDETERMINADA["historial"])),
         "auto_continuar": {
             "activo": aut["activo"] if isinstance(aut.get("activo"), bool) else base_aut["activo"],
             "max": _entero(aut.get("max"), 1, 10, base_aut["max"]),
@@ -370,6 +375,9 @@ if __name__ == "__main__":
         sys.exit(0)
     if args[:1] == ["proyectos"]:
         print(carpeta_proyectos())
+        sys.exit(0)
+    if args[:1] == ["historial"] and len(args) == 2:
+        print(de_agente(args[1])["historial"])
         sys.exit(0)
     if args[:1] == ["agente"] and len(args) == 2:
         salida = de_agente(args[1])

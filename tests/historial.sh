@@ -77,13 +77,13 @@ assert v == \"700\" and n == [\"~simple\"], (v, n)'"
 
 echo "3. Panel"
 WID="$(tmux list-windows -t "=$S" -F '#{window_id} #W' | awk '$2=="~simple"{print $1}')"
-tmux send-keys -t "$WID" 'seq 1 1200' Enter
-for _ in $(seq 1 30); do tmux capture-pane -p -t "$WID" | grep -qx 1200 && break; sleep 0.2; done
+tmux send-keys -t "$WID" 'seq 1 600' Enter
+for _ in $(seq 1 30); do tmux capture-pane -p -t "$WID" | grep -qx 600 && break; sleep 0.2; done
 debe "la terminal del panel muestra todo el historial del agente" "py '
 import re, panel
 h = re.sub(r\"<[^>]+>\", \"\", panel.shell_html(\"es\", \"simple\")[0])
 lineas = h.splitlines()
-assert \"5\" in lineas and \"1200\" in lineas, lineas[:3]'"
+assert \"5\" in lineas and \"600\" in lineas, lineas[:3]'"
 
 echo "4. HTML y claves"
 debe "#aj-historial en Configuración › Agentes, en los 5 idiomas" "py '

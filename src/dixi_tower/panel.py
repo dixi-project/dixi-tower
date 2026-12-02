@@ -607,7 +607,7 @@ def sugerencia(crudo):
 def terminal(idioma, proyecto):
     """Devuelve (HTML de la consola, sugerencia del agente)."""
     if proyecto in proyectos_con_estado() and proyecto in ventanas_vivas():
-        crudo = pantalla(f"{sesion()}:{proyecto}")
+        crudo = pantalla(f"{sesion()}:{proyecto}", historia=config.de_agente(proyecto)["historial"])
         return ansi_html(crudo), sugerencia(crudo)
     return f'<span style="opacity:.6">{html.escape(CAT[idioma]["pantalla_vacia"])}</span>', ""
 
@@ -686,7 +686,7 @@ def shell_html(idioma, agente):
     wid = shell.buscar(sesion(), agente)
     if not wid:
         return f'<span style="opacity:.6">{html.escape(CAT[idioma]["term_vacia"])}</span>', False, False
-    return ansi_html(pantalla(wid, shell.FILAS)), True, shell.libre(wid)
+    return ansi_html(pantalla(wid, shell.FILAS, config.de_agente(agente)["historial"])), True, shell.libre(wid)
 
 
 def propuestos_html(idioma, agente):
@@ -1829,6 +1829,7 @@ JS = """
       $('aj-sub').checked=c.subagentes.permitidos;$('aj-submax').value=c.subagentes.max;
       $('aj-submax').disabled=!c.subagentes.permitidos;
       $('aj-semana').value=c.limites.semana;$('aj-sesion').value=c.limites.sesion;
+      $('aj-historial').value=c.historial||2000;
       $('aj-auto').checked=c.auto_continuar.activo;$('aj-automax').value=c.auto_continuar.max;
       $('aj-autoespera').value=c.auto_continuar.espera;
       $('aj-automax').disabled=$('aj-autoespera').disabled=!c.auto_continuar.activo;
@@ -1895,6 +1896,7 @@ JS = """
     var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,relevo:$('aj-relevo').value,
       subagentes:{permitidos:$('aj-sub').checked,max:parseInt($('aj-submax').value,10)||1},
       limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0},
+      historial:parseInt($('aj-historial').value,10)||2000,
       auto_continuar:{activo:$('aj-auto').checked,max:parseInt($('aj-automax').value,10)||3,espera:parseInt($('aj-autoespera').value,10)||45}};
     if(!ajAgente){
       c.tope_revision=parseInt($('aj-tope').value,10)||0;
@@ -2900,6 +2902,8 @@ def pagina(idioma):
     <p class="tenue">{e(t["voz_ayuda"])}</p>
     <label>{e(t["relevo"])}<select id="aj-relevo">{op_relevo}</select></label>
     <p class="tenue">{e(t["relevo_ayuda"])}</p>
+    <label>{e(t["historial_label"])}<input type="number" id="aj-historial" min="100" max="50000" step="100"></label>
+    <p class="tenue">{e(t["historial_ayuda"])}</p>
     <label class="fila"><input type="checkbox" id="aj-sub"> {e(t["subagentes_permitir"])}</label>
     <label>{e(t["subagentes_cuantos"])}<input type="number" id="aj-submax" min="1" max="20" step="1"></label>
     <div class="par">

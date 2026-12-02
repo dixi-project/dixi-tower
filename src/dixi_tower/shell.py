@@ -108,11 +108,17 @@ def abrir(ses, agente):
         raise Rechazo("p_term_sin_worktree")
     nombre = "~" + agente
     cmd = ["env"] + [x for v in VARIABLES_AGENTE for x in ("-u", v)] + [elegir_shell(), "-l"]
-    if _tmux("has-session", "-t", "=" + ses).returncode == 0:
-        r = _tmux("new-window", "-d", "-P", "-F", "#{window_id}", "-t", "=" + ses + ":", "-n", nombre, "-c", wt, "--", *cmd)
-    else:
+    # history-limit solo vale para ventanas que se crean después de fijarlo: sin sesión,
+    # una ventana auxiliar la crea y se cierra en cuanto existe la terminal.
+    auxiliar = None
+    if _tmux("has-session", "-t", "=" + ses).returncode != 0:
         r = _tmux("new-session", "-d", "-P", "-F", "#{window_id}", "-s", ses, "-x", str(COLUMNAS), "-y", str(FILAS),
-                  "-n", nombre, "-c", wt, "--", *cmd)
+                  "-n", "_dixi_arranque", "sleep", "60")
+        auxiliar = r.stdout.strip() if r.returncode == 0 else None
+    _tmux("set-option", "-t", "=" + ses + ":", "history-limit", str(config.de_agente(agente)["historial"]))
+    r = _tmux("new-window", "-d", "-P", "-F", "#{window_id}", "-t", "=" + ses + ":", "-n", nombre, "-c", wt, "--", *cmd)
+    if auxiliar and auxiliar.startswith("@"):
+        _tmux("kill-window", "-t", auxiliar)
     wid = r.stdout.strip() if r.returncode == 0 else ""
     if not wid.startswith("@"):
         raise Rechazo("p_term_no_abre")
