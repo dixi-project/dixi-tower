@@ -54,6 +54,7 @@
   "agentes": "Agentes",
   "sugerida": "{texto}   ⇥ Tab para usar esta sugerencia del agente",
   "teclado": "Teclado: con la caja vacía, ↑ ↓ Enter y Esc van directo al agente, Tab toma su sugerencia y mantener presionada la barra espaciadora dicta. Cuando el agente te necesita, 1, 2 y 3 eligen la opción del menú.",
+  "caja_ayuda": "Atajos y adjuntos",
   "nuevo": "＋ Nuevo agente",
   "nuevo_titulo": "Lanzar un agente nuevo",
   "nuevo_nota": "Se crea una rama y un worktree nuevos para el proyecto. El agente trabaja con tu suscripción y termina en un pull request; nunca integra ni despliega.",

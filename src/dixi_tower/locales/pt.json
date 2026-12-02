@@ -58,6 +58,7 @@
   "agentes": "Agentes",
   "sugerida": "{texto}   ⇥ Tab para usar esta sugestão do agente",
   "teclado": "Teclado: com a caixa vazia, ↑ ↓ Enter e Esc vão direto para o agente, Tab aceita a sugestão dele e segurar a barra de espaço ativa o ditado. Quando o agente precisar de você, 1, 2 e 3 escolhem a opção do menu.",
+  "caja_ayuda": "Atalhos e anexos",
   "nuevo": "＋ Novo agente",
   "nuevo_titulo": "Lançar um novo agente",
   "nuevo_nota": "Uma nova branch e um novo worktree são criados para o projeto. O agente roda na sua assinatura e termina com um pull request; ele nunca faz merge nem deploy.",

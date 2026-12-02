@@ -1313,6 +1313,11 @@ button.peligro.armado{background:var(--rojo);border-color:var(--rojo);color:var(
 #term a{color:inherit;text-decoration:underline;text-decoration-color:#79c0ff;text-underline-offset:2px}
 #term a:hover{color:#79c0ff}
 .ayuda{margin:8px 0 0;font-size:12px;color:var(--tenue)}
+#consola [data-detener]{margin-left:0}
+#caja-ayuda{margin-top:6px}
+#caja-ayuda summary{width:max-content;font-size:11px;color:var(--tenue);cursor:pointer}
+#caja-ayuda summary:hover{color:var(--texto)}
+#caja-ayuda .ayuda{margin-top:4px}
 .ayuda.discreta{margin-top:4px;font-size:11px;line-height:1.35;color:color-mix(in srgb,var(--tenue) 80%,var(--texto))}
 #abrir-nuevo{padding:9px 12px}
 #consola.soltar{outline:2px dashed var(--azul);outline-offset:-2px}
@@ -1516,6 +1521,10 @@ JS = """
     if(guardar){ladoAncho=ladoAct;localStorage.setItem('torre.lado.ancho',ladoAncho);}
     aplicarAncho(ancho);
   }
+  // La ayuda de la caja (atajos y adjuntos) va plegada; se recuerda si la abriste.
+  var cajaAyuda=$('caja-ayuda');
+  cajaAyuda.open=localStorage.getItem('torre.caja.ayuda')==='1';
+  $('caja-ayuda').addEventListener('toggle',function(){localStorage.setItem('torre.caja.ayuda',cajaAyuda.open?'1':'0');});
   function items(){return [].slice.call(lado.querySelectorAll('.item'));}
   function visibles(){return items().filter(function(b){return !b.parentNode.hidden;});}
   function sugerir(s){propuesta=s||'';txt.placeholder=propuesta?txt.dataset.sugerida.replace('{texto}',function(){return propuesta;}):txt.dataset.base;}
@@ -3030,7 +3039,7 @@ def pagina(idioma):
     op_relevo = "".join(f'<option value="{r}">{e(t["relevo_" + r])}</option>' for r in config.RELEVOS)
     teclas = "".join(
         f'<button type="button" class="b" data-tecla="{k}">{e(v)}</button>'
-        for k, v in (("Enter", "Enter"), ("Escape", t["tecla_esc"]), ("Tab", "Tab ⇥"), ("Up", "↑"), ("Down", "↓"), ("1", "1"), ("2", "2"), ("3", "3"))
+        for k, v in (("Enter", "Enter"), ("Escape", t["tecla_esc"]), ("Tab", "Tab ⇥"), ("Up", "↑"), ("Down", "↓"))
     )
     url_tablero = config.tablero()
     enlace_tablero = (f'    <a href="{e(url_tablero, quote=True)}" target="_blank" rel="noopener">{e(t["tablero"])}</a>'
@@ -3104,8 +3113,11 @@ def pagina(idioma):
         <span class="teclas"><span class="tenue">{e(t["teclas"])}</span>{teclas}</span>
         <button type="button" class="b peligro" data-detener data-normal="{e(t["detener"], quote=True)}" data-confirmar="{e(t["confirmar"], quote=True)}">{e(t["detener"])}</button>
       </div>
-      <p class="ayuda discreta">{e(t["teclado"])}</p>
-      <p class="ayuda discreta">{e(t["adjuntos_ayuda"])}</p>
+      <details id="caja-ayuda">
+        <summary>{e(t["caja_ayuda"])}</summary>
+        <p class="ayuda discreta">{e(t["teclado"])}</p>
+        <p class="ayuda discreta">{e(t["adjuntos_ayuda"])}</p>
+      </details>
       <p class="ayuda" id="ayuda-adjunto" role="status" data-subiendo="{e(t["adjunto_subiendo"], quote=True)}" data-error="{e(t["adjunto_error"], quote=True)}" data-grande="{e(t["adjunto_grande"], quote=True)}" data-carpeta="{e(t["adjunto_carpeta"], quote=True)}" hidden></p>
       <p class="ayuda" id="ayuda-dictado" role="status" data-permiso="{e(t["dictado_permiso"], quote=True)}" data-sinaudio="{e(t["dictado_sin_audio"], quote=True)}" hidden></p>
     </form>

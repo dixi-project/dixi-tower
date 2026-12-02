@@ -226,7 +226,7 @@ When an agent asks for permission or a decision, it moves to the top of the list
 
 ![Codex asks to approve an edit](img/en-needs-you.jpg)
 
-Answer with **1**, **2** or **3** to pick an option, **↑ / ↓** and **Enter** to move and confirm, or **Esc** to cancel. The **Tab ⇥** button accepts what the agent suggests (the grey text in its box). The buttons and your keyboard (with the text box empty) do the same.
+Answer with the **1**, **2** or **3** keys on your keyboard (with the text box empty) to pick an option, or with **↑ / ↓** and **Enter** to move and confirm; **Esc** cancels. The **Enter**, **Esc**, **Tab ⇥**, **↑** and **↓** buttons, next to **Stop agent**, do the same as those keys; **Tab ⇥** accepts what the agent suggests (the grey text in its box). The shortcuts and the attachments help are folded under the box, in **Shortcuts and attachments**; the panel remembers whether you left them open.
 
 Codex in supervised and balanced mode asks before every edit and every commit, because its sandbox protects `.git`. Claude Code in balanced mode edits on its own and only asks for commands outside its list.
 
