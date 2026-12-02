@@ -148,6 +148,8 @@ CATALOGO = {
                            "The folder is not valid: use the absolute path of an existing folder, or leave it empty."),
     "p_tablero_invalido": ("La dirección del tablero no es válida: debe empezar por http:// o https://, sin espacios.",
                            "The board address is not valid: it must start with http:// or https:// and have no spaces."),
+    "p_reglas_largas": ("Las reglas son demasiado largas (máximo 20 000 caracteres).",
+                        "The rules are too long (20,000 characters at most)."),
     "p_ruta_invalida": ("La ruta no es válida: usa la ruta absoluta de una carpeta que exista.",
                         "The path is not valid: use the absolute path of a folder that exists."),
     "p_ruta_en_datos": ("Esa ruta está dentro de la carpeta de datos de Dixi Tower.", "That path is inside Dixi Tower's data folder."),

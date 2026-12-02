@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- Reglas de los agentes administrables desde **Configuración › Agentes**: un editor con las reglas propias de la instalación (`reglas.md`) para añadir, cambiar o quitar reglas, que se suman a las de cada agente al encenderlo o reanudarlo, y, de solo lectura, las reglas base de Dixi Tower en el idioma del panel. `/api/accion` admite cuerpos de hasta 64 KiB para que quepan.
+
 ### Cambiado
 
 - Caja del agente más compacta: la ayuda del teclado y de los adjuntos queda plegada bajo la caja («Atajos y adjuntos», se recuerda si la abres), los botones 1, 2 y 3 desaparecen (las teclas 1, 2 y 3 del teclado siguen eligiendo la opción del menú) y «Detener agente» va junto a las teclas en vez de en el extremo derecho.

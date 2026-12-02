@@ -858,7 +858,20 @@ def datos_config():
     except (OSError, ValueError):
         registro = {}
     return {"config": config.global_(), "carpeta_proyectos": info_carpeta(), "tablero": config.tablero() or "",
-            "cola": config.cola(), "proyectos_cola": sorted(registro, key=str.lower) if isinstance(registro, dict) else []}
+            "cola": config.cola(), "proyectos_cola": sorted(registro, key=str.lower) if isinstance(registro, dict) else [],
+            "reglas": config.leer_reglas_propias()}
+
+
+def reglas_base(idioma):
+    """Reglas base que recibe todo agente, en el idioma de la página (o en inglés), para mostrarlas."""
+    nombre = "worker-prompt.md" if idioma == "es" else f"worker-prompt.{idioma}.md"
+    if not os.path.exists(os.path.join(DIR, nombre)):
+        nombre = "worker-prompt.en.md"
+    try:
+        with open(os.path.join(DIR, nombre), encoding="utf-8") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
 
 
 def info_carpeta():
@@ -971,6 +984,7 @@ def lanzar(datos):
 ADJUNTO_MAX = 25 * 1024 * 1024
 # Guardar desde la pestaña Archivos: el texto (1 MiB) más el escape de JSON.
 ARCHIVOS_MAX = 4 * archivos.MAX_TEXTO
+ACCION_MAX = 65536   # cuerpo de /api/accion: cabe la configuración con unas reglas largas
 
 
 def guardar_adjunto(agente, nombre, datos):
@@ -1049,10 +1063,15 @@ def accion(datos):
         if not isinstance(nueva, dict):
             return 400, tr("p_config_invalida", i)
         if ag is None:
+            reglas = datos.get("reglas")
+            if reglas is not None and (not isinstance(reglas, str) or len(reglas) > config.MAX_REGLAS):
+                return 400, tr("p_reglas_largas" if isinstance(reglas, str) else "p_config_invalida", i)
             try:
                 config.guardar_global(nueva)
             except ValueError as ex:
                 return 400, tr(ex.args[0] if ex.args and ex.args[0] in ("p_carpeta_invalida", "p_tablero_invalido") else "p_config_invalida", i)
+            if reglas is not None:
+                config.guardar_reglas_propias(reglas)
             aplicar_historial()
             return 200, "guardada"
         if not isinstance(ag, str) or not NOMBRE_OK.match(ag) or ag not in proyectos_con_estado():
@@ -1307,6 +1326,12 @@ dialog .pestanas{flex-direction:row;align-self:stretch;gap:4px}
 #aj-ver-detalle:hover{text-decoration:underline}
 .aj-det{font-size:11.5px;line-height:1.4;margin-top:4px}
 #ajustes:not(.detalle) .aj-det{display:none}
+#aj-reglas{min-height:220px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+#aj-reglas-base{margin-top:10px}
+#aj-reglas-sec{margin-top:18px;padding-top:12px;border-top:1px solid var(--borde)}
+#aj-reglas-sec h3{margin:0;font-size:13px}
+#aj-reglas-base summary{cursor:pointer;font-size:12.5px;color:var(--tenue)}
+#aj-reglas-base pre{max-height:300px;overflow:auto;margin:6px 0 0;padding:10px 12px;background:var(--codigo);border-radius:8px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
 button:disabled,select:disabled{opacity:.55;cursor:default}
 .term-botones{display:inline-flex;gap:8px;margin-left:auto}
 #lateral{display:flex;min-height:0;height:100vh}
@@ -1865,11 +1890,13 @@ JS = """
       $('aj-autoespera').value=c.auto_continuar.espera;
       $('aj-automax').disabled=$('aj-autoespera').disabled=!c.auto_continuar.activo;
       $('aj-pestanas').hidden=!!agente;
+      $('aj-reglas-sec').hidden=!!agente;
       if(!agente){
         $('aj-tope').value=c.tope_revision||0;
         ajTablero=d.tablero||'';$('aj-tablero').value=ajTablero;
         rellenarCarpeta(d.carpeta_proyectos);
         rellenarCola(d);
+        $('aj-reglas').value=d.reglas||'';
       }
       rellenarMic();
       $('aj-voz').checked=localStorage.getItem('torre.voz')==='1';
@@ -1944,7 +1971,7 @@ JS = """
     }
     fetch('/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},
-      body:JSON.stringify({guardar_config:true,agente:ajAgente,config:c})})
+      body:JSON.stringify(ajAgente?{guardar_config:true,agente:ajAgente,config:c}:{guardar_config:true,agente:null,config:c,reglas:$('aj-reglas').value})})
       .then(function(r){if(r.status===403){location.reload();}return r.text().then(function(m){if(!r.ok)throw m;});})
       .then(function(){
         aj.close();
@@ -2989,6 +3016,16 @@ def pagina(idioma):
       <label>{e(t["auto_espera"])}<input type="number" id="aj-autoespera" min="10" max="600" step="1"></label>
     </div>
     <p class="tenue aj-det">{e(t["auto_ayuda"])}</p>
+    <section id="aj-reglas-sec" aria-labelledby="aj-reglas-t">
+      <h3 id="aj-reglas-t">{e(t["reglas_titulo"])}</h3>
+      <label>{e(t["reglas_label"])}<textarea id="aj-reglas" rows="10" spellcheck="false" maxlength="20000"></textarea></label>
+      <p class="tenue aj-det">{e(t["reglas_ayuda"])}</p>
+      <details id="aj-reglas-base">
+        <summary>{e(t["reglas_base"])}</summary>
+        <p class="tenue">{e(t["reglas_base_ayuda"])}</p>
+        <pre>{e(reglas_base(idioma))}</pre>
+      </details>
+    </section>
     </div>
     <div role="tabpanel" id="pan-proyectos" aria-labelledby="tab-proyectos" hidden>
       <fieldset>
@@ -3120,7 +3157,7 @@ class Manejador(BaseHTTPRequestHandler):
             return self._enviar(404, "404")
         try:
             largo = int(self.headers.get("Content-Length", "0"))
-            if largo > 20000:
+            if largo > ACCION_MAX:
                 return self._enviar(413, "413")
             datos = json.loads(self.rfile.read(largo).decode("utf-8"))
             if not isinstance(datos, dict):

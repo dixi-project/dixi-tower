@@ -68,6 +68,7 @@
   "p_proyecto_invalido": "Projeto inválido.",
   "p_carpeta_invalida": "A pasta não é válida: use o caminho absoluto de uma pasta que exista ou deixe em branco.",
   "p_tablero_invalido": "O endereço do quadro não é válido: deve começar com http:// ou https://, sem espaços.",
+  "p_reglas_largas": "As regras são longas demais (no máximo 20 000 caracteres).",
   "p_ruta_invalida": "O caminho não é válido: use o caminho absoluto de uma pasta que exista.",
   "p_ruta_en_datos": "Esse caminho está dentro da pasta de dados do Dixi Tower.",
   "p_ruta_sin_git": "Essa pasta não é um repositório git. Confirme que o Dixi Tower deve iniciar o git nela para lançar o agente.",
