@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.0] — 2026-12-01
+
 ### Añadido
 
 - Órdenes por voz con «Dixi» (Configuración › Agentes, apagado por defecto y guardado en el navegador): abrir los ajustes, abrir un agente por su nombre, crear un agente, ejecutar en una terminal, marcar todos (o salvo los de riesgo) y ejecutar los seleccionados, con confirmación de voz. Con solo «Dixi» saluda y escucha 8 s. Responde con la voz del sistema (se puede apagar). Solo reconocimiento en el equipo: sin él no se activa y nunca envía audio a la nube. Se pausa mientras dictas.
