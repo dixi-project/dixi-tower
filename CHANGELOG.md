@@ -9,6 +9,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 ### Añadido
 
 - Pestaña **Cambios** en el panel lateral, junto a Terminal y Archivos: la rama del agente frente a su base (`origin/HEAD`, `origin/main`…), los commits de su rama y los archivos cambiados (nuevos, modificados y borrados, con líneas añadidas y quitadas y la marca «sin commit»), con el diff de cada uno en colores. Solo lectura y dentro del worktree del agente.
+- Script de instalación para Windows, `scripts/windows/instalar.ps1` (Windows PowerShell 5.1 o posterior, en español o inglés según Windows): instala WSL y Ubuntu si faltan, los requisitos dentro de Ubuntu, activa systemd con confirmación, instala o actualiza Dixi Tower con `pipx`, lo deja como servicio, espera al panel, muestra `doctor` y lo abre. Se puede correr varias veces. Explicado en el manual (sección «En Windows»).
 - Reglas de los agentes administrables desde **Configuración › Agentes**: un editor con las reglas propias de la instalación (`reglas.md`) para añadir, cambiar o quitar reglas, que se suman a las de cada agente al encenderlo o reanudarlo, y, de solo lectura, las reglas base de Dixi Tower en el idioma del panel. `/api/accion` admite cuerpos de hasta 64 KiB para que quepan.
 
 ### Cambiado
