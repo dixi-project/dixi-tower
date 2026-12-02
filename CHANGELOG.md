@@ -8,12 +8,12 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Pestaña **Cambios** en el panel lateral, junto a Terminal y Archivos: la rama del agente frente a su base (`origin/HEAD`, `origin/main`…), los commits de su rama y los archivos cambiados (nuevos, modificados y borrados, con líneas añadidas y quitadas y la marca «sin commit»), con el diff de cada uno en colores. Solo lectura y dentro del worktree del agente.
 - Reglas de los agentes administrables desde **Configuración › Agentes**: un editor con las reglas propias de la instalación (`reglas.md`) para añadir, cambiar o quitar reglas, que se suman a las de cada agente al encenderlo o reanudarlo, y, de solo lectura, las reglas base de Dixi Tower en el idioma del panel. `/api/accion` admite cuerpos de hasta 64 KiB para que quepan.
 
 ### Cambiado
 
 - Caja del agente más compacta: la ayuda del teclado y de los adjuntos queda plegada bajo la caja («Atajos y adjuntos», se recuerda si la abres), los botones 1, 2 y 3 desaparecen (las teclas 1, 2 y 3 del teclado siguen eligiendo la opción del menú) y «Detener agente» va junto a las teclas en vez de en el extremo derecho.
-
 - Las casillas «Escuchar «Dixi»» y «Responder con voz» se aplican al marcarlas, como «Mostrar lo que oye»: antes había que pulsar Guardar, y quien la marcaba y cerraba el diálogo se quedaba sin escucha.
 
 ## [0.5.2] — 2026-12-02
