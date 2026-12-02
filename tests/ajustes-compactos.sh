@@ -4,6 +4,8 @@
 #
 # Contrato que fijan estas pruebas:
 #   ancho     #ajustes mide min(720px,94vw); los demás diálogos siguen con el ancho general
+#   pestañas  `dialog .pestanas` en fila: la regla en columna de las pestañas Terminal/Archivos
+#             no debe apilar Agentes/Proyectos/Tareas
 #   ayudas    los textos de ayuda fijos del formulario (autonomia_ayuda, mic_ayuda, voz_ayuda,
 #             relevo_ayuda, historial_ayuda, limites_ayuda, codex_nota, auto_ayuda,
 #             carpeta_ayuda, tope_revision_ayuda, cola_ayuda, tablero_ayuda) son <p class="… aj-det">;
@@ -49,6 +51,9 @@ print("1. Ancho")
 r = regla("#ajustes")
 debe("#ajustes mide min(720px,94vw)", r is not None and "width:min(720px,94vw)" in r)
 debe("los demás diálogos siguen con el ancho general", "width:min(580px,92vw)" in (regla("dialog") or ""))
+
+debe("las pestañas del diálogo van en fila (la columna de .pestanas es de Terminal/Archivos)",
+     "flex-direction:row" in (regla("dialog .pestanas") or ""))
 
 print("2. Ayudas plegadas")
 for i in IDIOMAS:
