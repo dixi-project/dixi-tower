@@ -110,6 +110,16 @@ dixi-tower panel             # any system: runs the panel inside tmux
 
 Open **http://localhost:4310/**. It opens in your browser's language; switch with the language selector (**ES**, **EN**, **PT**, **FR**, **DE**) at the bottom left of the side panel: each language has its own address (`/es/`, `/en/`, `/pt/`, `/fr/`, `/de/`) and the choice is part of the URL. Available languages: Spanish, English, Brazilian Portuguese, French and German. The agent replies to you in the language you launched it with, but its own rules and the messages it reads stay in English for pt, fr and de.
 
+**Recommended browser: Chrome.** The panel works in any modern browser, but voice depends on what each one offers:
+
+| | Chrome (recent) | Safari | Firefox |
+|---|---|---|---|
+| Panel, agents, terminal and files | Yes | Yes | Yes |
+| Dictation (space bar) | Yes; audio is transcribed on Google's servers | Yes; Apple processes the audio | No |
+| Voice commands with “Dixi” | **Yes, on your device** | No | No |
+
+The reason: “Dixi” commands listen the whole time the panel is open, so the panel **only accepts on-device speech recognition** and never sends that audio to the cloud. Chrome is the only one that lets a page ask for, and check, local recognition (it downloads the language the first time). Safari has speech recognition but cannot guarantee it stays on the device, so there the panel does not turn listening on and says so.
+
 ![Language selector open at the bottom of the side panel](img/en-language.png)
 
 ![Empty panel](img/en-empty.jpg)
@@ -234,7 +244,7 @@ Type in the box under the console and press **Enter** to send (**Shift+Enter** a
 - **Files and images.** Drag or paste them onto the box. The browser does not reveal the real path of what you drop, so the panel saves a copy (up to 25 MB) and inserts its path.
 - **Real paths.** **Path** opens a browser of the folders inside your home folder and inserts the real path of the file or folder you pick, without copying anything.
 - **Dictation.** Hold the **space bar** with the box empty, or the **Dictate** button, and speak; release to stop. The text stays in the box for you to review. It uses your browser's speech recognition, which is not local: Chrome sends the audio to Google and Safari to Apple. If dictation writes nothing and "No audio is coming from the microphone" shows up, the browser is using a microphone that delivers no sound (for example, an iPhone through Continuity): pick yours in **Settings › Agents › Dictation microphone**, which is saved in that browser.
-- **Voice commands with “Dixi”.** In **Settings › Agents › Listen for “Dixi”** (off by default, saved in that browser) the panel listens while it is open and acts on commands that start with “Dixi”: “Dixi, open settings”, “Dixi, open agent…” (matches the name against the open agents), “Dixi, next agent” and “Dixi, previous agent” (in the order the list shows, with its filters; it wraps around at the end), “Dixi, create a new agent”, “Dixi, run in a terminal”, “Dixi, check all”, “Dixi, check all except risky ones” and “Dixi, run selected”, which always asks for spoken confirmation (“yes” or “no”). If you only say “Dixi”, it answers “Hi, how can I help you?” and listens for 8 seconds. **It only uses on-device recognition:** if the browser cannot recognize speech locally (recent Chrome can; it downloads the language the first time), listening stays off and no audio is sent to the cloud. With “Answer out loud” off, answers are only shown under the controls. While you dictate, it stops listening for “Dixi”.
+- **Voice commands with “Dixi”.** In **Settings › Agents › Listen for “Dixi”** (off by default; it takes effect when you press **Save** and is saved in that browser) the panel listens while it is open and acts on commands that start with “Dixi”: “Dixi, open settings”, “Dixi, open agent…” (matches the name against the open agents), “Dixi, next agent” and “Dixi, previous agent” (in the order the list shows, with its filters; it wraps around at the end), “Dixi, create a new agent”, “Dixi, run in a terminal”, “Dixi, check all”, “Dixi, check all except risky ones” and “Dixi, run selected”, which always asks for spoken confirmation (“yes” or “no”). If you only say “Dixi”, it answers “Hi, how can I help you?” and listens for 8 seconds. **It only uses on-device recognition:** if the browser cannot recognize speech locally (recent Chrome can, downloading the language the first time; Safari and Firefox cannot), listening stays off and no audio is sent to the cloud: use Chrome for voice commands (see “Recommended browser” in section 2). Keep a single panel tab open: with several, each one would run the command. With “Answer out loud” off, answers are only shown under the controls. While you dictate, it stops listening for “Dixi”.
 - **Interrupt.** **Esc (interrupt)** stops what the agent is doing without closing it.
 
 ### Your own terminal for the agent
