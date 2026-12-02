@@ -141,6 +141,7 @@
   "dictado_sin_audio": "No audio is coming from the microphone. Pick another one in Settings › Agents › Dictation microphone.",
   "voz_activar": "Listen for “Dixi” to give voice commands",
   "voz_hablar": "Answer out loud",
+  "voz_ver_oido": "Show what it hears (every phrase the browser transcribes, to check recognition)",
   "voz_ayuda": "Say “Dixi” and the command, for example “Dixi, open settings”, “Dixi, open agent…”, “Dixi, next agent” or “Dixi, previous agent”, “Dixi, create a new agent”, “Dixi, run in a terminal”, “Dixi, check all except risky ones” or “Dixi, run selected” (asks for confirmation). If you only say “Dixi”, it greets you and listens. It only uses on-device recognition: the audio never leaves your Mac; the first time the browser downloads the language. It works while the panel is open in this browser, and is saved there.",
   "voz_no_local": "This browser cannot recognize speech on the device, so listening for “Dixi” stays off: no audio is sent to the cloud.",
   "voz_descargando": "Downloading the language for on-device speech recognition…",

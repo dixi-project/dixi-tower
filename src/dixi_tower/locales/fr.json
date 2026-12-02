@@ -145,6 +145,7 @@
   "dictado_sin_audio": "Aucun son n'arrive du micro. Choisis-en un autre dans Réglages › Agents › Micro pour la dictée.",
   "voz_activar": "Écouter « Dixi » pour donner des ordres à la voix",
   "voz_hablar": "Répondre à voix haute",
+  "voz_ver_oido": "Afficher ce qu'elle entend (chaque phrase transcrite par le navigateur, pour vérifier la reconnaissance)",
   "voz_ayuda": "Dis « Dixi » puis l'ordre, par exemple « Dixi, ouvre les réglages », « Dixi, ouvre l'agent… », « Dixi, agent suivant » ou « Dixi, agent précédent », « Dixi, nouvel agent », « Dixi, exécute dans un terminal », « Dixi, coche tout sauf les risques » ou « Dixi, exécuter la sélection » (demande confirmation). Si tu dis seulement « Dixi », elle te salue et écoute. Elle n'utilise que la reconnaissance sur l'appareil : l'audio ne quitte pas ton Mac ; la première fois, le navigateur télécharge la langue. Elle fonctionne tant que le panneau est ouvert dans ce navigateur, et y est enregistrée.",
   "voz_no_local": "Ce navigateur ne sait pas reconnaître la voix sur l'appareil, donc l'écoute de « Dixi » reste désactivée : aucun audio n'est envoyé dans le cloud.",
   "voz_descargando": "Téléchargement de la langue pour la reconnaissance vocale sur l'appareil…",

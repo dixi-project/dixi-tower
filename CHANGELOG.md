@@ -10,6 +10,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - Órdenes de voz «Dixi, siguiente agente» y «Dixi, agente anterior» (en los cinco idiomas): abren el agente de al lado en la lista tal como se ve, con sus filtros y orden, y al llegar al final vuelven a empezar. Antes «Dixi, abre el siguiente agente» buscaba un agente llamado «siguiente».
 - Cuando no entiende una orden de voz, el panel muestra también lo que oyó («Oí: «…»»), para ver si el reconocimiento transcribió otra cosa. Las órdenes de ajustes aceptan el singular («Dixi, abre ajuste»).
+- Casilla «Mostrar lo que oye» en Configuración › Agentes (se aplica al marcarla y se guarda en el navegador): bajo los controles aparece cada frase que transcribe el navegador, aunque no empiece por «Dixi», para revisar el reconocimiento.
 
 ### Corregido
 
