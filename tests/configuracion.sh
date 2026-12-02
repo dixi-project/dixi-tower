@@ -28,10 +28,13 @@ debe() {
   else mal "$1"; [ -n "$salida" ] && printf '%s\n' "$salida" | tail -n 4 | cut -c1-220 | sed 's/^/         | /'; fi
   return 0
 }
+# Servidor tmux propio (TMUX_TMPDIR, en una ruta corta por el límite de sockets de macOS): las
+# ventanas heredan el entorno del servidor, y con el del usuario correrían su `claude` real.
+TM_DIR="$(mktemp -d /tmp/dtt.XXXXXX)"; export TMUX_TMPDIR="$TM_DIR"; unset TMUX TMUX_PANE
 limpiar() {
   [ -n "$PANEL_PID" ] && kill "$PANEL_PID" 2>/dev/null
-  tmux kill-session -t "=$DIXI_TOWER_SESSION" 2>/dev/null
-  rm -rf "$T"
+  tmux kill-server 2>/dev/null
+  rm -rf "$T" "$TM_DIR"
 }
 trap limpiar EXIT
 

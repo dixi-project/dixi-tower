@@ -19,7 +19,10 @@ fallos=0
 ok()   { echo "  ok   $1"; }
 mal()  { echo "  FAIL $1"; fallos=$((fallos + 1)); }
 debe() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else mal "$1"; fi; }
-limpiar() { tmux kill-session -t "=$DIXI_TOWER_SESSION" 2>/dev/null; rm -rf "$T"; }
+# Servidor tmux propio (TMUX_TMPDIR, en una ruta corta por el límite de sockets de macOS): las
+# ventanas heredan el entorno del servidor, y con el del usuario correrían su `claude` real.
+TM_DIR="$(mktemp -d /tmp/dtt.XXXXXX)"; export TMUX_TMPDIR="$TM_DIR"; unset TMUX TMUX_PANE
+limpiar() { tmux kill-server 2>/dev/null; rm -rf "$T" "$TM_DIR"; }
 trap limpiar EXIT
 
 mkdir -p "$T/bin" "$T/proyectos/con_tareas/tasks" "$T/proyectos/simple"

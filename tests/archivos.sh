@@ -30,7 +30,10 @@ export SRC T PYTHONPATH="$SRC" HOME="$T/casa" DIXI_TOWER_HOME="$T/datos" DIXI_TO
        DIXI_TOWER_COLA=0 DIXI_TOWER_AUTO=0 DIXI_TOWER_WATCHDOG=0 LANG=en_US.UTF-8
 unset DIXI_TOWER_PROJECTS DIXI_PROYECTOS_DIR DIXI_AGENTES_HOME DIXI_AGENTES_REGISTRO DIXI_TOWER_LANG LC_ALL LC_MESSAGES
 PANEL_PID=""
-trap '[ -n "$PANEL_PID" ] && kill "$PANEL_PID" 2>/dev/null; rm -rf "$T"' EXIT
+# Servidor tmux propio (TMUX_TMPDIR, en una ruta corta por el límite de sockets de macOS): las
+# ventanas heredan el entorno del servidor, y con el del usuario correrían su `claude` real.
+TM_DIR="$(mktemp -d /tmp/dtt.XXXXXX)"; export TMUX_TMPDIR="$TM_DIR"; unset TMUX TMUX_PANE
+trap '[ -n "$PANEL_PID" ] && kill "$PANEL_PID" 2>/dev/null; tmux kill-server 2>/dev/null; rm -rf "$T" "$TM_DIR"' EXIT
 mkdir -p "$T/casa" "$T/datos/estado" "$T/wt/src/sub" "$T/wt/.oculta" "$T/fuera"
 fallos=0
 
