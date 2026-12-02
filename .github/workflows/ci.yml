@@ -97,6 +97,8 @@ jobs:
         run: tests/relevo-pantalla.sh
       - name: Ajustes del panel (lista, letra de la terminal, ayuda y barra de agentes)
         run: tests/ajustes-panel.sh
+      - name: Reglas del agente administrables desde Configuración
+        run: tests/reglas-config.sh
       - name: Configuración y Ajustes compactos (más anchos, ayudas tras «Ver detalle»)
         run: tests/ajustes-compactos.sh
       - name: Caja del agente compacta (ayuda plegable, sin 1/2/3)
