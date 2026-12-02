@@ -1865,6 +1865,7 @@ JS = """
       rellenarMic();
       $('aj-voz').checked=localStorage.getItem('torre.voz')==='1';
       $('aj-voz-habla').checked=localStorage.getItem('torre.voz.habla')!=='0';
+      $('aj-voz-ver').checked=localStorage.getItem('torre.voz.ver')==='1';
       mostrarPestana(pestana||'agentes',!!pestana);
       aj.showModal();
     }).catch(mal);
@@ -1907,6 +1908,8 @@ JS = """
       $('aj-carpeta').value=ruta;document.querySelector('input[name=aj-cmodo][value=carpeta]').checked=true;
     });
   });
+  // «Mostrar lo que oye» se aplica al momento, sin esperar a Guardar.
+  $('aj-voz-ver').addEventListener('change',function(){localStorage.setItem('torre.voz.ver',this.checked?'1':'0');if(!this.checked)window.vozVisto='';});
   $('form-ajustes').addEventListener('submit',function(ev){
     ev.preventDefault();ajE.hidden=true;
     if($('aj-mic').value)localStorage.setItem('torre.mic',$('aj-mic').value);else localStorage.removeItem('torre.mic');
@@ -2635,7 +2638,8 @@ JS = """
   function pausarEscucha(){vozPausa++;vozDetener();}
   function reanudarEscucha(){if(vozPausa>0)vozPausa--;setTimeout(vozArrancar,300);}
   function vozDecir(t,luego){
-    vozMostrar(t);
+    // Con «Mostrar lo que oye», la frase oída sigue a la vista junto a la respuesta.
+    vozMostrar(window.vozVisto?t+' · '+window.vozVisto:t);
     if(localStorage.getItem('torre.voz.habla')==='0'||!window.speechSynthesis){if(luego)luego();return;}
     vozHablando=true;vozDetener();
     var u=new SpeechSynthesisUtterance(t);u.lang=document.documentElement.dataset.voz;
@@ -2647,6 +2651,8 @@ JS = """
     speechSynthesis.cancel();speechSynthesis.speak(u);
   }
   function vozOir(texto){
+    window.vozVisto='';
+    if(localStorage.getItem('torre.voz.ver')==='1'){window.vozVisto=vozT.oido.replace('{texto}',function(){return String(texto).trim();});vozMostrar(window.vozVisto);}
     var ahora=Date.now(),pendiente=vozPendiente&&ahora<vozPendienteHasta?vozPendiente:null;
     var nombres=items().map(function(b){return b.dataset.p;});
     var r=interpretarVoz(texto,vozFrases,nombres,!!pendiente||vozDespierto>ahora);
@@ -2950,6 +2956,7 @@ def pagina(idioma):
       <label class="fila"><input type="checkbox" id="aj-voz"> {e(t["voz_activar"])}</label>
       <label class="fila"><input type="checkbox" id="aj-voz-habla"> {e(t["voz_hablar"])}</label>
     </div>
+    <label class="fila"><input type="checkbox" id="aj-voz-ver"> {e(t["voz_ver_oido"])}</label>
     <p class="tenue aj-det">{e(t["voz_ayuda"])}</p>
     <div class="par">
       <label>{e(t["relevo"])}<select id="aj-relevo">{op_relevo}</select></label>

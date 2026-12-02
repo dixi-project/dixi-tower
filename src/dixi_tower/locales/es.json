@@ -143,6 +143,7 @@
   "dictado_sin_audio": "No llega audio del micrófono. Elige otro en Configuración › Agentes › Micrófono para dictar.",
   "voz_activar": "Escuchar «Dixi» para dar órdenes por voz",
   "voz_hablar": "Responder con voz",
+  "voz_ver_oido": "Mostrar lo que oye (cada frase que transcribe el navegador, para revisar el reconocimiento)",
   "voz_ayuda": "Di «Dixi» y la orden, por ejemplo «Dixi, abre los ajustes», «Dixi, abre el agente…», «Dixi, siguiente agente» o «Dixi, agente anterior», «Dixi, vamos a crear un nuevo agente», «Dixi, ejecuta en una terminal», «Dixi, marca todos salvo los de riesgo» o «Dixi, ejecutar seleccionados» (pide confirmación). Si solo dices «Dixi», te saluda y escucha. Solo usa reconocimiento en el equipo: el audio no sale de tu Mac; la primera vez el navegador descarga el idioma. Funciona mientras el panel esté abierto en este navegador, y se guarda en él.",
   "voz_no_local": "Este navegador no puede reconocer voz en el equipo, así que la escucha de «Dixi» no se activa: no se envía audio a la nube.",
   "voz_descargando": "Descargando el idioma para reconocer voz en el equipo…",
