@@ -293,6 +293,15 @@ Bajo la pestaña **Terminal**, a la derecha, está la pestaña **Archivos**. Abr
 - Si el agente cambió el archivo después de que lo abrieras, no se sobrescribe nada: el visor lo avisa y ofrece **Recargar**.
 - Solo se abre lo que está dentro de la carpeta del agente. Archivos y Terminal se turnan: abrir una pliega la otra.
 
+### Pestaña Cambios
+
+Debajo de **Archivos** está la pestaña **Cambios**: lo que el agente cambió frente a la rama base (la rama por defecto del remoto, por ejemplo `origin/main`), sin salir del panel y sin tocar nada.
+
+- Arriba, la rama del agente y su base, y la lista de **commits de su rama**.
+- Debajo, los **archivos cambiados**, con su estado (**A** nuevo, **M** modificado, **D** borrado), las líneas añadidas y quitadas, y la marca **sin commit** en los que el agente aún no ha guardado en un commit. Entran también los archivos nuevos que todavía no están en git.
+- Un clic en un archivo muestra su **diff** con colores. Los binarios no tienen diff de texto y los muy grandes se recortan.
+- **Actualizar** vuelve a leer los cambios. Solo lee dentro de la carpeta del agente. Terminal, Archivos y Cambios se turnan: abrir una pliega las otras.
+
 ### Auto-continuar
 
 Las reglas de cada agente le piden cerrar **cada** turno con una última línea: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` o `[[dixi:sigo]]`. Con **Auto-continuar** encendido, solo `[[dixi:sigo]]` hace que la torre, pasada la espera, pegue un «continúa» (más Enter) en la sesión del agente, en el idioma con que lo lanzaste. La ficha muestra la cuenta atrás con un botón **Cancelar** (vale para ese turno) y la lista una insignia `↻ 30 s` o `auto 2/3`.

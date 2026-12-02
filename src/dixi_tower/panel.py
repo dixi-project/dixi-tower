@@ -31,6 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
 import archivos
+import cambios
 import auto
 import carpeta as revision
 import config
@@ -973,6 +974,29 @@ ADJUNTO_MAX = 25 * 1024 * 1024
 ARCHIVOS_MAX = 4 * archivos.MAX_TEXTO
 
 
+def api_cambios(datos, idioma):
+    """Pestaña Cambios: resumen (rama, base, commits y archivos) o diff de un archivo, solo lectura."""
+    error = CAT[idioma]["cb_error"]
+    agente, op = datos.get("agente"), datos.get("op")
+    if not isinstance(agente, str) or not NOMBRE_OK.match(agente) or agente not in proyectos_con_estado():
+        return 404, {"mensaje": error}
+    try:
+        raiz = json.load(open(config.ruta_estado(agente), encoding="utf-8")).get("worktree") or ""
+    except (OSError, ValueError):
+        raiz = ""
+    if not raiz or not os.path.isdir(raiz):
+        return 404, {"mensaje": error}
+    if op == "resumen":
+        codigo, res = cambios.resumen(raiz)
+    elif op == "diff":
+        codigo, res = cambios.diff(raiz, datos.get("ruta"))
+    else:
+        return 400, {"mensaje": error}
+    if "clave" in res:
+        res["mensaje"] = CAT[idioma].get(res["clave"]) or error
+    return codigo, res
+
+
 def guardar_adjunto(agente, nombre, datos):
     """Guarda una copia de un archivo soltado o pegado en el panel y devuelve su
     ruta. Una página web no conoce la ruta original de lo que se le suelta, así
@@ -1345,6 +1369,23 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 .pestanas{display:flex;flex-direction:column;gap:8px;align-self:center}
 #archivos{position:relative;display:flex;flex-direction:column;width:min(380px,40vw);min-width:260px;height:100vh;overflow:auto;padding:12px 14px;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
 #ar-raiz{overflow-wrap:anywhere;font-size:12px}
+#cambios{position:relative;display:flex;flex-direction:column;width:min(460px,45vw);min-width:280px;height:100vh;overflow:auto;padding:12px 14px;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
+#cb-info{overflow-wrap:anywhere;font-size:12px}
+#cb-commits p{margin:6px 0 0;font-size:12px}
+#cb-commits ul{list-style:none;margin:4px 0 0;padding:0;font-size:12px}
+#cb-commits li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cb-commits code{color:var(--tenue);margin-right:4px}
+#cb-lista{list-style:none;margin:6px 0 0;padding:0;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.cb-arch{display:flex;gap:8px;align-items:baseline;width:100%;padding:2px 6px;border:0;border-radius:4px;background:transparent;color:var(--texto);font:inherit;text-align:left;cursor:pointer}
+.cb-arch:hover,.cb-arch[aria-current=true]{background:var(--codigo)}
+.cb-arch:focus-visible{outline:2px solid var(--azul)}
+.cb-nombre{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-est{width:1.2em;font-weight:700}.cb-A{color:#3fb950}.cb-M{color:#d29922}.cb-D{color:#f85149}.cb-T{color:#d29922}
+.cb-pend{font-size:10.5px;color:var(--tenue);border:1px solid var(--borde);border-radius:8px;padding:0 5px;white-space:nowrap}
+.cb-cuenta{font-size:11.5px;white-space:nowrap}
+.cb-cuenta .cb-mas{color:#3fb950}.cb-cuenta .cb-menos{color:#f85149}
+#cb-diff{flex:1 0 auto;margin:8px 0 0;padding:10px 12px;background:#0d1117;color:#d7dce4;border-radius:8px;overflow:auto;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
+#cb-diff .cb-mas{color:#3fb950;background:rgba(46,160,67,.12)}#cb-diff .cb-menos{color:#f85149;background:rgba(248,81,73,.12)}#cb-diff .cb-hunk{color:#79c0ff}#cb-diff .cb-meta{color:#8b949e}
 #ar-arbol,#ar-arbol ul{list-style:none;margin:0;padding:0}
 #ar-arbol{margin-top:6px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
 #ar-arbol ul{padding-left:14px}
@@ -1378,7 +1419,8 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 #sh-sep{display:none}
 .sh-pestana{position:fixed;right:0;bottom:16px;z-index:10}
 .ar-pestana{bottom:132px}
-#archivos{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px);min-width:0;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}}
+.cb-pestana{bottom:248px}
+#archivos,#cambios{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px);min-width:0;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}}
 """
 
 JS = """
@@ -1495,7 +1537,7 @@ JS = """
       if(p!==sel)return;
       ficha.innerHTML=h;
       var viva=!!(ficha.firstElementChild&&ficha.firstElementChild.dataset.viva==='1');
-      form.hidden=!viva;$('apagado').hidden=viva;shFicha();arFicha();
+      form.hidden=!viva;$('apagado').hidden=viva;shFicha();arFicha();cbFicha();
       if(enfocar){enfocar=false;if(!form.hidden&&!$('nuevo').open)txt.focus({preventScroll:true});}
     }).catch(mal);
   }
@@ -2068,6 +2110,7 @@ JS = """
     o=o||{};var antes=shAbierto;
     shAbierto=si;shSec.hidden=!si;pest.hidden=si;
     if(si&&arAbierto)arMostrar(false);
+    if(si&&cbAbierto)cbMostrar(false);
     [bTerm,pest,plegar].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
     if(o.usuario){prefAbierto=si;localStorage.setItem('torre.sh.abierto',si?'1':'0');}
     shModal();
@@ -2382,6 +2425,7 @@ JS = """
     [arPest,$('ar-plegar')].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
     if(si){
       if(shAbierto)shMostrar(false,{usuario:true});
+      if(cbAbierto)cbMostrar(false);
       arRaiz();
       if(o.foco)$('ar-t').focus({preventScroll:true});
     }else if(o.foco)arPest.focus({preventScroll:true});
@@ -2463,6 +2507,104 @@ JS = """
   arSec.addEventListener('keydown',function(ev){
     if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
     ev.preventDefault();arMostrar(false,{foco:true});
+  });
+  // ── Cambios: commits y diff del agente frente a la rama base. Solo lectura, por /api/cambios
+  // (con el token del panel); el servidor solo mira dentro del worktree del agente.
+  var cbSec=$('cambios'),cbPest=$('cb-pestana'),cbLista=$('cb-lista'),cbDiff=$('cb-diff'),cbEst=$('cb-estado'),
+      cbAbierto=false,cbAg=null,cbRuta=null;
+  function pintarDiff(texto){
+    var esc=function(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+    return String(texto||'').split('\\n').map(function(l){
+      var c=l.indexOf('@@')===0?'cb-hunk':/^(diff |index |--- |\\+\\+\\+ |new file|deleted file|similarity|rename )/.test(l)?'cb-meta':
+        l.charAt(0)==='+'?'cb-mas':l.charAt(0)==='-'?'cb-menos':'';
+      return c?'<span class="'+c+'">'+esc(l)+'</span>':esc(l);
+    }).join('\\n');
+  }
+  function cbPedir(d){
+    d.agente=cbAg||sel;
+    return fetch('/api/cambios',{method:'POST',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(d)})
+      .then(function(r){
+        var json=(r.headers.get('Content-Type')||'').indexOf('json')>=0;
+        if(r.status===403&&!json){location.reload();throw 0;}
+        return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw (j&&j.mensaje)||cbSec.dataset.error;return j;});
+      });
+  }
+  function cbMostrar(si,o){
+    o=o||{};cbAbierto=si;cbSec.hidden=!si;cbPest.hidden=si;
+    [cbPest,$('cb-plegar')].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
+    if(si){
+      if(shAbierto)shMostrar(false,{usuario:true});
+      if(arAbierto)arMostrar(false);
+      cbCargar();
+      if(o.foco)$('cb-t').focus({preventScroll:true});
+    }else if(o.foco)cbPest.focus({preventScroll:true});
+  }
+  function cbFicha(){
+    var f=ficha.firstElementChild,wt=f?(f.dataset.wt||''):'';
+    if(!wt){if(cbAbierto)cbMostrar(false);return;}
+    if(cbAbierto&&cbAg!==sel){cbRuta=null;cbCargar();}
+  }
+  function cbFila(a){
+    var li=document.createElement('li'),b=document.createElement('button'),est=document.createElement('span'),
+        n=document.createElement('span'),cu=document.createElement('span');
+    b.type='button';b.className='cb-arch';b.dataset.ruta=a.ruta;b.title=a.ruta;
+    est.className='cb-est cb-'+a.estado;est.textContent=a.estado;
+    n.className='cb-nombre';n.textContent=a.ruta;
+    cu.className='cb-cuenta';
+    if(a.binario)cu.textContent='bin';
+    else{
+      var m=document.createElement('span'),r=document.createElement('span');
+      m.className='cb-mas';m.textContent='+'+a.mas;r.className='cb-menos';r.textContent='\\u2212'+a.menos;
+      cu.appendChild(m);cu.appendChild(document.createTextNode(' '));cu.appendChild(r);
+    }
+    b.appendChild(est);b.appendChild(n);
+    if(a.pendiente){var p=document.createElement('span');p.className='cb-pend';p.textContent=cbSec.dataset.pendiente;b.appendChild(p);}
+    b.appendChild(cu);
+    b.setAttribute('aria-current',a.ruta===cbRuta?'true':'false');
+    li.appendChild(b);return li;
+  }
+  function cbCargar(){
+    cbAg=sel;cbEst.textContent=cbSec.dataset.cargando;
+    return cbPedir({op:'resumen'}).then(function(d){
+      $('cb-info').textContent=(d.rama||'')+(d.base?' \\u00b7 '+cbSec.dataset.base.replace('{base}',function(){return d.base;}):'');
+      var c=$('cb-commits'),tit=document.createElement('p');c.textContent='';
+      tit.className='tenue';
+      tit.textContent=d.commits.length?cbSec.dataset.commits.replace('{n}',d.commits.length):cbSec.dataset.sincommits;
+      c.appendChild(tit);
+      if(d.commits.length){
+        var ul=document.createElement('ul');
+        d.commits.forEach(function(k){
+          var li=document.createElement('li'),h=document.createElement('code');
+          h.textContent=k.h;li.appendChild(h);li.appendChild(document.createTextNode(k.s));li.title=k.s;ul.appendChild(li);
+        });
+        c.appendChild(ul);
+      }
+      cbLista.textContent='';
+      d.archivos.forEach(function(a){cbLista.appendChild(cbFila(a));});
+      cbEst.textContent=d.archivos.length?(d.recortado?cbSec.dataset.recortado:''):cbSec.dataset.sincambios;
+      if(cbRuta&&d.archivos.some(function(a){return a.ruta===cbRuta;}))cbVer(cbRuta);
+      else{cbRuta=null;cbDiff.hidden=true;cbDiff.textContent='';}
+    }).catch(function(m){cbEst.textContent=typeof m==='string'?m:cbSec.dataset.error;});
+  }
+  function cbVer(ruta){
+    cbRuta=ruta;
+    Array.prototype.forEach.call(cbLista.querySelectorAll('.cb-arch'),function(b){b.setAttribute('aria-current',b.dataset.ruta===ruta?'true':'false');});
+    cbDiff.hidden=false;cbDiff.textContent=cbSec.dataset.cargando;
+    return cbPedir({op:'diff',ruta:ruta}).then(function(d){
+      if(cbRuta!==ruta)return;
+      if(d.binario){cbDiff.textContent=cbSec.dataset.binario;return;}
+      cbDiff.innerHTML=pintarDiff(d.texto);
+      if(d.recortado){var aviso=document.createElement('span');aviso.className='cb-meta';aviso.textContent='\\n'+cbSec.dataset.recortado;cbDiff.appendChild(aviso);}
+    }).catch(function(m){if(cbRuta===ruta)cbDiff.textContent=typeof m==='string'?m:cbSec.dataset.error;});
+  }
+  cbPest.addEventListener('click',function(){cbMostrar(true,{foco:true});});
+  $('cb-plegar').addEventListener('click',function(){cbMostrar(false,{foco:true});});
+  $('cb-actualizar').addEventListener('click',function(){cbCargar();});
+  cbLista.addEventListener('click',function(ev){var b=ev.target.closest('.cb-arch');if(b)cbVer(b.dataset.ruta);});
+  cbSec.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
+    ev.preventDefault();cbMostrar(false,{foco:true});
   });
   function viSucio(){return !!viTexto&&!viTexto.readOnly&&viTexto.value!==viOriginal;}
   function viEstado(){viEst.textContent=viTexto?(viTexto.readOnly?visor.dataset.lectura:viSucio()?visor.dataset.singuardar:''):'';}
@@ -2844,6 +2986,7 @@ def pagina(idioma):
   <div class="pestanas">
     <button type="button" class="sh-pestana" id="sh-pestana" aria-controls="shell" aria-expanded="false" aria-label="{e(t["term_pestana_aria_vacia"], quote=True)}" data-plantilla="{e(t["term_pestana_aria"], quote=True)}" data-vacia="{e(t["term_pestana_aria_vacia"], quote=True)}" data-cola="{e(t["term_pestana_aria_cola"], quote=True)}">{e(t["term_boton"])} <span id="sh-pestana-n" hidden></span></button>
   <button type="button" class="sh-pestana ar-pestana" id="ar-pestana" aria-controls="archivos" aria-expanded="false" aria-label="{e(t["ar_pestana_aria"], quote=True)}">{e(t["ar_boton"])}</button>
+  <button type="button" class="sh-pestana cb-pestana" id="cb-pestana" aria-controls="cambios" aria-expanded="false" aria-label="{e(t["cb_pestana_aria"], quote=True)}">{e(t["cb_boton"])}</button>
   </div>
   <aside id="archivos" aria-labelledby="ar-t" hidden>
     <header class="sh-cab">
@@ -2855,6 +2998,19 @@ def pagina(idioma):
     <p class="ayuda">{e(t["ar_ayuda"])}</p>
     <p class="ayuda" id="ar-estado" role="status"></p>
     <ul id="ar-arbol" role="tree" aria-label="{e(t["ar_arbol"], quote=True)}"></ul>
+  </aside>
+  <aside id="cambios" aria-labelledby="cb-t" hidden data-cargando="{e(t["cb_cargando"], quote=True)}" data-error="{e(t["cb_error"], quote=True)}" data-base="{e(t["cb_base"], quote=True)}" data-commits="{e(t["cb_commits"], quote=True)}" data-sincommits="{e(t["cb_sin_commits"], quote=True)}" data-sincambios="{e(t["cb_sin_cambios"], quote=True)}" data-recortado="{e(t["cb_recortado"], quote=True)}" data-binario="{e(t["cb_binario"], quote=True)}" data-pendiente="{e(t["cb_pendiente"], quote=True)}">
+    <header class="sh-cab">
+      <h3 id="cb-t" tabindex="-1">{e(t["cb_titulo"])}</h3>
+      <span class="tenue" id="cb-info"></span>
+      <span class="letra"><button type="button" class="b" id="cb-actualizar">{e(t["cb_actualizar"])}</button>
+      <button type="button" class="b" id="cb-plegar" aria-controls="cambios" aria-expanded="true">{e(t["cb_plegar"])}</button></span>
+    </header>
+    <p class="ayuda">{e(t["cb_ayuda"])}</p>
+    <div id="cb-commits"></div>
+    <p class="ayuda" id="cb-estado" role="status"></p>
+    <ul id="cb-lista" aria-label="{e(t["cb_lista"], quote=True)}"></ul>
+    <pre id="cb-diff" hidden></pre>
   </aside>
   <aside id="shell" aria-labelledby="sh-t" hidden>
     <div id="sh-sep" role="separator" aria-orientation="vertical" aria-controls="shell" tabindex="0" aria-label="{e(t["term_ancho"], quote=True)}" aria-valuemin="320" aria-valuemax="900" aria-valuenow="480" data-texto="{e(t["term_ancho_valor"], quote=True)}" title="{e(t["term_ancho_ayuda"], quote=True)}"></div>
@@ -3116,6 +3272,8 @@ class Manejador(BaseHTTPRequestHandler):
             return self._enviar(200, ruta)
         if self.path == "/api/archivos":
             return self._archivos()
+        if self.path == "/api/cambios":
+            return self._cambios()
         if self.path != "/api/accion":
             return self._enviar(404, "404")
         try:
@@ -3172,6 +3330,24 @@ class Manejador(BaseHTTPRequestHandler):
             return self._enviar(400, "400")
         if "clave" in res:
             res["mensaje"] = CAT[idioma].get(res["clave"]) or CAT[idioma]["ar_error"]
+        return self._enviar(codigo, json.dumps(res, ensure_ascii=False), tipo="application/json; charset=utf-8")
+
+    def _cambios(self):
+        """Pestaña Cambios: commits y diff del agente frente a la base, solo lectura."""
+        try:
+            largo = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return self._enviar(400, "400")
+        if largo <= 0 or largo > 65536:
+            return self._enviar(413, "413")
+        try:
+            datos = json.loads(self.rfile.read(largo).decode("utf-8"))
+            if not isinstance(datos, dict):
+                raise ValueError
+        except Exception:
+            return self._enviar(400, "400")
+        h = self.headers.get("X-Idioma")
+        codigo, res = api_cambios(datos, h if h in IDIOMAS else IDIOMAS[0])
         return self._enviar(codigo, json.dumps(res, ensure_ascii=False), tipo="application/json; charset=utf-8")
 
     def log_message(self, *args):

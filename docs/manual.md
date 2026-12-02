@@ -291,6 +291,15 @@ Under the **Terminal** tab on the right there is a **Files** tab. It opens the t
 - If the agent changed the file after you opened it, nothing is overwritten: the viewer tells you and offers **Reload**.
 - Only what is inside the agent's folder can be opened. Files and Terminal take turns: opening one collapses the other.
 
+### Changes tab
+
+Below **Files** is the **Changes** tab: what the agent changed against the base branch (the remote's default branch, for example `origin/main`), without leaving the panel and without touching anything.
+
+- At the top, the agent's branch and its base, and the list of **commits on its branch**.
+- Below, the **changed files**, with their status (**A** new, **M** modified, **D** deleted), the lines added and removed, and the **uncommitted** mark on those the agent has not committed yet. New files not yet in git are included too.
+- Clicking a file shows its **diff** in colour. Binary files have no text diff and very large ones are truncated.
+- **Refresh** reads the changes again. It only reads inside the agent's folder. Terminal, Files and Changes take turns: opening one collapses the others.
+
 ### Auto-continue
 
 Each agent's rules ask it to end **every** turn with a final line: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` or `[[dixi:sigo]]`. With **Auto-continue** on, only `[[dixi:sigo]]` makes the tower, after the wait, paste a "continue" (plus Enter) into the agent's session, in the language you launched it with. The detail card shows the countdown with a **Cancel** button (it applies to that turn) and the list shows a `↻ 30 s` or `auto 2/3` badge.

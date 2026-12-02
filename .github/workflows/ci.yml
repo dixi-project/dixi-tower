@@ -85,6 +85,8 @@ jobs:
         run: tests/modelos-locales.sh
       - name: Pestaña Archivos (árbol, visor y editor del worktree)
         run: tests/archivos.sh
+      - name: Pestaña Cambios (commits y diff del agente frente a la base)
+        run: tests/cambios.sh
       - name: Historial de la consola configurable (tmux y panel)
         run: tests/historial.sh
       - name: tests/servicio.sh solo corre donde no puede romper nada
