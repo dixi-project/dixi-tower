@@ -37,6 +37,7 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 - **Dictado**: mantén presionada la barra espaciadora para hablar en vez de escribir (usa el reconocimiento de voz del navegador).
 - **Órdenes por voz con «Dixi»** (apagado por defecto): «Dixi, abre los ajustes», «Dixi, abre el agente…», «Dixi, ejecuta en una terminal», «Dixi, marca todos salvo los de riesgo», «Dixi, ejecutar seleccionados» (con confirmación). Solo reconocimiento en el equipo: nunca envía audio a la nube.
 - **Pestaña Archivos**: el árbol de la carpeta del agente, con los ocultos; doble clic abre un visor (PDF e imágenes) o un editor con color de sintaxis que no pisa los cambios del agente.
+- **Historial de la consola a tu medida**: de 100 a 50 000 líneas (2000 por defecto), en Configuración › Agentes para todos y en los Ajustes de cada agente, para subir hasta el principio de las sesiones largas.
 - **Cola de tareas por proyecto** (apagada por defecto): cuando el agente entrega, la torre lanza la siguiente tarea del tablero, con frenos (tope en revisión, límites de uso, máximo diario).
 - **Modelos locales**: Claude Code o Codex sobre un modelo de **Ollama** o **LM Studio** en tu equipo, sin perder hooks, auto-continuar ni la cola. Solo direcciones locales.
 - **Ajustes por agente**: motor, nivel de autonomía (supervisada, equilibrada o autónoma), subagentes permitidos y cuántos, y límites de uso de la cuenta.

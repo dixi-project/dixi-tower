@@ -6,9 +6,16 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.1] — 2026-12-02
+
 ### Añadido
 
 - Historial de la consola configurable (Configuración › Agentes y Ajustes de cada agente): de 100 a 50 000 líneas, 2000 por defecto. tmux guarda el mayor valor de todos los agentes (desde tmux 3.8 el `history-limit` es de la sesión y se aplica en vivo a todas sus ventanas) y la consola y la terminal del panel muestran a cada agente su propio historial; antes el panel enseñaba solo las últimas 150 líneas más la pantalla. Con tmux anterior a 3.8, un agente abierto lo toma al encenderlo de nuevo.
+
+### Corregido
+
+- Las pruebas que abren agentes (`smoke.sh`, `configuracion.sh`, `carpeta-sin-git.sh`, `panel-idiomas.sh`, `archivos.sh` e `historial.sh`) usan su propio servidor tmux (`TMUX_TMPDIR` temporal) y lo apagan al terminar: correrlas en un equipo con Dixi Tower ya no toca los agentes abiertos ni depende del PATH con que arrancó el tmux de la persona.
+- `tests/servicio.sh` se niega a correr fuera de Linux y donde ya hay un servicio instalado o una sesión tmux `dixi-tower`, aunque tenga `CI=true` o `DIXI_TOWER_PROBAR_SERVICIO=1`: reemplazaría el servicio y apagaría los agentes.
 
 ## [0.5.0] — 2026-12-01
 
