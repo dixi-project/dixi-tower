@@ -116,8 +116,72 @@ def motores_propios():
     return limpios
 
 
+# Servidores de modelos locales: nombre visible, url por defecto y token que espera
+# su API compatible con Anthropic (no es una llave: el servidor no la comprueba).
+PROVEEDORES = {
+    "ollama": {"nombre": "Ollama", "url": "http://localhost:11434", "token": "ollama"},
+    "lmstudio": {"nombre": "LM Studio", "url": "http://localhost:1234", "token": "lmstudio"},
+}
+MODELO_LOCAL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/+-]{0,79}$")
+HOSTS_LOCALES = ("localhost", "127.0.0.1", "::1")
+
+
+def validar_url_local(url):
+    """`http://<host local>[:puerto]` sin barra final, o None. Solo este equipo: ni la
+    nube ni otra máquina de la red, para que el código nunca salga de aquí."""
+    if not isinstance(url, str) or not url.strip():
+        return None
+    try:
+        p = urlsplit(url.strip())
+        puerto = p.port
+    except ValueError:
+        return None
+    if (p.scheme != "http" or p.hostname not in HOSTS_LOCALES or p.username or p.password
+            or p.path not in ("", "/") or p.query or p.fragment):
+        return None
+    host = "[::1]" if p.hostname == "::1" else p.hostname
+    return f"http://{host}" + (f":{puerto}" if puerto else "")
+
+
+def modelos_locales():
+    """Modelos servidos en este equipo, clave global `modelos_locales`:
+
+        "modelos_locales": {"qwen": {"motor": "claude", "proveedor": "ollama",
+                                     "modelo": "qwen3-coder:30b", "url": "http://localhost:11434"}}
+
+    `motor` es claude o codex (conserva hooks, marca de cierre y auto-continuar);
+    `proveedor` es ollama o lmstudio; `url` es opcional y solo local. Codex usa el
+    puerto por defecto de su proveedor (`--oss`). Una entrada no válida se descarta.
+    """
+    crudo = _leer(ruta_global()).get("modelos_locales")
+    propios = motores_propios()
+    limpios = {}
+    if not isinstance(crudo, dict):
+        return limpios
+    for nombre, d in crudo.items():
+        if (not isinstance(nombre, str) or not NOMBRE_MOTOR.match(nombre) or nombre in MOTORES
+                or nombre in propios or not isinstance(d, dict)):
+            continue
+        motor, prov, modelo = d.get("motor"), d.get("proveedor"), d.get("modelo")
+        if motor not in MOTORES or prov not in PROVEEDORES or not isinstance(modelo, str) or not MODELO_LOCAL.match(modelo):
+            continue
+        url = PROVEEDORES[prov]["url"] if d.get("url") in (None, "") else validar_url_local(d.get("url"))
+        if url is None or (motor == "codex" and url != PROVEEDORES[prov]["url"]):
+            continue
+        limpios[nombre] = {"motor": motor, "proveedor": prov, "modelo": modelo, "url": url}
+    return limpios
+
+
+def motor_base(motor):
+    """claude o codex si el motor es uno de ellos o un modelo local sobre ellos; si no, None."""
+    if motor in MOTORES:
+        return motor
+    local = modelos_locales().get(motor)
+    return local["motor"] if local else None
+
+
 def motores_disponibles():
-    return list(MOTORES) + sorted(motores_propios())
+    return list(MOTORES) + sorted(set(motores_propios()) | set(modelos_locales()))
 
 
 def tablero():
@@ -244,7 +308,7 @@ def global_():
 
 def guardar_global(datos):
     """Guarda la global. Conserva toda clave del archivo que no gestiona `normalizar`
-    (motores propios, tablero, carpeta_proyectos, desconocidas). Si algo no es válido,
+    (motores propios, modelos locales, tablero, carpeta_proyectos, desconocidas). Si algo no es válido,
     lanza ValueError sin tocar el archivo."""
     datos = datos if isinstance(datos, dict) else {}
     actual = _leer(ruta_global())
@@ -288,7 +352,10 @@ def uso(agente):
 def limite_alcanzado(agente, idioma=None):
     """Texto del límite superado, o '' si el agente puede seguir."""
     from mensajes import t
-    lim, u = de_agente(agente)["limites"], uso(agente)
+    conf = de_agente(agente)
+    if conf["motor"] in modelos_locales():
+        return ""                  # un modelo local no gasta la suscripción
+    lim, u = conf["limites"], uso(agente)
     for clave in ("semana", "sesion"):
         tope, valor = lim[clave], u.get(clave)
         if tope and isinstance(valor, (int, float)) and valor >= tope:

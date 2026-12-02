@@ -80,6 +80,9 @@ def main():
         sys.exit(t("worktree_no_existe", wt=wt))
     conf = config.de_agente(agente)
     motor, autonomia = conf["motor"], conf["autonomia"]
+    # Un modelo local corre sobre Claude Code o Codex: mismo motor, otro servidor.
+    local = config.modelos_locales().get(motor)
+    base_motor = config.motor_base(motor)
     proyecto = estado.get("proyecto") or agente
     base = estado.get("base")
     if not base:
@@ -125,21 +128,30 @@ def main():
         f"cd {q(wt)} || exit 1",
         # Garantiza el login de la suscripción: sin llaves de API ni proveedores en la nube.
         "unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_USE_BEDROCK CLAUDE_CODE_USE_VERTEX OPENAI_API_KEY"
-        if motor in config.MOTORES else ": # motor propio: su entorno no se toca",
+        if base_motor else ": # motor propio: su entorno no se toca",
         "export " + " ".join(f"{k}={q(v)}" for k, v in entorno.items()),
     ]
+    if local and base_motor == "claude":
+        # Solo una dirección de este equipo (validada en config) y el token fijo del servidor.
+        token = config.PROVEEDORES[local["proveedor"]]["token"]
+        lineas.append(f"export ANTHROPIC_BASE_URL={q(local['url'])} ANTHROPIC_AUTH_TOKEN={q(token)}")
 
     sesion = estado.get("session_id") or ""
-    sesion_ok = bool(re.fullmatch(r"[0-9a-fA-F-]{8,64}", sesion)) and estado.get("motor_sesion", "claude") == motor
+    # El hook de Codex anota «codex» aunque el motor sea un modelo local sobre Codex.
+    previo = estado.get("motor_sesion", "claude")
+    sesion_ok = bool(re.fullmatch(r"[0-9a-fA-F-]{8,64}", sesion)) and (
+        previo == motor or (local is not None and previo == base_motor))
 
-    if motor == "claude":
+    if base_motor == "claude":
         orden = (f"exec claude --name {q('agente-' + agente)} --settings {q(os.path.join(DIR, 'worker-settings.json'))} "
                  f"--permission-mode {CLAUDE_PERMISOS[autonomia]} --append-system-prompt \"$(cat {q(reglas)})\"")
+        if local:
+            orden += f" --model {q(local['modelo'])}"
         if modo == "inicial":
             orden += f" \"$(cat {q(sys.argv[3])})\""
         else:
             orden += f" --resume {sesion}" if sesion_ok else " --continue"
-    elif motor not in config.MOTORES:
+    elif base_motor is None:
         # Motor definido por el usuario: su propio comando, tal cual lo escribió.
         propio = config.motores_propios().get(motor)
         if not propio:
@@ -151,6 +163,8 @@ def main():
         orden = "exec " + plantilla.replace("{instruccion}", encargo).replace("{reglas}", f'"$(cat {q(reglas)})"')
     else:
         opciones = opciones_codex(agente, autonomia, conf["subagentes"], reglas)
+        if local:
+            opciones += f" --oss --local-provider {q(local['proveedor'])} -m {q(local['modelo'])}"
         if modo == "inicial":
             orden = f"exec codex {opciones} \"$(cat {q(sys.argv[3])})\""
         else:

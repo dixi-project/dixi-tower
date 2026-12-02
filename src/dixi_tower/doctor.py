@@ -1,6 +1,6 @@
 """Revisa que la máquina tiene lo que Dixi Tower necesita.
 
-  doctor.py <puerto> <ruta-del-servicio>
+  doctor.py [<puerto> [<ruta-del-servicio>]]     (por defecto 4310 y sin servicio)
 
 Sale con 1 si falta algo imprescindible.
 """
@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import json
+import urllib.error
 import urllib.request
 
 import config
@@ -20,7 +21,8 @@ WSL = es_wsl()
 
 ES = idioma() == "es"   # DIXI_TOWER_LANG manda; si no está, el idioma del sistema
 T = lambda es, en: es if ES else en
-puerto, servicio = sys.argv[1], sys.argv[2]
+puerto = sys.argv[1] if len(sys.argv) > 1 else "4310"
+servicio = sys.argv[2] if len(sys.argv) > 2 else ""
 faltan = 0
 
 
@@ -59,6 +61,19 @@ for nombre, d in config.motores_propios().items():
     ruta = shutil.which(programa)
     encontrados += bool(ruta)
     linea(bool(ruta), f"{nombre} ({T('propio', 'custom')})", ruta or T(f"no encuentro «{programa}»", f"cannot find “{programa}”"), opcional=True)
+for nombre, d in config.modelos_locales().items():
+    # Solo direcciones de este equipo (validadas en config): no sale nada a la red.
+    try:
+        urllib.request.urlopen(d["url"], timeout=1).close()
+        responde = True
+    except urllib.error.HTTPError:
+        responde = True
+    except Exception:
+        responde = False
+    proveedor = config.PROVEEDORES[d["proveedor"]]["nombre"]
+    linea(responde, f"{nombre} ({proveedor} · {d['modelo']})",
+          d["url"] if responde else T(f"{proveedor} no responde en {d['url']}", f"{proveedor} is not answering at {d['url']}"),
+          opcional=True)
 if not encontrados:
     faltan += 1
     print("  ✗ " + T("ningún motor disponible", "no engine available"))

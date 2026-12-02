@@ -152,6 +152,8 @@ En cualquier nivel, un agente nunca integra, despliega, publica en la rama base 
 
 Cada agente puede tener después sus propios valores (sección 9).
 
+**Modelos locales.** Para que un agente use un modelo servido en tu equipo por **Ollama** (0.14 o posterior) o **LM Studio** (0.4.1 o posterior), añádelo en `modelos_locales` de `~/.dixi-tower/config.json`, por ejemplo `"modelos_locales": {"oss": {"motor": "claude", "proveedor": "ollama", "modelo": "gpt-oss:20b"}}`. Aparece como motor («Claude Code · Ollama · gpt-oss:20b») y conserva hooks, auto-continuar y la cola; solo se aceptan direcciones locales y no se aplican los límites de uso de la suscripción. Antes descarga el modelo (`ollama pull gpt-oss:20b`) y sube el contexto del servidor a 32k tokens o más; `dixi-tower doctor` dice si el servidor responde. Detalle en [uso](uso.md#modelos-locales-ollama-y-lm-studio).
+
 **Las reglas de tu equipo.** Para que todos los agentes sigan tus convenciones (idioma de los commits, tamaño máximo de un pull request, archivos que no se tocan), escríbelas en `~/.dixi-tower/reglas.md`. Se suman a las reglas de cada agente la próxima vez que se enciende.
 
 ## 4. Lanzar un agente
@@ -215,7 +217,7 @@ Cuando un agente pide un permiso o una decisión, sube al principio de la lista 
 
 ![Codex pide aprobar un comando](img/es-needs-you.jpg)
 
-Responde con **1**, **2** o **3** para elegir una opción, **↑ / ↓** y **Enter** para moverte y confirmar, o **Esc** para cancelar. Los botones y tu teclado (con la caja de texto vacía) hacen lo mismo.
+Responde con **1**, **2** o **3** para elegir una opción, **↑ / ↓** y **Enter** para moverte y confirmar, o **Esc** para cancelar. El botón **Tab ⇥** acepta lo que sugiere el agente (el texto gris de su caja). Los botones y tu teclado (con la caja de texto vacía) hacen lo mismo.
 
 Codex en supervisada y equilibrada pregunta antes de cada edición y de cada commit, porque su sandbox protege `.git`. Claude Code en equilibrada edita por su cuenta y solo pregunta por comandos fuera de su lista.
 
@@ -233,6 +235,7 @@ Escribe en la caja bajo la consola y pulsa **Enter** para enviar (**Shift+Enter*
 - **Archivos e imágenes.** Arrástralos o pégalos sobre la caja. El navegador no revela la ruta real de lo que sueltas, así que el panel guarda una copia (hasta 25 MB) e inserta su ruta.
 - **Rutas reales.** **Ruta** abre un explorador de las carpetas de tu carpeta personal e inserta la ruta real del archivo o carpeta que elijas, sin copiar nada.
 - **Dictado.** Mantén presionada la **barra espaciadora** con la caja vacía, o el botón **Dictar**, y habla; suelta para terminar. El texto queda en la caja para que lo revises. Usa el reconocimiento de voz del navegador, que no es local: Chrome envía el audio a Google y Safari a Apple. Si al dictar no se escribe nada y aparece «No llega audio del micrófono», el navegador está usando un micrófono que no entrega sonido (por ejemplo, el de un iPhone por Continuidad): elige el tuyo en **Configuración › Agentes › Micrófono para dictar**, que se guarda en ese navegador.
+- **Órdenes por voz con «Dixi».** En **Configuración › Agentes › Escuchar «Dixi»** (apagado por defecto, se guarda en ese navegador) el panel escucha mientras está abierto y responde a órdenes que empiezan por «Dixi»: «Dixi, abre los ajustes», «Dixi, abre el agente…» (busca el nombre por parecido entre los agentes abiertos), «Dixi, vamos a crear un nuevo agente», «Dixi, ejecuta en una terminal», «Dixi, marca todos», «Dixi, marca todos salvo los de riesgo» y «Dixi, ejecutar seleccionados», que siempre pide confirmación de voz («sí» o «no»). Si solo dices «Dixi», responde «Hola, ¿en qué te puedo ayudar?» y escucha la orden durante 8 segundos. **Solo usa reconocimiento en el equipo:** si el navegador no puede reconocer voz localmente (Chrome reciente sí; la primera vez descarga el idioma), la escucha no se activa y no se envía audio a la nube. Con «Responder con voz» apagado, las respuestas solo se leen bajo los controles. Mientras dictas, deja de escuchar «Dixi».
 - **Interrumpir.** **Esc (interrumpir)** detiene lo que el agente está haciendo sin cerrarlo.
 
 ### Tu propia terminal para el agente
@@ -258,6 +261,15 @@ Los comandos se ejecutan en tu máquina, con tus permisos. Provienen de lo que e
 ![Ajustes del agente](img/es-agent-settings.png)
 
 Los límites, los subagentes y el auto-continuar aplican de inmediato. El motor y la autonomía aplican la próxima vez que enciendas el agente: detenlo y enciéndelo de nuevo.
+
+### Pestaña Archivos
+
+Bajo la pestaña **Terminal**, a la derecha, está la pestaña **Archivos**. Abre el árbol de la carpeta del agente (su worktree), con los archivos ocultos incluidos: un clic abre o cierra una carpeta y las flechas la recorren. **Doble clic** en un archivo (o **Intro**) lo abre en un visor amplio:
+
+- **PDF e imágenes** solo se ven. Los binarios y los de más de 1 MiB no se abren.
+- **Los archivos de texto** se editan: **Guardar** o **Ctrl/⌘+S**. El código se colorea según su lenguaje, **Tab** inserta cuatro espacios y **Esc** cierra (con cambios sin guardar pide un segundo clic).
+- Si el agente cambió el archivo después de que lo abrieras, no se sobrescribe nada: el visor lo avisa y ofrece **Recargar**.
+- Solo se abre lo que está dentro de la carpeta del agente. Archivos y Terminal se turnan: abrir una pliega la otra.
 
 ### Auto-continuar
 

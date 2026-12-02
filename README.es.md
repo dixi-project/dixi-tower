@@ -24,7 +24,7 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 ## Qué ofrece
 
 - **Un panel para todos los agentes**: búsqueda, filtro por estado y orden por quién te está esperando.
-- **Consola en vivo** de cada agente, con enlaces clicables y control por teclado (flechas, Enter, Esc, 1–3).
+- **Consola en vivo** de cada agente, con enlaces clicables y control por teclado (flechas, Enter, Esc, Tab, 1–3).
 - **Autocompletado de comandos «/»**: los del motor, los tuyos y los instalados en el proyecto (por ejemplo los `/dixi.*` de [dixi-spec-kit](https://github.com/dixi-project/dixi-spec-kit)).
 - **Ciclo completo de la sesión**: lanzar, detener, encender de nuevo (retomando la conversación) y eliminar.
 - **Trae tu propio agente**: además de Claude Code y Codex, define como motor cualquier agente de terminal.
@@ -35,6 +35,10 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 - **Auto-continuar** (apagado por defecto): si el agente cierra su turno con `[[dixi:sigo]]`, la torre le envía un «continúa» tras una espera que puedes cancelar, hasta un máximo. Solo con Claude Code y Codex, no con motores propios.
 - **Modelo por agente y lista compacta**: cada agente muestra su modelo (`Claude Code · Opus 5.5`) y la lista usa dos líneas por agente (o la densidad **Cómoda**).
 - **Dictado**: mantén presionada la barra espaciadora para hablar en vez de escribir (usa el reconocimiento de voz del navegador).
+- **Órdenes por voz con «Dixi»** (apagado por defecto): «Dixi, abre los ajustes», «Dixi, abre el agente…», «Dixi, ejecuta en una terminal», «Dixi, marca todos salvo los de riesgo», «Dixi, ejecutar seleccionados» (con confirmación). Solo reconocimiento en el equipo: nunca envía audio a la nube.
+- **Pestaña Archivos**: el árbol de la carpeta del agente, con los ocultos; doble clic abre un visor (PDF e imágenes) o un editor con color de sintaxis que no pisa los cambios del agente.
+- **Cola de tareas por proyecto** (apagada por defecto): cuando el agente entrega, la torre lanza la siguiente tarea del tablero, con frenos (tope en revisión, límites de uso, máximo diario).
+- **Modelos locales**: Claude Code o Codex sobre un modelo de **Ollama** o **LM Studio** en tu equipo, sin perder hooks, auto-continuar ni la cola. Solo direcciones locales.
 - **Ajustes por agente**: motor, nivel de autonomía (supervisada, equilibrada o autónoma), subagentes permitidos y cuántos, y límites de uso de la cuenta.
 - **Lanzar en cualquier carpeta**: indica su ruta; si no usa git, la torre pregunta antes de hacer `git init` y un commit inicial.
 - **Proyectos abiertos a la vista**: «Nuevo agente» agrupa primero los proyectos que ya tienen agentes abiertos.

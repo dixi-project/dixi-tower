@@ -6,10 +6,15 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.0] — 2026-12-01
+
 ### Añadido
 
+- Órdenes por voz con «Dixi» (Configuración › Agentes, apagado por defecto y guardado en el navegador): abrir los ajustes, abrir un agente por su nombre, crear un agente, ejecutar en una terminal, marcar todos (o salvo los de riesgo) y ejecutar los seleccionados, con confirmación de voz. Con solo «Dixi» saluda y escucha 8 s. Responde con la voz del sistema (se puede apagar). Solo reconocimiento en el equipo: sin él no se activa y nunca envía audio a la nube. Se pausa mientras dictas.
 - `panel.log` se rota solo: al arrancar el panel y cada hora, si pasa de 1 MiB su contenido pasa a `panel.log.1` (las copias anteriores se corren hasta `panel.log.3`, y la más vieja se borra) y el archivo se vacía en su sitio, porque launchd y systemd lo tienen abierto en modo añadir. Antes crecía sin límite.
 - Cola de tareas por proyecto (Configuración › Tareas › Seguir con la siguiente tarea, apagada por defecto). En los proyectos marcados, cuando ningún agente queda trabajando porque el último cerró con `[[dixi:terminado]]`, la torre lanza la siguiente tarea `[ ]` con id del tablero, por prioridad y saltando las bloqueadas, las ya lanzadas y las que tienen agente. No contesta preguntas: un agente que pregunta, pide permiso o está bloqueado sigue ocupando su plaza. Frenos: tope de tareas en revisión, límites de uso, espera de 10 min tras un fallo y 20 lanzamientos por proyecto al día; de 1 a 5 agentes a la vez por proyecto. Registro en `cola/registro.log`; `DIXI_TOWER_COLA=0` apaga el hilo.
+- Modelos locales con Ollama o LM Studio (clave `modelos_locales` de `config.json`). Claude Code o Codex siguen siendo el motor, con sus hooks, la marca de cierre, auto-continuar y la cola; la torre los apunta al servidor de este equipo (`ANTHROPIC_BASE_URL` y `--model` en Claude Code, `--oss --local-provider` en Codex). Solo se aceptan direcciones locales, nunca la nube; no se aplican los límites de la suscripción. Aparecen en los selectores como «Claude Code · Ollama · modelo» y `dixi-tower doctor` dice si su servidor responde.
+- Pestaña **Archivos** junto a la Terminal: árbol del worktree del agente con los ocultos incluidos; doble clic abre un visor (PDF e imágenes solo de lectura) y los archivos de texto se editan y guardan, con color de sintaxis para el código. No sobrescribe si el archivo cambió desde que se abrió y no deja salir de la carpeta del agente.
 
 ### Cambiado
 
@@ -18,6 +23,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 ### Corregido
 
 - El dictado ya no falla en silencio cuando el navegador usa un micrófono que no entrega audio (p. ej. el de un iPhone por Continuidad, que Chrome puede tomar como predeterminado). En Configuración › Agentes se elige el micrófono para dictar, guardado en ese navegador, y si una sesión de voz termina sola sin recibir audio el panel lo avisa.
+- La sugerencia del agente (el texto atenuado de su caja) ya se detecta también cuando tiene varias palabras: Claude Code pinta cada palabra en su propio bloque atenuado y el panel solo aceptaba uno, así que esas sugerencias no aparecían en la caja ni se pegaban con Tab. Nuevo botón «Tab ⇥» entre las teclas, que envía Tab a la terminal del agente para aceptar su sugerencia allí.
 
 ## [0.4.0] — 2026-11-30
 

@@ -152,6 +152,8 @@ At every level, an agent never merges, deploys, pushes to the base branch or rea
 
 Each agent can later have its own values (section 9).
 
+**Local models.** To run an agent on a model served on your machine by **Ollama** (0.14 or later) or **LM Studio** (0.4.1 or later), add it under `modelos_locales` in `~/.dixi-tower/config.json`, for example `"modelos_locales": {"oss": {"motor": "claude", "proveedor": "ollama", "modelo": "gpt-oss:20b"}}`. It shows up as an engine (“Claude Code · Ollama · gpt-oss:20b”) and keeps hooks, auto-continue and the queue; only local addresses are accepted and the subscription usage limits do not apply. Pull the model first (`ollama pull gpt-oss:20b`) and raise the server context to 32k tokens or more; `dixi-tower doctor` tells you whether the server answers. Details in [usage](usage.md#local-models-ollama-and-lm-studio).
+
 **Your team's rules.** To give every agent your conventions (commit language, maximum pull request size, files not to touch), write them in `~/.dixi-tower/reglas.md`. They are added to each agent's rules the next time it is turned on.
 
 ## 4. Launch an agent
@@ -213,7 +215,7 @@ When an agent asks for permission or a decision, it moves to the top of the list
 
 ![Codex asks to approve an edit](img/en-needs-you.jpg)
 
-Answer with **1**, **2** or **3** to pick an option, **↑ / ↓** and **Enter** to move and confirm, or **Esc** to cancel. The buttons and your keyboard (with the text box empty) do the same.
+Answer with **1**, **2** or **3** to pick an option, **↑ / ↓** and **Enter** to move and confirm, or **Esc** to cancel. The **Tab ⇥** button accepts what the agent suggests (the grey text in its box). The buttons and your keyboard (with the text box empty) do the same.
 
 Codex in supervised and balanced mode asks before every edit and every commit, because its sandbox protects `.git`. Claude Code in balanced mode edits on its own and only asks for commands outside its list.
 
@@ -231,6 +233,7 @@ Type in the box under the console and press **Enter** to send (**Shift+Enter** a
 - **Files and images.** Drag or paste them onto the box. The browser does not reveal the real path of what you drop, so the panel saves a copy (up to 25 MB) and inserts its path.
 - **Real paths.** **Path** opens a browser of the folders inside your home folder and inserts the real path of the file or folder you pick, without copying anything.
 - **Dictation.** Hold the **space bar** with the box empty, or the **Dictate** button, and speak; release to stop. The text stays in the box for you to review. It uses your browser's speech recognition, which is not local: Chrome sends the audio to Google and Safari to Apple. If dictation writes nothing and "No audio is coming from the microphone" shows up, the browser is using a microphone that delivers no sound (for example, an iPhone through Continuity): pick yours in **Settings › Agents › Dictation microphone**, which is saved in that browser.
+- **Voice commands with “Dixi”.** In **Settings › Agents › Listen for “Dixi”** (off by default, saved in that browser) the panel listens while it is open and acts on commands that start with “Dixi”: “Dixi, open settings”, “Dixi, open agent…” (matches the name against the open agents), “Dixi, create a new agent”, “Dixi, run in a terminal”, “Dixi, check all”, “Dixi, check all except risky ones” and “Dixi, run selected”, which always asks for spoken confirmation (“yes” or “no”). If you only say “Dixi”, it answers “Hi, how can I help you?” and listens for 8 seconds. **It only uses on-device recognition:** if the browser cannot recognize speech locally (recent Chrome can; it downloads the language the first time), listening stays off and no audio is sent to the cloud. With “Answer out loud” off, answers are only shown under the controls. While you dictate, it stops listening for “Dixi”.
 - **Interrupt.** **Esc (interrupt)** stops what the agent is doing without closing it.
 
 ### Your own terminal for the agent
@@ -256,6 +259,15 @@ Commands run on your machine, with your permissions. They come from what the age
 ![Agent settings](img/en-agent-settings.png)
 
 Limits, subagents and auto-continue apply right away. Engine and autonomy apply the next time you turn the agent on: stop it and turn it back on.
+
+### Files tab
+
+Under the **Terminal** tab on the right there is a **Files** tab. It opens the tree of the agent's folder (its worktree), hidden files included: a click opens or closes a folder, and the arrow keys move through it. **Double-click** a file (or press **Enter**) to open it in a large viewer:
+
+- **PDFs and images** are view-only. Binaries and files over 1 MiB do not open.
+- **Text files** can be edited: **Save** or **Ctrl/⌘+S**. Code is colored by language, **Tab** inserts four spaces and **Esc** closes (with unsaved changes it asks for a second click).
+- If the agent changed the file after you opened it, nothing is overwritten: the viewer tells you and offers **Reload**.
+- Only what is inside the agent's folder can be opened. Files and Terminal take turns: opening one collapses the other.
 
 ### Auto-continue
 

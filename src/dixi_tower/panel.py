@@ -30,6 +30,7 @@ from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
+import archivos
 import auto
 import carpeta as revision
 import config
@@ -58,6 +59,10 @@ def sesion():
 
 
 def nombre_motor(t, motor):
+    local = config.modelos_locales().get(motor)
+    if local:
+        return " · ".join((t.get("motor_" + local["motor"], local["motor"]),
+                           config.PROVEEDORES[local["proveedor"]]["nombre"], local["modelo"]))
     return t.get("motor_" + motor, motor)
 
 
@@ -75,7 +80,11 @@ def limpiar_modelo(valor):
 
 
 def modelo_de(agente, motor):
-    """Modelo que reportó la sesión del agente; "" si no hay o es de otro motor."""
+    """Modelo que reportó la sesión del agente; "" si no hay o es de otro motor.
+    Con un modelo local, el configurado: el pie de Claude Code no lo nombra bien."""
+    local = config.modelos_locales().get(motor)
+    if local:
+        return local["modelo"][:32]
     if motor not in config.MOTORES:
         return ""
     u = config.uso(agente)
@@ -84,7 +93,8 @@ def modelo_de(agente, motor):
     return limpiar_modelo(u.get("modelo"))
 
 COLUMNAS, FILAS = 140, 45
-TECLAS = {"Enter", "Escape", "Up", "Down", "1", "2", "3"}
+VOZ_ACCIONES = ("despertar", "ajustes", "nuevo", "agente", "terminal", "marcar_todos", "marcar_seguros", "ejecutar", "si", "no")
+TECLAS = {"Enter", "Escape", "Tab", "Up", "Down", "1", "2", "3"}
 
 
 def token_persistente():
@@ -383,11 +393,12 @@ def ligero():
         estado = d.get("estado", "lanzando") if viva else "cerrado"
         edad = max(0, int(time.time() - d.get("actualizado", time.time())))
         motor = (d.get("config") or {}).get("motor") or "claude"
-        if viva and motor == "codex":
+        base = config.motor_base(motor)
+        if viva and base == "codex":
             estado, edad = estado_codex(ag)
-        elif viva and motor == "claude" and estado == "lanzando" and espera_al_arrancar(ag):
+        elif viva and base == "claude" and estado == "lanzando" and espera_al_arrancar(ag):
             estado = "te_necesita"
-        elif viva and motor != "claude":
+        elif viva and base != "claude":
             estado, edad = estado_por_pantalla(ag)
         agentes.append({
             "agente": ag,
@@ -560,6 +571,8 @@ def ficha(idioma, agente):
         partes.append(f'<span class="tenue">{e(t["uso_sin_control"])}</span>')
     if partes:
         filas.append((t["uso"], " · ".join(partes)))
+    elif config.motor_base(conf["motor"]) and conf["motor"] not in config.MOTORES:
+        filas.append((t["uso"], f'<span class="tenue">{e(t["uso_local"])}</span>'))
     elif conf["motor"] != "claude":
         clave = "uso_pendiente" if conf["motor"] == "codex" else "uso_codex"
         filas.append((t["uso"], f'<span class="tenue">{e(t[clave])}</span>'))
@@ -576,7 +589,9 @@ def ficha(idioma, agente):
     )
 
 
-SUGERIDA = re.compile(r"^(?:\x1b\[[0-9;]*m)*❯\xa0\x1b\[2m([^\x1b]+)\x1b\[0m\s*$")
+# La caja `❯` con la sugerencia atenuada. Con varias palabras, Claude Code pinta cada una en su
+# propio bloque atenuado, separados por espacios; se aceptan uno o más bloques y se unen.
+SUGERIDA = re.compile(r"^(?:\x1b\[[0-9;]*m)*❯\xa0((?:\x1b\[2m[^\x1b]*\x1b\[0m[ \xa0]*)+)$")
 
 
 def sugerencia(crudo):
@@ -584,7 +599,7 @@ def sugerencia(crudo):
     for linea in reversed(crudo.split("\n")[-14:]):
         if "❯" in linea:
             m = SUGERIDA.match(linea)
-            texto = m.group(1).strip() if m else ""
+            texto = " ".join(ESCAPE.sub("", m.group(1)).split()) if m else ""
             return "" if texto.startswith("Try ") else texto[:500]
     return ""
 
@@ -638,7 +653,8 @@ def _detectar(agente):
     else:
         crudo = sh("tmux", "capture-pane", "-p", "-J", "-t", wid, "-S", "-2000")
         ancho = sh("tmux", "display-message", "-p", "-t", wid, "#{window_width}")
-        res = propuestos.extraer(crudo, int(ancho) if ancho.isdigit() else COLUMNAS, config.de_agente(agente)["motor"])
+        motor = config.de_agente(agente)["motor"]
+        res = propuestos.extraer(crudo, int(ancho) if ancho.isdigit() else COLUMNAS, config.motor_base(motor) or motor)
     with _envio_lock:
         if agente in _enviados:
             antes = len(_enviados[agente])
@@ -798,7 +814,7 @@ def comandos(idioma, agente):
     a = next((x for x in ligero() if x["agente"] == agente), None)
     if a is None:
         return []
-    motor = a["motor"]
+    motor = config.motor_base(a["motor"]) or a["motor"]
     lista = []
     if motor == "claude":
         if os.path.isdir(a["worktree"]):
@@ -953,6 +969,8 @@ def lanzar(datos):
 
 
 ADJUNTO_MAX = 25 * 1024 * 1024
+# Guardar desde la pestaña Archivos: el texto (1 MiB) más el escape de JSON.
+ARCHIVOS_MAX = 4 * archivos.MAX_TEXTO
 
 
 def guardar_adjunto(agente, nombre, datos):
@@ -1243,6 +1261,7 @@ button.peligro.armado{background:var(--rojo);border-color:var(--rojo);color:var(
 #ex-lista .ex-carpeta{font-weight:600}
 #ex-error{color:var(--rojo)}
 #dictar{display:inline-flex;align-items:center;gap:6px}
+.voz{margin:2px 10px 4px;font-size:12px}
 #dictar.grabando{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-azul)}
 #ayuda-dictado{color:var(--rojo)}
 input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;background:var(--fondo);color:var(--texto);font:13.5px/1.4 inherit;font-family:inherit}
@@ -1301,11 +1320,43 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 #sh-form{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px;background:var(--codigo);border-radius:0 0 8px 8px}
 #sh-input{flex:1 1 260px;width:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 #sh-error{color:var(--rojo)}
+.pestanas{display:flex;flex-direction:column;gap:8px;align-self:center}
+#archivos{position:relative;display:flex;flex-direction:column;width:min(380px,40vw);min-width:260px;height:100vh;overflow:auto;padding:12px 14px;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
+#ar-raiz{overflow-wrap:anywhere;font-size:12px}
+#ar-arbol,#ar-arbol ul{list-style:none;margin:0;padding:0}
+#ar-arbol{margin-top:6px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+#ar-arbol ul{padding-left:14px}
+#ar-arbol [role=treeitem]{outline:none}
+#ar-arbol [role=treeitem]>span{display:block;padding:1px 6px;border-radius:4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ar-arbol [role=treeitem]>span:hover,#ar-arbol [aria-selected=true]>span{background:var(--codigo)}
+#ar-arbol [role=treeitem]:focus-visible>span{outline:2px solid var(--azul)}
+#ar-arbol .oculto>span{opacity:.65}
+#ar-arbol [role=treeitem]>span::before{content:"  ";white-space:pre;color:var(--tenue)}
+#ar-arbol [aria-expanded=false]>span::before{content:"▸ "}
+#ar-arbol [aria-expanded=true]>span::before{content:"▾ "}
+#visor{width:min(1100px,94vw);height:88vh;padding:14px 16px}
+#visor[open]{display:flex;flex-direction:column}
+.vi-cab{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.vi-cab h2{margin:0;font:600 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.vi-bot{display:flex;gap:8px;margin-left:auto}
+#vi-error{color:var(--rojo)}
+#vi-cuerpo{flex:1;min-height:0;margin-top:10px;display:flex;flex-direction:column}
+#vi-cuerpo img{max-width:100%;max-height:100%;object-fit:contain;align-self:center}
+#vi-cuerpo iframe{flex:1;width:100%;border:0;border-radius:8px;background:#fff}
+.ed{position:relative;flex:1;min-height:0;border-radius:8px;background:#0d1117;overflow:hidden}
+.ed pre,.ed textarea{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:10px 12px;border:0;box-sizing:border-box;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;tab-size:4;overflow:auto}
+.ed pre{color:#d7dce4;pointer-events:none;overflow:hidden}
+.ed textarea{color:transparent;background:transparent;caret-color:#fff;resize:none;outline:none}
+.ed textarea::selection{background:rgba(56,139,253,.45)}
+.ed textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--azul)}
+.ed .k{color:#ff7b72}.ed .s{color:#a5d6ff}.ed .c{color:#8b949e;font-style:italic}.ed .n{color:#79c0ff}
 @media (max-width:820px){#lado-sep{display:none}.app{grid-template-columns:1fr;height:auto}aside{max-height:45vh}main{height:100vh}
 #lateral{height:auto}
 #shell{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px)!important;min-width:0;max-width:none;max-height:none;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}
 #sh-sep{display:none}
-.sh-pestana{position:fixed;right:0;bottom:16px;z-index:10}}
+.sh-pestana{position:fixed;right:0;bottom:16px;z-index:10}
+.ar-pestana{bottom:132px}
+#archivos{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px);min-width:0;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}}
 """
 
 JS = """
@@ -1418,7 +1469,7 @@ JS = """
       if(p!==sel)return;
       ficha.innerHTML=h;
       var viva=!!(ficha.firstElementChild&&ficha.firstElementChild.dataset.viva==='1');
-      form.hidden=!viva;$('apagado').hidden=viva;shFicha();
+      form.hidden=!viva;$('apagado').hidden=viva;shFicha();arFicha();
       if(enfocar){enfocar=false;if(!form.hidden&&!$('nuevo').open)txt.focus({preventScroll:true});}
     }).catch(mal);
   }
@@ -1592,14 +1643,14 @@ JS = """
     if(!id||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.resolve(null);
     return navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id}}}).catch(function(){return null;});
   }
-  function finVoz(){rec=null;dictando=false;mic.classList.remove('grabando');sugerir(propuesta);txt.focus();}
+  function finVoz(){rec=null;dictando=false;mic.classList.remove('grabando');sugerir(propuesta);txt.focus();reanudarEscucha();}
   function idiomaVoz(){
     var n=navigator.language||lang;
     return n.toLowerCase().indexOf(lang)===0?n:document.documentElement.dataset.voz;
   }
   function empezarVoz(){
     if(!Rec||dictando||!sel)return;
-    dictando=true;soltado=false;oyo=false;
+    dictando=true;soltado=false;oyo=false;pausarEscucha();
     baseVoz=txt.value?txt.value.replace(/ *$/,' '):'';
     mic.classList.add('grabando');ayudaVoz.hidden=true;txt.placeholder=txt.dataset.escuchando;
     abrirMic().then(function(s){
@@ -1789,6 +1840,8 @@ JS = """
         rellenarCola(d);
       }
       rellenarMic();
+      $('aj-voz').checked=localStorage.getItem('torre.voz')==='1';
+      $('aj-voz-habla').checked=localStorage.getItem('torre.voz.habla')!=='0';
       mostrarPestana(pestana||'agentes',!!pestana);
       aj.showModal();
     }).catch(mal);
@@ -1834,6 +1887,11 @@ JS = """
   $('form-ajustes').addEventListener('submit',function(ev){
     ev.preventDefault();ajE.hidden=true;
     if($('aj-mic').value)localStorage.setItem('torre.mic',$('aj-mic').value);else localStorage.removeItem('torre.mic');
+    localStorage.setItem('torre.voz.habla',$('aj-voz-habla').checked?'1':'0');
+    if($('aj-voz').checked!==(localStorage.getItem('torre.voz')==='1')){
+      localStorage.setItem('torre.voz',$('aj-voz').checked?'1':'0');
+      if($('aj-voz').checked)activarEscucha();else desactivarEscucha();
+    }
     var c={motor:$('aj-motor').value,autonomia:$('aj-autonomia').value,relevo:$('aj-relevo').value,
       subagentes:{permitidos:$('aj-sub').checked,max:parseInt($('aj-submax').value,10)||1},
       limites:{semana:parseInt($('aj-semana').value,10)||0,sesion:parseInt($('aj-sesion').value,10)||0},
@@ -1974,6 +2032,7 @@ JS = """
   function shMostrar(si,o){
     o=o||{};var antes=shAbierto;
     shAbierto=si;shSec.hidden=!si;pest.hidden=si;
+    if(si&&arAbierto)arMostrar(false);
     [bTerm,pest,plegar].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
     if(o.usuario){prefAbierto=si;localStorage.setItem('torre.sh.abierto',si?'1':'0');}
     shModal();
@@ -2192,10 +2251,419 @@ JS = """
     var p=decodeURIComponent(location.hash.slice(1));
     if(items().some(function(b){return b.dataset.p===p;}))elegir(p);
   });
+  // ── Archivos: resaltado de código. Pura (se prueba con Node): sin DOM ni estado.
+  function resaltar(texto,leng){
+    var esc=function(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+    var C='break case catch class const continue default do else enum extends false final finally for if import in '+
+      'instanceof interface new null private protected public return static super switch this throw true try void while';
+    var L={
+      python:{h:1,tq:1,k:'and as assert async await break class continue def del elif else except False finally for from global '+
+        'if import in is lambda None nonlocal not or pass raise return self True try while with yield match case'},
+      javascript:{b:1,bt:1,k:'async await break case catch class const continue debugger default delete do else export extends '+
+        'false finally for from function if import in instanceof let new null of return static super switch this throw true try '+
+        'typeof undefined var void while with yield'},
+      php:{b:1,h:1,k:'abstract array as break case catch class const continue default do echo else elseif extends false final '+
+        'finally fn for foreach function if implements include interface namespace new null private protected public require '+
+        'return static switch throw trait true try use while yield'},
+      shell:{h:1,bt:1,k:'if then else elif fi for in do done while until case esac function return export local readonly echo exit set unset'},
+      ruby:{h:1,k:'begin class def do else elsif end ensure false for if in module next nil rescue return self super then true unless until when while yield'},
+      go:{b:1,bt:1,k:'break case chan const continue default defer else fallthrough false for func go goto if import interface map nil package range return select struct switch true type var'},
+      rust:{b:1,k:'as async await break const continue crate else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while None Some Ok Err'},
+      sql:{sq:1,i:1,k:'select from where insert into update delete create table alter drop join left right inner outer on group by order '+
+        'having limit offset and or not null as values set primary key foreign references index distinct union all case when then else end is in like between'},
+      css:{bl:1,k:''},
+      html:{x:1,k:''},
+      yaml:{h:1,k:'true false null yes no'},
+      toml:{h:1,k:'true false'},
+      json:{k:'true false null'},
+      markdown:{k:''}
+    };
+    ['typescript','java','kotlin','swift','c','cpp','csharp','dart'].forEach(function(n){
+      L[n]={b:1,bt:n==='typescript'||n==='kotlin'||n==='dart',k:C+(n==='typescript'?' let function type readonly implements as any number string boolean of async await export from':'')+
+        (n==='kotlin'?' fun val var when object is':'')+(n==='swift'?' func let var guard struct protocol self nil':'')+
+        (n==='c'||n==='cpp'?' int char float double long short unsigned signed struct typedef sizeof auto nullptr namespace using template':'')+
+        (n==='csharp'?' using namespace var string int bool async await':'')+(n==='dart'?' var dynamic late required async await':'')};
+    });
+    var d=L[leng];
+    if(!d)return esc(texto);
+    var p=[];
+    if(d.tq)p.push('"{3}[\\\\s\\\\S]*?(?:"{3}|$)',"'{3}[\\\\s\\\\S]*?(?:'{3}|$)");
+    if(d.x)p.push('<!--[\\\\s\\\\S]*?(?:-->|$)');
+    if(d.b||d.bl||d.sq)p.push('/\\\\*[\\\\s\\\\S]*?(?:\\\\*/|$)');
+    if(d.b)p.push('//[^\\\\n]*');
+    if(d.h)p.push('#[^\\\\n]*');
+    if(d.sq)p.push('--[^\\\\n]*');
+    var nc=p.length;
+    p.push('"(?:[^"\\\\\\\\\\\\n]|\\\\\\\\.)*"?',"'(?:[^'\\\\\\\\\\\\n]|\\\\\\\\.)*'?");
+    if(d.bt)p.push('`(?:[^`\\\\\\\\]|\\\\\\\\.)*`?');
+    var ns=p.length;
+    p.push('\\\\b\\\\d+(?:\\\\.\\\\d+)?\\\\b','[A-Za-z_$][\\\\w$]*');
+    var re=new RegExp(p.map(function(x){return '('+x+')';}).join('|'),'g'),
+        kw={},m,o='',u=0;
+    d.k.split(' ').forEach(function(w){if(w)kw[d.i?w.toLowerCase():w]=1;});
+    while((m=re.exec(texto))){
+      var g=1;while(m[g]===undefined)g++;
+      var t=m[0],cl='';
+      if(g<=nc)cl='c';else if(g<=ns)cl='s';else if(g===ns+1)cl='n';
+      else if(kw[d.i?t.toLowerCase():t])cl='k';
+      o+=esc(texto.slice(u,m.index))+(cl?'<span class="'+cl+'">'+esc(t)+'</span>':esc(t));
+      u=re.lastIndex;
+      if(!t.length)re.lastIndex++;
+    }
+    return o+esc(texto.slice(u));
+  }
+  // ── Archivos: árbol del worktree del agente, visor y editor. Se habla con /api/archivos
+  // (con el token del panel); el servidor solo deja salir de la carpeta del agente.
+  var arSec=$('archivos'),arPest=$('ar-pestana'),arArbol=$('ar-arbol'),arEst=$('ar-estado'),arAbierto=false,arAg=null,
+      visor=$('visor'),viCuerpo=$('vi-cuerpo'),viG=$('vi-guardar'),viR=$('vi-recargar'),viC=$('vi-cerrar'),viE=$('vi-error'),
+      viEst=$('vi-estado'),viLeng=$('vi-leng'),viRuta=null,viMtime='',viOriginal='',viTexto=null,viRes=null,viLengAct='',
+      viBlob=null,viArmado=false,viTArm=null,viOrigen=null,viPintar=0;
+  function arPedir(d){
+    d.agente=arAg||sel;
+    return fetch('/api/archivos',{method:'POST',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(d)})
+      .then(function(r){
+        var json=(r.headers.get('Content-Type')||'').indexOf('json')>=0;
+        if(r.status===403&&!json){location.reload();throw 0;}
+        return r;
+      });
+  }
+  function arJson(d){
+    return arPedir(d).then(function(r){
+      return r.json().catch(function(){return {};}).then(function(j){
+        if(!r.ok)throw (j&&j.mensaje)||visor.dataset.error;
+        return j;
+      });
+    });
+  }
+  function arFicha(){
+    var f=ficha.firstElementChild,wt=f?(f.dataset.wt||''):'';
+    $('ar-raiz').textContent=wt;
+    if(!wt){if(arAbierto)arMostrar(false);return;}
+    if(arAbierto&&arAg!==sel)arRaiz();
+  }
+  function arMostrar(si,o){
+    o=o||{};arAbierto=si;arSec.hidden=!si;arPest.hidden=si;
+    [arPest,$('ar-plegar')].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
+    if(si){
+      if(shAbierto)shMostrar(false,{usuario:true});
+      arRaiz();
+      if(o.foco)$('ar-t').focus({preventScroll:true});
+    }else if(o.foco)arPest.focus({preventScroll:true});
+  }
+  function arAbiertas(){
+    return Array.prototype.map.call(arArbol.querySelectorAll('[aria-expanded=true]'),function(li){return li.dataset.ruta;});
+  }
+  function arRaiz(){
+    var antes=arAg===sel?arAbiertas():[];
+    arAg=sel;arEst.textContent=visor.dataset.cargando;
+    return arCargar(arArbol,'').then(function(){
+      arEst.textContent=arArbol.children.length?arEst.textContent:visor.dataset.vacia;
+      return antes.reduce(function(pr,ruta){
+        return pr.then(function(){
+          var li=arArbol.querySelector('[data-ruta="'+CSS.escape(ruta)+'"]');
+          return li&&li.getAttribute('aria-expanded')==='false'?arAlternar(li):null;
+        });
+      },Promise.resolve());
+    }).then(function(){arRoving();});
+  }
+  function arCargar(ul,ruta){
+    return arJson({op:'listar',ruta:ruta}).then(function(d){
+      ul.textContent='';
+      d.entradas.forEach(function(e){
+        var li=document.createElement('li'),sp=document.createElement('span');
+        li.setAttribute('role','treeitem');li.tabIndex=-1;li.dataset.ruta=ruta?ruta+'/'+e.n:e.n;
+        li.setAttribute('aria-selected','false');
+        if(e.dir)li.setAttribute('aria-expanded','false');
+        if(e.oculto)li.className='oculto';
+        sp.textContent=e.n;li.appendChild(sp);ul.appendChild(li);
+      });
+      if(ul===arArbol)arEst.textContent=d.recortada?visor.dataset.recortada:'';
+    }).catch(function(m){arEst.textContent=typeof m==='string'?m:visor.dataset.error;});
+  }
+  function arAlternar(li){
+    if(li.getAttribute('aria-expanded')==='true'){
+      li.setAttribute('aria-expanded','false');var g=li.querySelector('ul');if(g)g.remove();
+      return Promise.resolve();
+    }
+    var ul=document.createElement('ul');ul.setAttribute('role','group');
+    li.setAttribute('aria-expanded','true');li.appendChild(ul);
+    return arCargar(ul,li.dataset.ruta);
+  }
+  function arVisibles(){
+    return Array.prototype.filter.call(arArbol.querySelectorAll('[role=treeitem]'),function(li){return li.offsetParent!==null;});
+  }
+  function arRoving(li){
+    var todos=arArbol.querySelectorAll('[role=treeitem]');
+    li=li||arArbol.querySelector('[aria-selected=true]')||todos[0];
+    Array.prototype.forEach.call(todos,function(x){x.tabIndex=x===li?0:-1;x.setAttribute('aria-selected',x===li?'true':'false');});
+    return li;
+  }
+  function arElegir(li){if(li){arRoving(li);li.focus({preventScroll:false});}}
+  arPest.addEventListener('click',function(){arMostrar(true,{foco:true});});
+  $('ar-plegar').addEventListener('click',function(){arMostrar(false,{foco:true});});
+  $('ar-actualizar').addEventListener('click',function(){arRaiz();});
+  arArbol.addEventListener('click',function(ev){
+    var li=ev.target.closest('[role=treeitem]');if(!li)return;
+    arElegir(li);
+    if(li.hasAttribute('aria-expanded'))arAlternar(li);
+  });
+  arArbol.addEventListener('dblclick',function(ev){
+    var li=ev.target.closest('[role=treeitem]');
+    if(li&&!li.hasAttribute('aria-expanded'))viAbrir(li.dataset.ruta,li);
+  });
+  arArbol.addEventListener('keydown',function(ev){
+    var li=ev.target.closest('[role=treeitem]');if(!li)return;
+    var v=arVisibles(),i=v.indexOf(li),dir=li.hasAttribute('aria-expanded'),ab=li.getAttribute('aria-expanded')==='true';
+    if(ev.key==='ArrowDown')arElegir(v[i+1]);
+    else if(ev.key==='ArrowUp')arElegir(v[i-1]);
+    else if(ev.key==='Home')arElegir(v[0]);
+    else if(ev.key==='End')arElegir(v[v.length-1]);
+    else if(ev.key==='ArrowRight'){if(dir&&!ab)arAlternar(li);else if(ab)arElegir(li.querySelector('[role=treeitem]'));}
+    else if(ev.key==='ArrowLeft'){if(ab)arAlternar(li);else arElegir(li.parentElement.closest('[role=treeitem]'));}
+    else if(ev.key==='Enter'||ev.key===' '){if(dir)arAlternar(li);else viAbrir(li.dataset.ruta,li);}
+    else return;
+    ev.preventDefault();
+  });
+  arSec.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
+    ev.preventDefault();arMostrar(false,{foco:true});
+  });
+  function viSucio(){return !!viTexto&&!viTexto.readOnly&&viTexto.value!==viOriginal;}
+  function viEstado(){viEst.textContent=viTexto?(viTexto.readOnly?visor.dataset.lectura:viSucio()?visor.dataset.singuardar:''):'';}
+  function viError(m){viE.textContent=m||'';viE.hidden=!m;}
+  function viLimpiar(){
+    if(viBlob){URL.revokeObjectURL(viBlob);viBlob=null;}
+    viCuerpo.textContent='';viTexto=viRes=null;viG.hidden=viR.hidden=true;viLeng.textContent='';viError('');
+    viArmado=false;clearTimeout(viTArm);
+  }
+  function viPintarYa(){
+    viPintar=0;if(!viTexto||!viRes)return;
+    var v=viTexto.value;
+    if(v.length>300000)viRes.textContent=v+'\\n';else viRes.innerHTML=resaltar(v,viLengAct)+'\\n';
+    viRes.scrollTop=viTexto.scrollTop;viRes.scrollLeft=viTexto.scrollLeft;
+  }
+  function viEditor(d){
+    var ed=document.createElement('div'),pre=document.createElement('pre'),ta=document.createElement('textarea');
+    ed.className='ed';pre.setAttribute('aria-hidden','true');
+    ta.spellcheck=false;ta.setAttribute('wrap','off');ta.setAttribute('autocapitalize','off');ta.setAttribute('aria-labelledby','vi-t');
+    ta.value=d.contenido;ta.readOnly=!d.editable;
+    ed.appendChild(pre);ed.appendChild(ta);viCuerpo.appendChild(ed);
+    viTexto=ta;viRes=pre;viOriginal=d.contenido;viLengAct=d.lenguaje||'';viLeng.textContent=d.lenguaje||'';
+    viG.hidden=!d.editable;
+    ta.addEventListener('input',function(){viEstado();if(!viPintar)viPintar=requestAnimationFrame(viPintarYa);});
+    ta.addEventListener('scroll',function(){pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;});
+    ta.addEventListener('keydown',function(ev){
+      if((ev.metaKey||ev.ctrlKey)&&(ev.key==='s'||ev.key==='S')){ev.preventDefault();viGuardar();return;}
+      if(ev.key==='Tab'&&!ev.shiftKey&&!ev.altKey&&!ev.metaKey&&!ev.ctrlKey&&!ta.readOnly){
+        ev.preventDefault();ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');
+        ta.dispatchEvent(new Event('input'));
+      }
+    });
+    viPintarYa();viEstado();
+  }
+  function viAbrir(ruta,origen){
+    viOrigen=origen||viOrigen;viLimpiar();viRuta=ruta;$('vi-t').textContent=ruta;viEst.textContent=visor.dataset.cargando;
+    if(!visor.open)visor.showModal();
+    return arJson({op:'leer',ruta:ruta}).then(function(d){
+      if(viRuta!==ruta)return;
+      viMtime=d.mtime||'';viEst.textContent='';
+      if(d.tipo==='texto'){viEditor(d);viTexto.focus({preventScroll:true});viTexto.setSelectionRange(0,0);return;}
+      if(d.tipo==='imagen'||d.tipo==='pdf'){
+        return arPedir({op:'crudo',ruta:ruta}).then(function(r){if(!r.ok)throw visor.dataset.error;return r.blob();}).then(function(b){
+          if(viRuta!==ruta)return;
+          viBlob=URL.createObjectURL(new Blob([b],{type:d.mime}));
+          var el=document.createElement(d.tipo==='pdf'?'iframe':'img');
+          el.src=viBlob;if(d.tipo==='pdf')el.title=ruta;else el.alt=ruta;
+          viCuerpo.appendChild(el);viC.focus({preventScroll:true});
+        });
+      }
+      var p=document.createElement('p');p.className='tenue';
+      p.textContent=d.tipo==='grande'?visor.dataset.grande:visor.dataset.binario;
+      viCuerpo.appendChild(p);viC.focus({preventScroll:true});
+    }).catch(function(m){viEst.textContent='';viError(typeof m==='string'?m:visor.dataset.error);viC.focus({preventScroll:true});});
+  }
+  function viGuardar(){
+    if(!viTexto||viTexto.readOnly)return;
+    if(!viSucio()){viEst.textContent=visor.dataset.sincambios;return;}
+    var texto=viTexto.value,ruta=viRuta;viG.disabled=true;
+    arJson({op:'guardar',ruta:ruta,texto:texto,mtime:viMtime}).then(function(d){
+      if(viRuta!==ruta)return;
+      viMtime=d.mtime;viOriginal=texto;viError('');viR.hidden=true;viEstado();
+      if(!viSucio())viEst.textContent=visor.dataset.guardado;
+    }).catch(function(m){viError(typeof m==='string'?m:visor.dataset.error);viR.hidden=false;})
+      .then(function(){viG.disabled=false;});
+  }
+  function viCerrar(){
+    if(viSucio()&&!viArmado){
+      viArmado=true;viError(visor.dataset.descartar);clearTimeout(viTArm);
+      viTArm=setTimeout(function(){viArmado=false;viError('');},5000);
+      return false;
+    }
+    viLimpiar();viRuta=null;visor.close();
+    if(viOrigen&&viOrigen.isConnected)viOrigen.focus({preventScroll:true});
+    return true;
+  }
+  viG.addEventListener('click',viGuardar);
+  viR.addEventListener('click',function(){viArmado=true;viAbrir(viRuta);});
+  viC.addEventListener('click',viCerrar);
+  visor.addEventListener('cancel',function(ev){ev.preventDefault();viCerrar();});
   hora();
   setInterval(propsCargar,4000);
   setInterval(function(){cargarTerm(false);},1500);
   setInterval(function(){cargarLista().then(cargarFicha);},4000);
+  // ── Voz: órdenes con «Dixi». Intérprete puro: se prueba con Node en tests/voz.sh.
+  function normalizarVoz(t){
+    return String(t||'').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+      .replace(/[^a-z0-9]+/g,' ').trim();
+  }
+  function prepararFrases(textos){
+    var f={};
+    Object.keys(textos).forEach(function(k){
+      f[k]=String(textos[k]).split('|').map(function(x){return normalizarVoz(x).split(' ').filter(Boolean);})
+        .filter(function(x){return x.length;}).sort(function(a,b){return b.length-a.length;});
+    });
+    return f;
+  }
+  function encontrarVoz(pal,frases){
+    for(var i=0;i<pal.length;i++)for(var j=0;j<(frases||[]).length;j++){
+      var fr=frases[j],k=0;while(k<fr.length&&pal[i+k]===fr[k])k++;
+      if(k===fr.length)return {ini:i,fin:i+k};
+    }
+    return null;
+  }
+  function parecidoVoz(a,b){
+    if(!a||!b)return 0;if(a===b)return 1;
+    if((a.length>=3&&b.indexOf(a)>=0)||(b.length>=3&&a.indexOf(b)>=0))return 0.9;
+    var m=a.length,n=b.length,d=[],i,j;
+    for(i=0;i<=m;i++)d[i]=[i];
+    for(j=1;j<=n;j++)d[0][j]=j;
+    for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    return 1-d[m][n]/Math.max(m,n);
+  }
+  var ORDENES_VOZ=['marcar_seguros','marcar_todos','ejecutar','terminal','nuevo','ajustes','agente'];
+  function interpretarVoz(texto,frases,agentes,despierto){
+    var pal=normalizarVoz(texto).split(' ').filter(Boolean),r={despierta:!!despierto,accion:null,agente:null,opciones:[]};
+    var w=encontrarVoz(pal,frases.despertar);
+    if(w){r.despierta=true;pal=pal.slice(w.fin);}
+    else if(!despierto)return r;
+    if(!pal.length)return r;
+    if(despierto){
+      if(encontrarVoz(pal,frases.si)){r.accion='si';return r;}
+      if(encontrarVoz(pal,frases.no)){r.accion='no';return r;}
+    }
+    for(var i=0;i<ORDENES_VOZ.length;i++){
+      var m=encontrarVoz(pal,frases[ORDENES_VOZ[i]]);
+      if(!m)continue;
+      r.accion=ORDENES_VOZ[i];
+      if(r.accion==='agente'){
+        var dicho=pal.slice(m.fin).join('');
+        var notas=(agentes||[]).map(function(n){return {n:n,p:parecidoVoz(dicho,normalizarVoz(n).replace(/ /g,''))};})
+          .filter(function(x){return x.p>=0.6;}).sort(function(a,b){return b.p-a.p;});
+        if(notas.length===1||(notas.length>1&&notas[0].p-notas[1].p>=0.05))r.agente=notas[0].n;
+        else r.opciones=notas.map(function(x){return x.n;});
+      }
+      return r;
+    }
+    r.accion='desconocida';
+    return r;
+  }
+
+  // ── Voz: escucha. Solo reconocimiento en el equipo (processLocally): nunca se envía audio a la nube.
+  var vozEl=$('voz-estado'),vozFrases=prepararFrases(JSON.parse(vozEl.dataset.frases)),vozT=JSON.parse(vozEl.dataset.textos),
+      vozRec=null,vozFlujo=null,vozActiva=false,vozPausa=0,vozHablando=false,vozDespierto=0,vozPendiente=null,vozPendienteHasta=0,vozDesde=0;
+  function vozMostrar(t){vozEl.textContent=t||'';vozEl.hidden=!t;}
+  function vozSoltarMic(){if(vozFlujo){vozFlujo.getTracks().forEach(function(x){x.stop();});vozFlujo=null;}}
+  function vozDetener(){var r=vozRec;vozRec=null;if(r){try{r.abort();}catch(e){}}vozSoltarMic();}
+  function vozArrancar(){
+    if(!vozActiva||vozPausa||vozHablando||vozRec||!Rec)return;
+    abrirMic().then(function(s){
+      if(!vozActiva||vozPausa||vozHablando||vozRec){if(s)s.getTracks().forEach(function(x){x.stop();});return;}
+      vozFlujo=s;var r=new Rec();vozRec=r;vozDesde=Date.now();
+      r.lang=idiomaVoz();r.continuous=true;r.interimResults=false;r.processLocally=true;
+      r.onresult=function(ev){var res=ev.results[ev.results.length-1];if(res&&res.isFinal)vozOir(res[0].transcript);};
+      r.onerror=function(ev){
+        if(['not-allowed','service-not-allowed','language-not-supported'].indexOf(ev.error)>=0){vozActiva=false;vozMostrar(vozT.no_local);}
+      };
+      r.onend=function(){
+        if(vozRec!==r)return;
+        vozRec=null;vozSoltarMic();
+        // Una sesión que se corta enseguida (sin micrófono, sin audio) no se reintenta en bucle.
+        setTimeout(vozArrancar,Date.now()-vozDesde<1500?5000:300);
+      };
+      var p=s&&s.getAudioTracks()[0];
+      try{if(p){try{r.start(p);}catch(e){r.start();}}else r.start();}catch(e){vozRec=null;vozSoltarMic();}
+      if(!(vozDespierto>Date.now()))vozMostrar(vozT.escuchando);
+    });
+  }
+  function pausarEscucha(){vozPausa++;vozDetener();}
+  function reanudarEscucha(){if(vozPausa>0)vozPausa--;setTimeout(vozArrancar,300);}
+  function vozDecir(t,luego){
+    vozMostrar(t);
+    if(localStorage.getItem('torre.voz.habla')==='0'||!window.speechSynthesis){if(luego)luego();return;}
+    vozHablando=true;vozDetener();
+    var u=new SpeechSynthesisUtterance(t);u.lang=document.documentElement.dataset.voz;
+    var fin=function(){if(!vozHablando)return;vozHablando=false;if(luego)luego();vozArrancar();};
+    u.onend=fin;u.onerror=fin;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }
+  function vozOir(texto){
+    var ahora=Date.now(),pendiente=vozPendiente&&ahora<vozPendienteHasta?vozPendiente:null;
+    var nombres=items().map(function(b){return b.dataset.p;});
+    var r=interpretarVoz(texto,vozFrases,nombres,!!pendiente||vozDespierto>ahora);
+    if(!r.despierta)return;
+    vozDespierto=0;
+    if(pendiente){vozPendiente=null;if(r.accion==='si')pendiente();else vozDecir(vozT.cancelado);return;}
+    vozPendiente=null;
+    if(r.accion===null){vozDecir(vozT.hola,function(){vozDespierto=Date.now()+8000;vozMostrar(vozT.te_escucho);});return;}
+    vozHacer(r,nombres);
+  }
+  function vozHacer(r,nombres){
+    var a=r.accion;
+    if(a==='ajustes'){vozDecir(vozT.ok_ajustes);abrirAjustes(null);}
+    else if(a==='nuevo'){vozDecir(vozT.ok_nuevo);$('abrir-nuevo').click();}
+    else if(a==='agente'){
+      if(r.agente){vozDecir(vozT.ok_agente.replace('{agente}',function(){return r.agente;}));elegir(r.agente);}
+      else vozDecir(vozT.agente_no.replace('{opciones}',function(){return (r.opciones.length?r.opciones:nombres).slice(0,5).join(', ');}));
+    }
+    else if(a==='terminal'){
+      if(bEj&&!bEj.hidden&&!bEj.disabled){vozDecir(vozT.ok_terminal);bEj.click();}else vozDecir(vozT.nada_terminal);
+    }
+    else if(a==='marcar_seguros'){$('p-todos').click();vozDecir(vozT.ok_marcar_seguros);}
+    else if(a==='marcar_todos'){
+      [].forEach.call(shProps.querySelectorAll('li'),function(li){
+        var c=li.querySelector('.p-sel');
+        if(c&&!c.disabled&&li.dataset.ejec==='1'&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));}
+      });
+      vozDecir(vozT.ok_marcar_todos);
+    }
+    else if(a==='ejecutar'){
+      var l=elegidos();
+      if(!l.length){vozDecir(vozT.nada_seleccionado);return;}
+      var riesgo=l.some(function(li){return li.dataset.riesgo==='1';});
+      // Ejecutar comandos pide confirmación de voz; con riesgo, el botón necesita su segundo clic.
+      vozPendiente=function(){vozDecir(vozT.ok_ejecutar);pEj.click();if(riesgo)setTimeout(function(){pEj.click();},700);};
+      vozPendienteHasta=Date.now()+15000;
+      vozDecir((riesgo?vozT.confirmar_riesgo:vozT.confirmar_ejecutar).replace('{n}',l.length));
+    }
+    else vozDecir(vozT.no_entendi);
+  }
+  function activarEscucha(){
+    if(!Rec||typeof Rec.available!=='function'){vozMostrar(vozT.no_local);return;}
+    var opc={langs:[idiomaVoz()],processLocally:true};
+    Rec.available(opc).then(function(e){
+      if(e==='available'){vozActiva=true;vozArrancar();}
+      else if((e==='downloadable'||e==='downloading')&&typeof Rec.install==='function'){
+        vozMostrar(vozT.descargando);
+        Rec.install(opc).then(function(ok){if(ok){vozActiva=true;vozArrancar();}else vozMostrar(vozT.no_local);})
+          .catch(function(){vozMostrar(vozT.no_local);});
+      }
+      else vozMostrar(vozT.no_local);
+    }).catch(function(){vozMostrar(vozT.no_local);});
+  }
+  function desactivarEscucha(){vozActiva=false;vozPendiente=null;vozDespierto=0;vozDetener();vozMostrar('');}
+  if(localStorage.getItem('torre.voz')==='1')activarEscucha();
+
 })();
 """
 
@@ -2220,7 +2688,7 @@ def pagina(idioma):
     op_relevo = "".join(f'<option value="{r}">{e(t["relevo_" + r])}</option>' for r in config.RELEVOS)
     teclas = "".join(
         f'<button type="button" class="b" data-tecla="{k}">{e(v)}</button>'
-        for k, v in (("Enter", "Enter"), ("Escape", t["tecla_esc"]), ("Up", "↑"), ("Down", "↓"), ("1", "1"), ("2", "2"), ("3", "3"))
+        for k, v in (("Enter", "Enter"), ("Escape", t["tecla_esc"]), ("Tab", "Tab ⇥"), ("Up", "↑"), ("Down", "↓"), ("1", "1"), ("2", "2"), ("3", "3"))
     )
     url_tablero = config.tablero()
     enlace_tablero = (f'    <a href="{e(url_tablero, quote=True)}" target="_blank" rel="noopener">{e(t["tablero"])}</a>'
@@ -2256,6 +2724,7 @@ def pagina(idioma):
       <button type="button" class="b" id="densidad" aria-pressed="false" aria-label="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" title="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" data-titulo="{e(t["densidad"], quote=True)}" data-compacta="{e(t["densidad_compacta"], quote=True)}" data-comoda="{e(t["densidad_comoda"], quote=True)}"><span aria-hidden="true">☰</span></button></span>
     </div>
   </div>
+  <p id="voz-estado" class="tenue voz" role="status" hidden data-frases="{e(json.dumps({a: t["voz_f_" + a] for a in VOZ_ACCIONES}, ensure_ascii=False), quote=True)}" data-textos="{e(json.dumps({k[4:]: v for k, v in t.items() if k.startswith("voz_") and not k.startswith("voz_f_")}, ensure_ascii=False), quote=True)}"></p>
   <div id="lado">
 {lista(idioma)}
   </div>
@@ -2307,7 +2776,21 @@ def pagina(idioma):
   </div>
 </main>
 <div id="lateral" hidden>
-  <button type="button" class="sh-pestana" id="sh-pestana" aria-controls="shell" aria-expanded="false" aria-label="{e(t["term_pestana_aria_vacia"], quote=True)}" data-plantilla="{e(t["term_pestana_aria"], quote=True)}" data-vacia="{e(t["term_pestana_aria_vacia"], quote=True)}" data-cola="{e(t["term_pestana_aria_cola"], quote=True)}">{e(t["term_boton"])} <span id="sh-pestana-n" hidden></span></button>
+  <div class="pestanas">
+    <button type="button" class="sh-pestana" id="sh-pestana" aria-controls="shell" aria-expanded="false" aria-label="{e(t["term_pestana_aria_vacia"], quote=True)}" data-plantilla="{e(t["term_pestana_aria"], quote=True)}" data-vacia="{e(t["term_pestana_aria_vacia"], quote=True)}" data-cola="{e(t["term_pestana_aria_cola"], quote=True)}">{e(t["term_boton"])} <span id="sh-pestana-n" hidden></span></button>
+  <button type="button" class="sh-pestana ar-pestana" id="ar-pestana" aria-controls="archivos" aria-expanded="false" aria-label="{e(t["ar_pestana_aria"], quote=True)}">{e(t["ar_boton"])}</button>
+  </div>
+  <aside id="archivos" aria-labelledby="ar-t" hidden>
+    <header class="sh-cab">
+      <h3 id="ar-t" tabindex="-1">{e(t["ar_titulo"])}</h3>
+      <span class="tenue" id="ar-raiz"></span>
+      <span class="letra"><button type="button" class="b" id="ar-actualizar">{e(t["ar_actualizar"])}</button>
+      <button type="button" class="b" id="ar-plegar" aria-controls="archivos" aria-expanded="true">{e(t["ar_plegar"])}</button></span>
+    </header>
+    <p class="ayuda">{e(t["ar_ayuda"])}</p>
+    <p class="ayuda" id="ar-estado" role="status"></p>
+    <ul id="ar-arbol" role="tree" aria-label="{e(t["ar_arbol"], quote=True)}"></ul>
+  </aside>
   <aside id="shell" aria-labelledby="sh-t" hidden>
     <div id="sh-sep" role="separator" aria-orientation="vertical" aria-controls="shell" tabindex="0" aria-label="{e(t["term_ancho"], quote=True)}" aria-valuemin="320" aria-valuemax="900" aria-valuenow="480" data-texto="{e(t["term_ancho_valor"], quote=True)}" title="{e(t["term_ancho_ayuda"], quote=True)}"></div>
       <header class="sh-cab">
@@ -2381,6 +2864,20 @@ def pagina(idioma):
     <button type="button" class="b primario" id="ex-usar">{e(t["ruta_usar"])}</button>
   </div>
 </dialog>
+<dialog id="visor" aria-labelledby="vi-t" data-guardado="{e(t["ar_guardado"], quote=True)}" data-singuardar="{e(t["ar_sin_guardar"], quote=True)}" data-sincambios="{e(t["ar_sin_cambios"], quote=True)}" data-descartar="{e(t["ar_descartar"], quote=True)}" data-binario="{e(t["ar_binario"], quote=True)}" data-grande="{e(t["ar_grande"], quote=True)}" data-error="{e(t["ar_error"], quote=True)}" data-cargando="{e(t["ar_cargando"], quote=True)}" data-vacia="{e(t["ar_vacia"], quote=True)}" data-recortada="{e(t["ar_recortada"], quote=True)}" data-lectura="{e(t["ar_solo_lectura"], quote=True)}">
+  <header class="vi-cab">
+    <h2 id="vi-t"></h2>
+    <span class="tenue" id="vi-leng"></span>
+    <span class="tenue" id="vi-estado" role="status"></span>
+    <span class="vi-bot">
+      <button type="button" class="b" id="vi-recargar" hidden>{e(t["ar_recargar"])}</button>
+      <button type="button" class="b primario" id="vi-guardar" hidden>{e(t["ar_guardar"])}</button>
+      <button type="button" class="b" id="vi-cerrar">{e(t["ar_cerrar"])}</button>
+    </span>
+  </header>
+  <p id="vi-error" role="alert" hidden></p>
+  <div id="vi-cuerpo"></div>
+</dialog>
 <dialog id="ajustes" aria-labelledby="aj-t">
   <form id="form-ajustes">
     <h2 id="aj-t" data-global="{e(t["config_titulo"], quote=True)}" data-agente="{e(t["ajustes_titulo"], quote=True)}"></h2>
@@ -2398,6 +2895,9 @@ def pagina(idioma):
     <p class="tenue">{e(t["autonomia_ayuda"])}</p>
     <label>{e(t["mic_label"])}<select id="aj-mic"><option value="">{e(t["mic_predeterminado"])}</option></select></label>
     <p class="tenue" id="aj-mic-ayuda">{e(t["mic_ayuda"])}</p>
+    <label class="fila"><input type="checkbox" id="aj-voz"> {e(t["voz_activar"])}</label>
+    <label class="fila"><input type="checkbox" id="aj-voz-habla"> {e(t["voz_hablar"])}</label>
+    <p class="tenue">{e(t["voz_ayuda"])}</p>
     <label>{e(t["relevo"])}<select id="aj-relevo">{op_relevo}</select></label>
     <p class="tenue">{e(t["relevo_ayuda"])}</p>
     <label class="fila"><input type="checkbox" id="aj-sub"> {e(t["subagentes_permitir"])}</label>
@@ -2452,13 +2952,14 @@ def pagina(idioma):
 
 class Manejador(BaseHTTPRequestHandler):
     def _enviar(self, codigo, cuerpo="", cabeceras=None, tipo="text/html; charset=utf-8", cache="no-store"):
-        datos = cuerpo.encode("utf-8")
+        datos = cuerpo if isinstance(cuerpo, bytes) else cuerpo.encode("utf-8")
         self.send_response(codigo)
         self.send_header("Content-Type", tipo)
         self.send_header("Content-Length", str(len(datos)))
         self.send_header("Cache-Control", cache)
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
         for k, v in (cabeceras or {}).items():
             self.send_header(k, v)
         try:
@@ -2538,6 +3039,8 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._enviar(413, "413")
             ruta = guardar_adjunto(agente, unquote(self.headers.get("X-Nombre", "")), self.rfile.read(largo))
             return self._enviar(200, ruta)
+        if self.path == "/api/archivos":
+            return self._archivos()
         if self.path != "/api/accion":
             return self._enviar(404, "404")
         try:
@@ -2553,6 +3056,48 @@ class Manejador(BaseHTTPRequestHandler):
         datos["_idioma"] = h if h in IDIOMAS else IDIOMAS[0]
         codigo, mensaje = accion(datos)
         self._enviar(codigo, mensaje)
+
+    def _archivos(self):
+        """Pestaña Archivos: listar, leer, crudo (pdf e imagen) y guardar, solo en el worktree del agente."""
+        try:
+            largo = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return self._enviar(400, "400")
+        if largo <= 0 or largo > ARCHIVOS_MAX:
+            return self._enviar(413, "413")
+        try:
+            datos = json.loads(self.rfile.read(largo).decode("utf-8"))
+            if not isinstance(datos, dict):
+                raise ValueError
+        except Exception:
+            return self._enviar(400, "400")
+        agente, op, ruta = datos.get("agente"), datos.get("op"), datos.get("ruta") or ""
+        if not isinstance(agente, str) or not NOMBRE_OK.match(agente) or agente not in proyectos_con_estado():
+            return self._enviar(404, "404")
+        try:
+            raiz = json.load(open(config.ruta_estado(agente), encoding="utf-8")).get("worktree") or ""
+        except (OSError, ValueError):
+            raiz = ""
+        if not raiz or not os.path.isdir(raiz):
+            return self._enviar(404, "404")
+        h = self.headers.get("X-Idioma")
+        idioma = h if h in IDIOMAS else IDIOMAS[0]
+        if op == "crudo":
+            codigo, cuerpo, mime = archivos.crudo(raiz, ruta)
+            if codigo == 200:
+                return self._enviar(200, cuerpo, tipo=mime)
+            return self._enviar(codigo, json.dumps({"mensaje": CAT[idioma]["ar_error"]}), tipo="application/json; charset=utf-8")
+        if op == "listar":
+            codigo, res = archivos.listar(raiz, ruta)
+        elif op == "leer":
+            codigo, res = archivos.leer(raiz, ruta)
+        elif op == "guardar":
+            codigo, res = archivos.guardar(raiz, ruta, datos.get("texto"), datos.get("mtime"))
+        else:
+            return self._enviar(400, "400")
+        if "clave" in res:
+            res["mensaje"] = CAT[idioma].get(res["clave"]) or CAT[idioma]["ar_error"]
+        return self._enviar(codigo, json.dumps(res, ensure_ascii=False), tipo="application/json; charset=utf-8")
 
     def log_message(self, *args):
         pass
