@@ -8,7 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
-- Historial de la consola configurable (Configuración › Agentes y Ajustes de cada agente): de 100 a 50 000 líneas, 2000 por defecto. La ventana tmux del agente y su terminal propia se abren con ese `history-limit`, y la consola y la terminal del panel muestran todo ese historial; antes el panel enseñaba solo las últimas 150 líneas más la pantalla. Un agente abierto lo toma al encenderlo de nuevo.
+- Historial de la consola configurable (Configuración › Agentes y Ajustes de cada agente): de 100 a 50 000 líneas, 2000 por defecto. tmux guarda el mayor valor de todos los agentes (desde tmux 3.8 el `history-limit` es de la sesión y se aplica en vivo a todas sus ventanas) y la consola y la terminal del panel muestran a cada agente su propio historial; antes el panel enseñaba solo las últimas 150 líneas más la pantalla. Con tmux anterior a 3.8, un agente abierto lo toma al encenderlo de nuevo.
 
 ## [0.5.0] — 2026-12-01
 

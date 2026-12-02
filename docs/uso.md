@@ -50,7 +50,7 @@ Se cambia desde el panel: **Configuración** (valores con los que nace cada agen
 | Motor | `claude` (Claude Code), `codex` (Codex CLI) o uno propio | Al encender el agente |
 | Autonomía | `supervisada`, `equilibrada`, `autonoma` | Al encender el agente |
 | Tras ejecutar en tu terminal (clave `relevo`) | `detalle` (comandos y su salida), `aviso` (solo qué se ejecutó), `nada` | De inmediato |
-| Historial de la consola | líneas que se pueden subir en la consola y la terminal (100 a 50 000; 2000 por defecto), `history-limit` de tmux | Vista del panel: de inmediato. tmux: al encender |
+| Historial de la consola | líneas que se pueden subir en la consola y la terminal (100 a 50 000; 2000 por defecto), `history-limit` de tmux (el mayor de todos los agentes: desde tmux 3.8 es de la sesión y se aplica en vivo a todas sus ventanas) | Vista del panel: de inmediato. tmux 3.8+: al guardar; anteriores: al encender |
 | Subagentes | permitidos o no, y máximo abiertos a la vez (1 a 20) | Claude: de inmediato. Codex: al encender |
 | Límite de uso semanal y de sesión (5 h) | porcentaje de la cuenta; 0 = sin límite | Claude: de inmediato. Codex: se muestra, no se aplica |
 | Carpeta de proyectos (pestaña Proyectos, clave `carpeta_proyectos`) | una carpeta por defecto que eliges tú (sin guardar, solo se sugiere la de la variable de entorno o `~/projects`) o ninguna (se pide la ruta de cada repo) | De inmediato, sin reiniciar el panel. Manda sobre la variable de entorno |

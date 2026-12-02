@@ -325,5 +325,5 @@
   "ar_recortada": "Die ersten 2000 Einträge werden angezeigt.",
   "ar_ayuda": "Doppelklick auf eine Datei öffnet sie. Strg/⌘+S speichert.",
   "historial_label": "Konsolenverlauf (Zeilen)",
-  "historial_ayuda": "Wie viele Zeilen du in Konsole und Terminal des Agenten zurückblättern kannst (100 bis 50 000). Ein bereits offener Agent übernimmt es beim nächsten Einschalten."
+  "historial_ayuda": "Wie viele Zeilen du in Konsole und Terminal des Agenten zurückblättern kannst (100 bis 50 000). tmux behält den größten Wert aller Agenten; mit tmux vor 3.8 übernimmt ein bereits offener Agent ihn beim nächsten Einschalten."
 }

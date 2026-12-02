@@ -10,9 +10,10 @@ Uso como programa:
   config.py valor <clave>                   imprime un valor global (p. ej. tope_revision)
   config.py proyectos                       imprime la carpeta de proyectos en uso (vacía si no hay)
   config.py agente <agente>                 imprime la de un agente
-  config.py historial <agente>              imprime las líneas de historial del agente
+  config.py historial_tmux                  imprime las líneas que debe guardar tmux (el mayor)
   config.py nueva [--motor M] [--autonomia A]   global + lo indicado, validada
 """
+import glob
 import json
 import os
 import re
@@ -330,6 +331,16 @@ def guardar_global(datos):
     return nueva
 
 
+def historial_tmux():
+    """Líneas que guarda tmux: el mayor de la global y de cada agente. En tmux 3.8 el
+    history-limit es de la sesión y se aplica en vivo a todas sus ventanas, así que no
+    puede variar por agente; el panel muestra a cada uno solo las suyas."""
+    valores = [global_()["historial"]]
+    for ruta in glob.glob(os.path.join(HOME_AG, "estado", "*.json")):
+        valores.append(de_agente(os.path.basename(ruta)[:-5])["historial"])
+    return max(valores)
+
+
 def de_agente(agente):
     """La del agente; si nació antes de existir la configuración, la global."""
     return normalizar(_leer(ruta_estado(agente)).get("config"), global_())
@@ -376,8 +387,8 @@ if __name__ == "__main__":
     if args[:1] == ["proyectos"]:
         print(carpeta_proyectos())
         sys.exit(0)
-    if args[:1] == ["historial"] and len(args) == 2:
-        print(de_agente(args[1])["historial"])
+    if args[:1] == ["historial_tmux"]:
+        print(historial_tmux())
         sys.exit(0)
     if args[:1] == ["agente"] and len(args) == 2:
         salida = de_agente(args[1])

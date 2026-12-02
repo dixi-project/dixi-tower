@@ -229,22 +229,19 @@ PY
   m detenido "ag=$1"
 }
 
-# Abre la ventana del agente con su historial. history-limit solo vale para ventanas que se
-# crean después de fijarlo, así que sin sesión se abre una ventana auxiliar que se cierra luego.
+# Abre la ventana del agente con el historial que guarda tmux (el mayor de la configuración;
+# el panel muestra a cada agente el suyo). En tmux 3.6 history-limit solo vale para ventanas
+# creadas después de fijarlo, así que sin sesión se abre una ventana auxiliar que se cierra luego.
 abrir_ventana() {   # <agente> <guion>
   local lineas auxiliar=""
-  lineas="$(python3 "$DIR/config.py" historial "$1" 2>/dev/null)"
+  lineas="$(python3 "$DIR/config.py" historial_tmux 2>/dev/null)"
   case "$lineas" in ''|*[!0-9]*) lineas=2000 ;; esac
   if ! tmux has-session -t "$SESION" 2>/dev/null; then
     tmux new-session -d -s "$SESION" -n _dixi_arranque "sleep 60"
     auxiliar=1
   fi
   tmux set-option -t "=$SESION:" history-limit "$lineas" >/dev/null
-  local panel
-  panel="$(tmux new-window -d -P -F '#{pane_id}' -t "$SESION" -n "$1" "$2")"
-  # En tmux recientes las ventanas siguen el valor de la sesión aunque ya existan: se fija
-  # también en el panel para que el próximo agente no cambie el de este.
-  [ -z "$panel" ] || tmux set-option -p -t "$panel" history-limit "$lineas" 2>/dev/null
+  tmux new-window -d -t "$SESION" -n "$1" "$2"
   [ -z "$auxiliar" ] || tmux kill-window -t "$SESION:=_dixi_arranque" 2>/dev/null
   return 0
 }

@@ -108,19 +108,16 @@ def abrir(ses, agente):
         raise Rechazo("p_term_sin_worktree")
     nombre = "~" + agente
     cmd = ["env"] + [x for v in VARIABLES_AGENTE for x in ("-u", v)] + [elegir_shell(), "-l"]
-    # history-limit solo vale para ventanas que se crean después de fijarlo: sin sesión,
-    # una ventana auxiliar la crea y se cierra en cuanto existe la terminal.
+    # tmux guarda el mayor historial de la configuración (el panel muestra a cada agente el suyo).
+    # En tmux 3.6 solo vale para ventanas creadas después de fijarlo: sin sesión, una ventana
+    # auxiliar la crea y se cierra en cuanto existe la terminal.
     auxiliar = None
     if _tmux("has-session", "-t", "=" + ses).returncode != 0:
         r = _tmux("new-session", "-d", "-P", "-F", "#{window_id}", "-s", ses, "-x", str(COLUMNAS), "-y", str(FILAS),
                   "-n", "_dixi_arranque", "sleep", "60")
         auxiliar = r.stdout.strip() if r.returncode == 0 else None
-    lineas = str(config.de_agente(agente)["historial"])
-    _tmux("set-option", "-t", "=" + ses + ":", "history-limit", lineas)
+    _tmux("set-option", "-t", "=" + ses + ":", "history-limit", str(config.historial_tmux()))
     r = _tmux("new-window", "-d", "-P", "-F", "#{window_id}", "-t", "=" + ses + ":", "-n", nombre, "-c", wt, "--", *cmd)
-    if r.returncode == 0 and r.stdout.strip().startswith("@"):
-        # En tmux recientes las ventanas siguen el valor de la sesión aunque ya existan.
-        _tmux("set-option", "-p", "-t", r.stdout.strip(), "history-limit", lineas)
     if auxiliar and auxiliar.startswith("@"):
         _tmux("kill-window", "-t", auxiliar)
     wid = r.stdout.strip() if r.returncode == 0 else ""

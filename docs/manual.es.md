@@ -130,7 +130,7 @@ Cada agente ocupa dos líneas: en la primera, su nombre (lo último que se recor
 |---|---|
 | **Motor** | Claude Code, Codex o un motor propio |
 | **Autonomía** | **Supervisada** pregunta antes de editar y antes de comandos fuera de su lista. **Equilibrada** edita sin preguntar y consulta los demás comandos. **Autónoma** pregunta lo mínimo |
-| **Historial de la consola (líneas)** | Cuánto puedes subir en la consola y en la terminal del agente (de 100 a 50 000; 2000 por defecto). Un agente abierto lo toma al encenderlo de nuevo |
+| **Historial de la consola (líneas)** | Cuánto puedes subir en la consola y en la terminal del agente (de 100 a 50 000; 2000 por defecto). tmux guarda el mayor valor de todos los agentes y el panel muestra a cada uno el suyo; con tmux anterior a 3.8, un agente abierto lo toma al encenderlo de nuevo |
 | **Subagentes** | Si el agente puede abrir ayudantes, y cuántos a la vez |
 | **Límites de uso** | Porcentaje del uso semanal y de 5 horas de tu cuenta en el que los agentes se detienen y te avisan. 0 es sin límite |
 | **Auto-continuar** | Apagado por defecto. Con él encendido, la torre escribe un «continúa» a un agente que se detuvo a mitad (ver «Auto-continuar» más abajo). Máximo de continuaciones seguidas (1 a 10, por defecto 3) y espera previa (10 a 600 s, por defecto 45) |

@@ -1011,6 +1011,13 @@ def explorar(ruta, i=None):
                             "carpetas": carpetas[:500], "archivos": archivos[:500]}, ensure_ascii=False)
 
 
+def aplicar_historial():
+    """Fija en la sesión el historial que guarda tmux. En tmux 3.8 se aplica al momento a
+    todas sus ventanas; en versiones anteriores, a las que se abran después."""
+    if subprocess.run(["tmux", "has-session", "-t", "=" + sesion()], capture_output=True).returncode == 0:
+        sh("tmux", "set-option", "-t", f"={sesion()}:", "history-limit", str(config.historial_tmux()))
+
+
 def entorno_idioma(datos):
     """Entorno para el lanzador, con el idioma de la página que pidió la acción."""
     return {**os.environ, "DIXI_TOWER_LANG": datos.get("_idioma") or IDIOMAS[0]}
@@ -1046,10 +1053,12 @@ def accion(datos):
                 config.guardar_global(nueva)
             except ValueError as ex:
                 return 400, tr(ex.args[0] if ex.args and ex.args[0] in ("p_carpeta_invalida", "p_tablero_invalido") else "p_config_invalida", i)
+            aplicar_historial()
             return 200, "guardada"
         if not isinstance(ag, str) or not NOMBRE_OK.match(ag) or ag not in proyectos_con_estado():
             return 404, tr("p_agente_desconocido", i)
         config.guardar_agente(ag, {k: v for k, v in nueva.items() if k not in ("carpeta_proyectos", "tablero")})
+        aplicar_historial()
         return 200, "guardada"
     orden = "reanudar" if datos.get("reanudar") is True else "eliminar" if datos.get("eliminar") is True else None
     if orden:
