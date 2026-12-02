@@ -67,6 +67,8 @@ jobs:
         run: tests/cola.sh
       - name: Dictado (micrófono elegido y aviso sin audio)
         run: tests/dictado.sh
+      - name: Pestaña Archivos (árbol, visor y editor del worktree)
+        run: tests/archivos.sh
       - name: Relevo al agente tras ejecutar sus comandos propuestos
         run: tests/relevo.sh
       - name: Integración del relevo con auto-continuar y el panel
