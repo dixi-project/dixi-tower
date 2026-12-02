@@ -2559,6 +2559,7 @@ JS = """
     if(w){r.despierta=true;pal=pal.slice(w.fin);}
     else if(!despierto)return r;
     if(!pal.length)return r;
+    r.oido=pal.join(' ');
     if(despierto){
       if(encontrarVoz(pal,frases.si)){r.accion='si';return r;}
       if(encontrarVoz(pal,frases.no)){r.accion='no';return r;}
@@ -2673,7 +2674,11 @@ JS = """
       vozPendienteHasta=Date.now()+15000;
       vozDecir((riesgo?vozT.confirmar_riesgo:vozT.confirmar_ejecutar).replace('{n}',l.length));
     }
-    else vozDecir(vozT.no_entendi);
+    else{
+      // Dice la ayuda y, escrito, lo que oyó: así se ve si el reconocimiento transcribió otra cosa.
+      vozDecir(vozT.no_entendi);
+      if(r.oido)vozMostrar(vozT.no_entendi+' '+vozT.oido.replace('{texto}',function(){return r.oido;}));
+    }
   }
   function activarEscucha(){
     if(!Rec||typeof Rec.available!=='function'){vozMostrar(vozT.no_local);return;}
