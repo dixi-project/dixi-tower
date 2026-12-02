@@ -115,8 +115,12 @@ def abrir(ses, agente):
         r = _tmux("new-session", "-d", "-P", "-F", "#{window_id}", "-s", ses, "-x", str(COLUMNAS), "-y", str(FILAS),
                   "-n", "_dixi_arranque", "sleep", "60")
         auxiliar = r.stdout.strip() if r.returncode == 0 else None
-    _tmux("set-option", "-t", "=" + ses + ":", "history-limit", str(config.de_agente(agente)["historial"]))
+    lineas = str(config.de_agente(agente)["historial"])
+    _tmux("set-option", "-t", "=" + ses + ":", "history-limit", lineas)
     r = _tmux("new-window", "-d", "-P", "-F", "#{window_id}", "-t", "=" + ses + ":", "-n", nombre, "-c", wt, "--", *cmd)
+    if r.returncode == 0 and r.stdout.strip().startswith("@"):
+        # En tmux recientes las ventanas siguen el valor de la sesión aunque ya existan.
+        _tmux("set-option", "-p", "-t", r.stdout.strip(), "history-limit", lineas)
     if auxiliar and auxiliar.startswith("@"):
         _tmux("kill-window", "-t", auxiliar)
     wid = r.stdout.strip() if r.returncode == 0 else ""

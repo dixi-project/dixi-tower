@@ -240,7 +240,11 @@ abrir_ventana() {   # <agente> <guion>
     auxiliar=1
   fi
   tmux set-option -t "=$SESION:" history-limit "$lineas" >/dev/null
-  tmux new-window -d -t "$SESION" -n "$1" "$2"
+  local panel
+  panel="$(tmux new-window -d -P -F '#{pane_id}' -t "$SESION" -n "$1" "$2")"
+  # En tmux recientes las ventanas siguen el valor de la sesión aunque ya existan: se fija
+  # también en el panel para que el próximo agente no cambie el de este.
+  [ -z "$panel" ] || tmux set-option -p -t "$panel" history-limit "$lineas" 2>/dev/null
   [ -z "$auxiliar" ] || tmux kill-window -t "$SESION:=_dixi_arranque" 2>/dev/null
   return 0
 }
