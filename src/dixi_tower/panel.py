@@ -1294,6 +1294,14 @@ dialog textarea{resize:vertical}
 dialog fieldset{border:0;padding:0;margin:14px 0 0}dialog legend{padding:0;font-size:12.5px;color:var(--tenue)}
 #n-error{color:var(--rojo)}
 dialog .botones{justify-content:flex-end;margin-top:18px}
+#ajustes{width:min(720px,94vw)}
+dialog .pestanas{flex-direction:row;align-self:stretch;gap:4px}
+#ajustes label{margin-top:10px;font-size:12px}
+.aj-cabeza{display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+#aj-ver-detalle{flex:none;padding:0;border:0;background:none;color:var(--azul);font:12px/1.4 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+#aj-ver-detalle:hover{text-decoration:underline}
+.aj-det{font-size:11.5px;line-height:1.4;margin-top:4px}
+#ajustes:not(.detalle) .aj-det{display:none}
 button:disabled,select:disabled{opacity:.55;cursor:default}
 .term-botones{display:inline-flex;gap:8px;margin-left:auto}
 #lateral{display:flex;min-height:0;height:100vh}
@@ -1804,6 +1812,11 @@ JS = """
       if(activa&&foco)b.focus();
     });
   }
+  // Las ayudas del formulario van plegadas; «Ver detalle» las muestra y se recuerda en este navegador.
+  var ajDet=$('aj-ver-detalle');
+  function ajDetalle(si){$('ajustes').classList.toggle('detalle',si);ajDet.setAttribute('aria-expanded',si?'true':'false');ajDet.textContent=si?ajDet.dataset.ocultar:ajDet.dataset.ver;}
+  ajDetalle(localStorage.getItem('torre.ajustes.detalle')==='1');
+  ajDet.addEventListener('click',function(){var si=!$('ajustes').classList.contains('detalle');ajDetalle(si);localStorage.setItem('torre.ajustes.detalle',si?'1':'0');});
   $('aj-pestanas').addEventListener('click',function(ev){var b=ev.target.closest('[data-pestana]');if(b)mostrarPestana(b.dataset.pestana,false);});
   $('aj-pestanas').addEventListener('keydown',function(ev){
     var i=pestanas.indexOf(document.activeElement);if(i<0)return;
@@ -2908,7 +2921,10 @@ def pagina(idioma):
 <dialog id="ajustes" aria-labelledby="aj-t">
   <form id="form-ajustes">
     <h2 id="aj-t" data-global="{e(t["config_titulo"], quote=True)}" data-agente="{e(t["ajustes_titulo"], quote=True)}"></h2>
-    <p class="tenue" id="aj-nota" data-global="{e(t["config_nota"], quote=True)}" data-agente="{e(t["ajustes_nota"], quote=True)}"></p>
+    <div class="aj-cabeza">
+      <p class="tenue" id="aj-nota" data-global="{e(t["config_nota"], quote=True)}" data-agente="{e(t["ajustes_nota"], quote=True)}"></p>
+      <button type="button" id="aj-ver-detalle" aria-expanded="false" aria-controls="form-ajustes" data-ver="{e(t["ajustes_ver_detalle"], quote=True)}" data-ocultar="{e(t["ajustes_ocultar_detalle"], quote=True)}">{e(t["ajustes_ver_detalle"])}</button>
+    </div>
     <div class="pestanas" role="tablist" id="aj-pestanas" aria-label="{e(t["config_tabs"], quote=True)}">
       <button type="button" role="tab" id="tab-agentes" data-pestana="agentes" aria-controls="pan-agentes" aria-selected="true">{e(t["config_tab_agentes"])}</button>
       <button type="button" role="tab" id="tab-proyectos" data-pestana="proyectos" aria-controls="pan-proyectos" aria-selected="false" tabindex="-1">{e(t["config_tab_proyectos"])}</button>
@@ -2919,30 +2935,34 @@ def pagina(idioma):
       <label>{e(t["motor"])}<select id="aj-motor">{op_motor}</select></label>
       <label>{e(t["autonomia"])}<select id="aj-autonomia">{op_autonomia}</select></label>
     </div>
-    <p class="tenue">{e(t["autonomia_ayuda"])}</p>
+    <p class="tenue aj-det">{e(t["autonomia_ayuda"])}</p>
     <label>{e(t["mic_label"])}<select id="aj-mic"><option value="">{e(t["mic_predeterminado"])}</option></select></label>
-    <p class="tenue" id="aj-mic-ayuda">{e(t["mic_ayuda"])}</p>
-    <label class="fila"><input type="checkbox" id="aj-voz"> {e(t["voz_activar"])}</label>
-    <label class="fila"><input type="checkbox" id="aj-voz-habla"> {e(t["voz_hablar"])}</label>
-    <p class="tenue">{e(t["voz_ayuda"])}</p>
-    <label>{e(t["relevo"])}<select id="aj-relevo">{op_relevo}</select></label>
-    <p class="tenue">{e(t["relevo_ayuda"])}</p>
-    <label>{e(t["historial_label"])}<input type="number" id="aj-historial" min="100" max="50000" step="100"></label>
-    <p class="tenue">{e(t["historial_ayuda"])}</p>
+    <p class="tenue aj-det" id="aj-mic-ayuda">{e(t["mic_ayuda"])}</p>
+    <div class="par">
+      <label class="fila"><input type="checkbox" id="aj-voz"> {e(t["voz_activar"])}</label>
+      <label class="fila"><input type="checkbox" id="aj-voz-habla"> {e(t["voz_hablar"])}</label>
+    </div>
+    <p class="tenue aj-det">{e(t["voz_ayuda"])}</p>
+    <div class="par">
+      <label>{e(t["relevo"])}<select id="aj-relevo">{op_relevo}</select></label>
+      <label>{e(t["historial_label"])}<input type="number" id="aj-historial" min="100" max="50000" step="100"></label>
+    </div>
+    <p class="tenue aj-det">{e(t["relevo_ayuda"])}</p>
+    <p class="tenue aj-det">{e(t["historial_ayuda"])}</p>
     <label class="fila"><input type="checkbox" id="aj-sub"> {e(t["subagentes_permitir"])}</label>
     <label>{e(t["subagentes_cuantos"])}<input type="number" id="aj-submax" min="1" max="20" step="1"></label>
     <div class="par">
       <label>{e(t["limite_semana"])}<input type="number" id="aj-semana" min="0" max="100" step="1"></label>
       <label>{e(t["limite_sesion"])}<input type="number" id="aj-sesion" min="0" max="100" step="1"></label>
     </div>
-    <p class="tenue">{e(t["limites_ayuda"])}</p>
-    <p class="tenue">{e(t["codex_nota"])}</p>
+    <p class="tenue aj-det">{e(t["limites_ayuda"])}</p>
+    <p class="tenue aj-det">{e(t["codex_nota"])}</p>
     <label class="fila"><input type="checkbox" id="aj-auto"> {e(t["auto_activar"])}</label>
     <div class="par">
       <label>{e(t["auto_max"])}<input type="number" id="aj-automax" min="1" max="10" step="1"></label>
       <label>{e(t["auto_espera"])}<input type="number" id="aj-autoespera" min="10" max="600" step="1"></label>
     </div>
-    <p class="tenue">{e(t["auto_ayuda"])}</p>
+    <p class="tenue aj-det">{e(t["auto_ayuda"])}</p>
     </div>
     <div role="tabpanel" id="pan-proyectos" aria-labelledby="tab-proyectos" hidden>
       <fieldset>
@@ -2952,20 +2972,20 @@ def pagina(idioma):
         <p class="tenue" id="aj-c-sugerida" hidden>{e(t["carpeta_sugerida"])}</p>
         <label class="fila"><input type="radio" name="aj-cmodo" value="ninguna"> {e(t["carpeta_modo_ninguna"])}</label>
       </fieldset>
-      <p class="tenue">{e(t["carpeta_ayuda"])}</p>
+      <p class="tenue aj-det">{e(t["carpeta_ayuda"])}</p>
       <p class="alerta" id="aj-c-aviso" hidden>{e(t["carpeta_no_existe"])}</p>
     </div>
     <div role="tabpanel" id="pan-tareas" aria-labelledby="tab-tareas" hidden>
       <label>{e(t["tope_revision"])}<input type="number" id="aj-tope" min="0" max="99" step="1"></label>
-      <p class="tenue">{e(t["tope_revision_ayuda"])}</p>
+      <p class="tenue aj-det">{e(t["tope_revision_ayuda"])}</p>
       <fieldset id="aj-cola">
         <legend>{e(t["cola_titulo"])}</legend>
         <label>{e(t["cola_max"])}<input type="number" id="aj-cola-max" min="1" max="5" step="1"></label>
         <div id="aj-cola-lista" data-vacio="{e(t["cola_sin_proyectos"], quote=True)}"></div>
       </fieldset>
-      <p class="tenue">{e(t["cola_ayuda"])}</p>
+      <p class="tenue aj-det">{e(t["cola_ayuda"])}</p>
       <label>{e(t["tablero_label"])}<input type="url" id="aj-tablero" autocomplete="off" spellcheck="false" placeholder="https://"></label>
-      <p class="tenue">{e(t["tablero_ayuda"])}</p>
+      <p class="tenue aj-det">{e(t["tablero_ayuda"])}</p>
     </div>
     <p id="aj-error" role="alert" data-generico="{e(t["error_config"], quote=True)}" data-sinruta="{e(t["carpeta_falta"], quote=True)}" hidden></p>
     <div class="botones">

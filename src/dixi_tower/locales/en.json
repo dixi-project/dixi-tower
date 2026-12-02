@@ -112,6 +112,8 @@
   "ajustes": "Settings",
   "ajustes_titulo": "Settings for {agente}",
   "ajustes_nota": "Limits, subagents and what happens after running in your terminal apply right away. Engine and autonomy apply the next time you turn this agent on.",
+  "ajustes_ver_detalle": "Show details",
+  "ajustes_ocultar_detalle": "Hide details",
   "config_boton": "Settings",
   "config_titulo": "Tower settings",
   "config_nota": "Values every new agent starts with. Existing agents keep their own; change those in their Settings.",
