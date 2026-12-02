@@ -85,7 +85,8 @@ debe("pide gh run view 111 --job 222 --log-failed", "run view 111 --job 222 --lo
 debe("URLs que no son de un job de Actions → 400", all(pr.log_fallo(T + "/wt", u)[0] == 400 for u in
      ("https://ci.ejemplo.com/9", "https://github.com/a/b/actions/runs/1/job/2; rm -rf /", "file:///etc/passwd", "", None)))
 debe("LOG_MAX razonable (≤ 6000)", 1000 <= getattr(pr, "LOG_MAX", 0) <= 6000)
-os.environ["PATH"] = "/usr/bin:/bin"
+os.makedirs(T + "/vacio", exist_ok=True)
+os.environ["PATH"] = T + "/vacio"   # sin gh (en los runners de Ubuntu gh vive en /usr/bin)
 c, r = pr.estado(T + "/wt")
 debe("sin gh → 503 pr_sin_gh", c == 503 and r.get("clave") == "pr_sin_gh")
 sys.exit(1 if f else 0)
