@@ -10,6 +10,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - `panel.log` se rota solo: al arrancar el panel y cada hora, si pasa de 1 MiB su contenido pasa a `panel.log.1` (las copias anteriores se corren hasta `panel.log.3`, y la más vieja se borra) y el archivo se vacía en su sitio, porque launchd y systemd lo tienen abierto en modo añadir. Antes crecía sin límite.
 - Cola de tareas por proyecto (Configuración › Tareas › Seguir con la siguiente tarea, apagada por defecto). En los proyectos marcados, cuando ningún agente queda trabajando porque el último cerró con `[[dixi:terminado]]`, la torre lanza la siguiente tarea `[ ]` con id del tablero, por prioridad y saltando las bloqueadas, las ya lanzadas y las que tienen agente. No contesta preguntas: un agente que pregunta, pide permiso o está bloqueado sigue ocupando su plaza. Frenos: tope de tareas en revisión, límites de uso, espera de 10 min tras un fallo y 20 lanzamientos por proyecto al día; de 1 a 5 agentes a la vez por proyecto. Registro en `cola/registro.log`; `DIXI_TOWER_COLA=0` apaga el hilo.
+- Pestaña **Archivos** junto a la Terminal: árbol del worktree del agente con los ocultos incluidos; doble clic abre un visor (PDF e imágenes solo de lectura) y los archivos de texto se editan y guardan, con color de sintaxis para el código. No sobrescribe si el archivo cambió desde que se abrió y no deja salir de la carpeta del agente.
 
 ### Cambiado
 

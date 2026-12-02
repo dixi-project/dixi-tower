@@ -131,6 +131,16 @@ Besides Claude Code and Codex, you can use any agent that runs in a terminal: an
 
 With your own engine, Dixi Tower gives you everything that does not depend on the engine: its own worktree and branch, live console, keyboard, lifecycle and an approximate state (from changes on its screen). Autonomy, subagents, usage limits and the own guard do not apply: that depends on what your engine offers.
 
+## Files tab
+
+Next to the Terminal tab, on the right, the **Files** tab shows the tree of the agent's folder (its worktree), hidden files included. A click opens or closes a folder, and the arrow keys move through the tree.
+
+- **Double-click** (or Enter) a file to open it in a large viewer. PDFs and images are view-only; binaries and files over 1 MiB do not open.
+- A text file can be **edited and saved** (Save button or Ctrl/⌘+S). Code is colored by language (Python, JavaScript, TypeScript, PHP, shell, Go, Rust, SQL, YAML…). Tab inserts four spaces and Esc closes.
+- If the file changed since you opened it (for example, because the agent edited it), it is not overwritten: the viewer tells you and offers to reload it.
+- Closing with unsaved changes asks for a second click.
+- Only what is inside the agent's folder can be seen: no `..` and no links that point outside.
+
 ## Files and paths in the prompt
 
 To tell the agent which file or folder you mean:

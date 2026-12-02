@@ -131,6 +131,16 @@ Además de Claude Code y Codex, puedes usar cualquier agente que se abra desde l
 
 Con un motor propio, Dixi Tower te da lo que no depende del motor: worktree y rama propios, consola en vivo, teclado, ciclo de vida y estado aproximado (por cambios en su pantalla). No aplican la autonomía, los subagentes, los límites de uso ni la barrera propia: eso depende de lo que tu motor ofrezca.
 
+## Pestaña Archivos
+
+Junto a la pestaña Terminal, a la derecha, la pestaña **Archivos** muestra el árbol de la carpeta del agente (su worktree), con los archivos ocultos incluidos. Un clic abre o cierra una carpeta y con las flechas se recorre el árbol.
+
+- **Doble clic** (o Intro) en un archivo lo abre en un visor amplio. Los PDF y las imágenes solo se ven; los binarios y los de más de 1 MiB no se abren.
+- Un archivo de texto se puede **editar y guardar** (botón Guardar o Ctrl/⌘+S). Si es código, se colorea según su lenguaje (Python, JavaScript, TypeScript, PHP, shell, Go, Rust, SQL, YAML…). Tab inserta cuatro espacios y Esc cierra.
+- Si el archivo cambió desde que lo abriste (por ejemplo, porque el agente lo editó), no se sobrescribe: el visor lo avisa y ofrece recargarlo.
+- Cerrar con cambios sin guardar pide un segundo clic.
+- Solo se puede ver lo que está dentro de la carpeta del agente: ni `..` ni enlaces que apunten fuera.
+
 ## Archivos y rutas en el mensaje
 
 Para que el agente sepa de qué archivo o carpeta le hablas:
