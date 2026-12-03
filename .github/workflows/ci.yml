@@ -89,6 +89,8 @@ jobs:
         run: tests/cambios.sh
       - name: Pestaña PR y CI (estado, checks, comentarios y pasar el fallo al agente)
         run: tests/pr-ci.sh
+      - name: Pestaña Pruebas (correr las pruebas del proyecto desde el panel)
+        run: tests/pruebas-panel.sh
       - name: Historial de la consola configurable (tmux y panel)
         run: tests/historial.sh
       - name: tests/servicio.sh solo corre donde no puede romper nada

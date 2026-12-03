@@ -39,6 +39,7 @@ It runs on the subscription you already have: no API keys, no cloud service, not
 - **Files tab**: the tree of the agent's folder, hidden files included; double-click opens a viewer (PDFs and images) or an editor with syntax colors that never overwrites the agent's changes.
 - **Changes tab**: the commits on the agent's branch and the files it changed against the base, with each diff, without leaving the panel.
 - **PR and CI tab**: the status of the agent's pull request, its checks and comments; on a red check, “Send to agent” sends it the failure log so it can fix it.
+- **Tests tab**: runs the project's tests in the agent's folder with one click (the command is detected) and, if they fail, sends the output to the agent.
 - **Console history you choose**: from 100 to 50,000 lines (2,000 by default), in Settings › Agents for everyone and in each agent's settings, so you can scroll back through long sessions.
 - **Per-project task queue** (off by default): when an agent delivers, the tower launches the next task on the board, with brakes (in-review limit, usage limits, daily maximum).
 - **Local models**: Claude Code or Codex on top of an **Ollama** or **LM Studio** model on your machine, keeping hooks, auto-continue and the queue. Local addresses only.

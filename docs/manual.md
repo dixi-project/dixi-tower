@@ -310,6 +310,15 @@ Below **Changes** is the **PR** tab: the pull request of the agent's branch, rea
 - **Comments**: the latest comments and reviews on the pull request.
 - It refreshes itself every minute while open; **Refresh** does it right away. It only reads: it does not merge, comment or re-run anything. Without `gh` (or `gh auth login`) it says so.
 
+### Tests tab
+
+Below **PR** is the **Tests** tab: it runs the project's tests in the agent's folder, with its branch and uncommitted changes, without opening a terminal.
+
+- The **test command** is detected: `npm test` (if `package.json` has a real `test` script), `make test`, `python3 -m pytest`, `go test ./...`, `cargo test` or `composer test`. You can change it; the panel remembers it for that project.
+- **Run tests** (or **Enter** in the field) starts them in the background; while they run you see the output and **Stop** stops them. There is a 30-minute limit.
+- When they finish it says whether they **passed** or **failed**, how long they took and their output. If they failed, **Send to agent** sends it the last lines so it can find the cause and fix it.
+- It is the same as running the command in the agent's terminal: it only runs when you ask. One run per agent at a time.
+
 ### Auto-continue
 
 Each agent's rules ask it to end **every** turn with a final line: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` or `[[dixi:sigo]]`. With **Auto-continue** on, only `[[dixi:sigo]]` makes the tower, after the wait, paste a "continue" (plus Enter) into the agent's session, in the language you launched it with. The detail card shows the countdown with a **Cancel** button (it applies to that turn) and the list shows a `↻ 30 s` or `auto 2/3` badge.
