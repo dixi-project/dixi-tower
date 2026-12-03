@@ -133,6 +133,8 @@ La razón: las órdenes con «Dixi» escuchan todo el rato mientras el panel est
 
 **Si «Dixi» no responde.** Marca **Configuración › Agentes › Mostrar lo que oye**, cierra la configuración y habla. Bajo el panel verás qué le pasa a la escucha: «micrófono abierto», «oigo sonido», «oigo voz», lo que va entendiendo («oyendo: «…»»), cada frase final («Oí: «…»»), los errores del reconocimiento (por ejemplo `audio-capture` si el micrófono no da audio, `aborted` si otra pestaña lo está usando) y cuántas veces se reinició. Si no aparece ni «oigo sonido», el navegador no recibe audio del micrófono elegido. Ten una sola pestaña del panel abierta: Chrome solo deja escuchar a una. Si pides los ajustes con el diálogo ya abierto, responde «Los ajustes ya están abiertos».
 
+En algunos equipos el reconocimiento en el equipo de Chrome detecta la voz pero no transcribe nada y se queda colgado. El panel lo vigila: si tras oír voz pasan 15 segundos sin señal, abre otra escucha, y si ocurre tres veces seguidas te avisa siempre, aunque no tengas marcada la casilla. En ese caso el fallo es del navegador: reinstala el idioma en `chrome://on-device-speech-recognition` o actualiza Chrome. El micrófono elegido se aplica al cambiarlo; si con él Chrome corta la escucha al instante, el panel sigue sin él.
+
 ![Selector de idioma abierto, abajo en el panel lateral](img/es-language.png)
 
 ![Panel vacío](img/es-empty.jpg)
