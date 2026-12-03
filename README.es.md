@@ -49,6 +49,7 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 - **Proyectos abiertos a la vista**: «Nuevo agente» agrupa primero los proyectos que ya tienen agentes abiertos.
 - **Configuración por pestañas**: Agentes, Proyectos y Tareas; la carpeta de proyectos y el tablero de tareas se cambian sin reiniciar el panel.
 - **Panel en cinco idiomas**: español, inglés, portugués de Brasil, francés y alemán, con selector y una URL por idioma.
+- **Reglas a tu medida**: en Configuración › Agentes añades tus propias reglas para todos los agentes; se suman a las reglas base, que se ven de solo lectura.
 - **Barreras**: un agente nunca integra, despliega, publica en la rama base ni lee secretos. Termina en un pull request (o en commits en su rama si el repo no tiene remoto).
 
 ## Requisitos

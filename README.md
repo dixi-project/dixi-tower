@@ -49,6 +49,7 @@ It runs on the subscription you already have: no API keys, no cloud service, not
 - **Open projects up front**: "New agent" groups the projects that already have open agents first.
 - **Settings in tabs**: Agents, Projects and Tasks; the projects folder and the task board change without restarting the panel.
 - **Panel in five languages**: Spanish, English, Brazilian Portuguese, French and German, with a selector and one URL per language.
+- **Your own rules**: in Settings › Agents you add your own rules for every agent; they're added to the base rules, which you can read but not edit.
 - **Guardrails**: an agent never merges, deploys, pushes to the base branch or reads secrets. It ends in a pull request (or in commits on its branch if the repository has no remote).
 
 ## Requirements

@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.3] — 2026-12-02
+
 ### Añadido
 
 - Pestaña **Pruebas** en el panel lateral: corre las pruebas del proyecto en la carpeta del agente con un comando que se detecta solo (`npm test`, `make test`, `pytest`, `go test`, `cargo test`, `composer test`) y se recuerda por proyecto; en segundo plano, con salida, botón para detenerlas y tope de 30 minutos. Si fallan, «Pasar al agente» le envía la salida.
