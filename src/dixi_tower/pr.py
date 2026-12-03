@@ -1,0 +1,111 @@
+"""Pestaña «PR y CI» del panel: el pull request de la rama del agente, sus checks y comentarios.
+
+  estado(raiz)            → (código, {"pr": {...} | None})
+  log_fallo(raiz, url)    → (código, {"log", "recortado"}): las últimas líneas de un job fallido
+
+Todo se lee con la CLI de GitHub (`gh`) desde el worktree del agente, con la sesión que ya tenga
+la persona. Solo lectura: no integra, no comenta, no relanza nada. Los errores devuelven
+{"clave": <clave del catálogo>} para que el panel los traduzca. Compatible con Python 3.9.
+"""
+import json
+import re
+import shutil
+import subprocess
+
+LOG_MAX = 5000          # caracteres del log que se muestran o se pasan al agente (los últimos)
+CUERPO_MAX = 600        # caracteres de cada comentario
+COMENTARIOS_MAX = 10
+CAMPOS = ("number,title,state,url,isDraft,mergeable,reviewDecision,headRefName,baseRefName,"
+          "statusCheckRollup,comments,reviews")
+JOB = re.compile(r"^https://github\.com/[\w.-]+/[\w.-]+/actions/runs/(\d+)/job/(\d+)$")
+HORA = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ?")
+FALLO = {"FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED", "ERROR"}
+ORDEN = ("fallo", "curso", "ok", "cancelado", "omitido", "neutro")
+
+
+def _gh(raiz, *args, espera=30):
+    if not shutil.which("gh"):
+        return None, "sin_gh"
+    try:
+        r = subprocess.run(["gh", *args], cwd=raiz, capture_output=True, text=True, timeout=espera)
+    except (OSError, subprocess.SubprocessError):
+        return None, "error"
+    if r.returncode != 0:
+        return None, "sin_pr" if "no pull requests found" in r.stderr.lower() else "error"
+    return r.stdout, None
+
+
+def _estado_check(c):
+    if c.get("__typename") == "StatusContext" or "context" in c:
+        s = (c.get("state") or "").upper()
+        return "fallo" if s in FALLO else "curso" if s in ("PENDING", "EXPECTED") else "ok" if s == "SUCCESS" else "neutro"
+    if (c.get("status") or "").upper() != "COMPLETED":
+        return "curso"
+    s = (c.get("conclusion") or "").upper()
+    return {"SUCCESS": "ok", "CANCELLED": "cancelado", "SKIPPED": "omitido", "NEUTRAL": "neutro"}.get(
+        s, "fallo" if s in FALLO else "neutro")
+
+
+def _checks(lista):
+    grupos = {}
+    for c in lista or []:
+        nombre = c.get("name") or c.get("context") or "?"
+        url = c.get("detailsUrl") or c.get("targetUrl") or ""
+        grupos.setdefault(nombre, []).append({"nombre": nombre, "flujo": c.get("workflowName") or "",
+                                              "estado": _estado_check(c), "url": url})
+    salida = []
+    for nombre, varios in grupos.items():
+        mejor = min(varios, key=lambda x: ORDEN.index(x["estado"]))   # fallo antes que en curso, y este antes que ok
+        mejor["log"] = mejor["estado"] == "fallo" and bool(JOB.match(mejor["url"]))
+        salida.append(mejor)
+    return sorted(salida, key=lambda x: (ORDEN.index(x["estado"]), x["nombre"].lower()))
+
+
+def _comentarios(datos):
+    lista = []
+    for c in datos.get("comments") or []:
+        lista.append({"autor": (c.get("author") or {}).get("login") or "?", "cuerpo": (c.get("body") or "")[:CUERPO_MAX],
+                      "fecha": c.get("createdAt") or "", "tipo": "comentario", "veredicto": ""})
+    for r in datos.get("reviews") or []:
+        if not (r.get("body") or "").strip() and r.get("state") == "COMMENTED":
+            continue
+        lista.append({"autor": (r.get("author") or {}).get("login") or "?", "cuerpo": (r.get("body") or "")[:CUERPO_MAX],
+                      "fecha": r.get("submittedAt") or "", "tipo": "revision", "veredicto": r.get("state") or ""})
+    return sorted(lista, key=lambda x: x["fecha"])[-COMENTARIOS_MAX:]
+
+
+def estado(raiz):
+    salida, error = _gh(raiz, "pr", "view", "--json", CAMPOS)
+    if error == "sin_gh":
+        return 503, {"clave": "pr_sin_gh"}
+    if error == "sin_pr":
+        return 200, {"pr": None}
+    if error:
+        return 502, {"clave": "pr_error"}
+    try:
+        d = json.loads(salida)
+    except ValueError:
+        return 502, {"clave": "pr_error"}
+    return 200, {"pr": {
+        "numero": d.get("number"), "titulo": d.get("title") or "", "estado": d.get("state") or "",
+        "borrador": bool(d.get("isDraft")), "url": d.get("url") or "", "conflictos": d.get("mergeable") == "CONFLICTING",
+        "revision": d.get("reviewDecision") or "", "rama": d.get("headRefName") or "", "base": d.get("baseRefName") or "",
+        "checks": _checks(d.get("statusCheckRollup")), "comentarios": _comentarios(d)}}
+
+
+def log_fallo(raiz, url):
+    m = JOB.match(url) if isinstance(url, str) else None
+    if not m:
+        return 400, {"clave": "pr_sin_log"}
+    salida, error = _gh(raiz, "run", "view", m.group(1), "--job", m.group(2), "--log-failed", espera=90)
+    if error == "sin_gh":
+        return 503, {"clave": "pr_sin_gh"}
+    if error:
+        return 502, {"clave": "pr_sin_log"}
+    lineas = [HORA.sub("", l.split("\t", 2)[-1]) for l in salida.splitlines()]
+    texto = "\n".join(lineas).strip("\n")
+    recortado = len(texto) > LOG_MAX
+    if recortado:
+        texto = texto[-LOG_MAX:]
+        texto = texto[texto.find("\n") + 1:] if "\n" in texto else texto
+    return 200, {"log": texto, "recortado": recortado}

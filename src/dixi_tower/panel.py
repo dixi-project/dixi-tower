@@ -32,6 +32,7 @@ from urllib.parse import quote, unquote
 
 import archivos
 import cambios
+import pr
 import auto
 import carpeta as revision
 import config
@@ -988,6 +989,36 @@ ARCHIVOS_MAX = 4 * archivos.MAX_TEXTO
 ACCION_MAX = 65536   # cuerpo de /api/accion: cabe la configuración con unas reglas largas
 
 
+def _worktree_de(datos):
+    """Worktree del agente de una petición de la API, o None."""
+    agente = datos.get("agente")
+    if not isinstance(agente, str) or not NOMBRE_OK.match(agente) or agente not in proyectos_con_estado():
+        return None
+    try:
+        raiz = json.load(open(config.ruta_estado(agente), encoding="utf-8")).get("worktree") or ""
+    except (OSError, ValueError):
+        return None
+    return raiz if raiz and os.path.isdir(raiz) else None
+
+
+def api_pr(datos, idioma):
+    """Pestaña PR y CI: estado del pull request del agente o log de un check fallido, solo lectura."""
+    error = CAT[idioma]["pr_error"]
+    raiz = _worktree_de(datos)
+    if not raiz:
+        return 404, {"mensaje": error}
+    op = datos.get("op")
+    if op == "estado":
+        codigo, res = pr.estado(raiz)
+    elif op == "log":
+        codigo, res = pr.log_fallo(raiz, datos.get("url"))
+    else:
+        return 400, {"mensaje": error}
+    if "clave" in res:
+        res["mensaje"] = CAT[idioma].get(res["clave"]) or error
+    return codigo, res
+
+
 def api_cambios(datos, idioma):
     """Pestaña Cambios: resumen (rama, base, commits y archivos) o diff de un archivo, solo lectura."""
     error = CAT[idioma]["cb_error"]
@@ -1396,6 +1427,22 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 #ar-raiz{overflow-wrap:anywhere;font-size:12px}
 #cambios{position:relative;display:flex;flex-direction:column;width:min(460px,45vw);min-width:280px;height:100vh;overflow:auto;padding:12px 14px;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
 #cb-info{overflow-wrap:anywhere;font-size:12px}
+#pr{position:relative;display:flex;flex-direction:column;width:min(440px,44vw);min-width:280px;height:100vh;overflow:auto;padding:12px 14px;border-left:1px solid var(--borde);background:var(--panel);animation:sh-entra .16s ease-out}
+.pr-enlace{display:block;margin-top:6px;font-weight:600;color:var(--texto);overflow-wrap:anywhere}
+.pr-etiquetas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0;font-size:11.5px}
+.pr-et{padding:1px 7px;border:1px solid var(--borde);border-radius:9px}
+.pr-OPEN{color:#3fb950;border-color:#3fb950}.pr-MERGED{color:#a371f7;border-color:#a371f7}.pr-CLOSED{color:#f85149;border-color:#f85149}
+.pr-rev-APPROVED{color:#3fb950}.pr-rev-CHANGES_REQUESTED,.pr-conf{color:#f85149}
+#pr h4{margin:14px 0 4px;font-size:12px;color:var(--tenue);text-transform:uppercase;letter-spacing:.04em}
+#pr-checks ul{list-style:none;margin:0;padding:0;font-size:12.5px}
+#pr-checks li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--borde)}
+.pr-ch-nombre{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--texto);text-decoration:none}
+a.pr-ch-nombre:hover{text-decoration:underline}
+.pr-ch-ico{width:1.1em;text-align:center;font-weight:700}
+.ch-ok{color:#3fb950}.ch-fallo{color:#f85149}.ch-curso{color:#d29922}.ch-cancelado,.ch-omitido,.ch-neutro{color:var(--tenue)}
+.pr-pasar{font-size:11.5px;padding:2px 8px}
+.pr-com{margin:6px 0 0;padding:6px 8px;background:var(--codigo);border-radius:6px;font-size:12px}
+.pr-com b{margin-right:6px}.pr-com .pr-txt{display:block;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere}
 #cb-commits p{margin:6px 0 0;font-size:12px}
 #cb-commits ul{list-style:none;margin:4px 0 0;padding:0;font-size:12px}
 #cb-commits li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1445,7 +1492,8 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 .sh-pestana{position:fixed;right:0;bottom:16px;z-index:10}
 .ar-pestana{bottom:132px}
 .cb-pestana{bottom:248px}
-#archivos,#cambios{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px);min-width:0;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}}
+.pr-pestana{bottom:364px}
+#archivos,#cambios,#pr{position:fixed;inset:0 0 0 auto;width:calc(100vw - 16px);min-width:0;height:auto;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.35)}}
 """
 
 JS = """
@@ -1562,7 +1610,7 @@ JS = """
       if(p!==sel)return;
       ficha.innerHTML=h;
       var viva=!!(ficha.firstElementChild&&ficha.firstElementChild.dataset.viva==='1');
-      form.hidden=!viva;$('apagado').hidden=viva;shFicha();arFicha();cbFicha();
+      form.hidden=!viva;$('apagado').hidden=viva;shFicha();arFicha();cbFicha();prFicha();
       if(enfocar){enfocar=false;if(!form.hidden&&!$('nuevo').open)txt.focus({preventScroll:true});}
     }).catch(mal);
   }
@@ -2138,6 +2186,7 @@ JS = """
     shAbierto=si;shSec.hidden=!si;pest.hidden=si;
     if(si&&arAbierto)arMostrar(false);
     if(si&&cbAbierto)cbMostrar(false);
+    if(si&&prAbierto)prMostrar(false);
     [bTerm,pest,plegar].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
     if(o.usuario){prefAbierto=si;localStorage.setItem('torre.sh.abierto',si?'1':'0');}
     shModal();
@@ -2453,6 +2502,7 @@ JS = """
     if(si){
       if(shAbierto)shMostrar(false,{usuario:true});
       if(cbAbierto)cbMostrar(false);
+      if(prAbierto)prMostrar(false);
       arRaiz();
       if(o.foco)$('ar-t').focus({preventScroll:true});
     }else if(o.foco)arPest.focus({preventScroll:true});
@@ -2563,6 +2613,7 @@ JS = """
     if(si){
       if(shAbierto)shMostrar(false,{usuario:true});
       if(arAbierto)arMostrar(false);
+      if(prAbierto)prMostrar(false);
       cbCargar();
       if(o.foco)$('cb-t').focus({preventScroll:true});
     }else if(o.foco)cbPest.focus({preventScroll:true});
@@ -2633,6 +2684,102 @@ JS = """
     if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
     ev.preventDefault();cbMostrar(false,{foco:true});
   });
+  // ── PR y CI: el pull request de la rama del agente, sus checks y comentarios (/api/pr, solo
+  // lectura). «Pasar al agente» le manda las últimas líneas del log de un check fallido.
+  var prSec=$('pr'),prPest=$('pr-pestana'),prEst=$('pr-estado'),prT=JSON.parse(prSec.dataset.textos),
+      prAbierto=false,prAg=null;
+  function mensajeFallo(plantilla,check,log){
+    var fijo=String(plantilla).replace('{check}',function(){return check;}),sitio=7000-(fijo.length-5);
+    var l=String(log||'');if(l.length>sitio)l=l.slice(l.length-sitio);
+    return fijo.replace('{log}',function(){return l;});
+  }
+  function prPedir(d){
+    d.agente=prAg||sel;
+    return fetch('/api/pr',{method:'POST',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(d)})
+      .then(function(r){
+        var json=(r.headers.get('Content-Type')||'').indexOf('json')>=0;
+        if(r.status===403&&!json){location.reload();throw 0;}
+        return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw (j&&j.mensaje)||prSec.dataset.error;return j;});
+      });
+  }
+  function prMostrar(si,o){
+    o=o||{};prAbierto=si;prSec.hidden=!si;prPest.hidden=si;
+    [prPest,$('pr-plegar')].forEach(function(x){x.setAttribute('aria-expanded',si?'true':'false');});
+    if(si){
+      if(shAbierto)shMostrar(false,{usuario:true});
+      if(arAbierto)arMostrar(false);
+      if(cbAbierto)cbMostrar(false);
+      prCargar();
+      if(o.foco)$('pr-t').focus({preventScroll:true});
+    }else if(o.foco)prPest.focus({preventScroll:true});
+  }
+  function prFicha(){
+    var f=ficha.firstElementChild,wt=f?(f.dataset.wt||''):'';
+    if(!wt){if(prAbierto)prMostrar(false);return;}
+    if(prAbierto&&prAg!==sel)prCargar();
+  }
+  function prNodo(padre,etiqueta,texto,clase){
+    var n=document.createElement(etiqueta);if(clase)n.className=clase;if(texto!=null)n.textContent=texto;padre.appendChild(n);return n;
+  }
+  var PR_ICONO={ok:'✓',fallo:'✗',curso:'●',cancelado:'⊘',omitido:'–',neutro:'–'};
+  function prCargar(){
+    prAg=sel;prEst.textContent=prSec.dataset.cargando;
+    var cab=$('pr-cab'),chk=$('pr-checks'),com=$('pr-coment');
+    return prPedir({op:'estado'}).then(function(d){
+      cab.textContent='';chk.textContent='';com.textContent='';
+      var p=d.pr;
+      if(!p){prEst.textContent=prT.pr_sin_pr;return;}
+      prEst.textContent='';
+      var a=prNodo(cab,'a','#'+p.numero+' '+p.titulo,'pr-enlace');
+      a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';a.title=prT.pr_abrir;
+      var et=prNodo(cab,'p',null,'pr-etiquetas');
+      prNodo(et,'span',prT['pr_estado_'+p.estado]||p.estado,'pr-et pr-'+p.estado);
+      if(p.borrador)prNodo(et,'span',prT.pr_borrador,'pr-et');
+      if(prT['pr_revision_'+p.revision])prNodo(et,'span',prT['pr_revision_'+p.revision],'pr-et pr-rev-'+p.revision);
+      if(p.conflictos)prNodo(et,'span',prT.pr_conflictos,'pr-et pr-conf');
+      prNodo(et,'span',p.rama+' → '+p.base,'tenue');
+      prNodo(chk,'h4',prT.pr_checks);
+      if(!p.checks.length)prNodo(chk,'p',prT.pr_sin_checks,'tenue');
+      else{
+        var ul=prNodo(chk,'ul');
+        p.checks.forEach(function(c){
+          var li=prNodo(ul,'li');
+          var ico=prNodo(li,'span',PR_ICONO[c.estado]||'–','pr-ch-ico ch-'+c.estado);ico.title=prT['ch_'+c.estado]||c.estado;
+          var n=prNodo(li,c.url?'a':'span',c.nombre,'pr-ch-nombre');
+          if(c.url){n.href=c.url;n.target='_blank';n.rel='noopener noreferrer';}
+          n.title=(c.flujo?c.flujo+' · ':'')+(prT['ch_'+c.estado]||c.estado);
+          if(c.log){var b=prNodo(li,'button',prT.pr_pasar,'b pr-pasar');b.type='button';b.dataset.url=c.url;b.dataset.nombre=c.nombre;}
+        });
+      }
+      prNodo(com,'h4',prT.pr_comentarios);
+      if(!p.comentarios.length)prNodo(com,'p',prT.pr_sin_comentarios,'tenue');
+      p.comentarios.forEach(function(c){
+        var q=prNodo(com,'div',null,'pr-com');
+        prNodo(q,'b',c.autor);
+        if(prT['pr_revision_'+c.veredicto])prNodo(q,'span',prT['pr_revision_'+c.veredicto],'pr-rev-'+c.veredicto);
+        if(c.cuerpo)prNodo(q,'span',c.cuerpo,'pr-txt');
+      });
+    }).catch(function(m){prEst.textContent=typeof m==='string'?m:prSec.dataset.error;});
+  }
+  prPest.addEventListener('click',function(){prMostrar(true,{foco:true});});
+  $('pr-plegar').addEventListener('click',function(){prMostrar(false,{foco:true});});
+  $('pr-actualizar').addEventListener('click',function(){prCargar();});
+  $('pr-checks').addEventListener('click',function(ev){
+    var b=ev.target.closest('.pr-pasar');if(!b)return;
+    var antes=b.textContent;b.disabled=true;b.textContent=prT.pr_pasando;
+    prPedir({op:'log',url:b.dataset.url}).then(function(d){
+      return accion({proyecto:sel,texto:mensajeFallo(prT.pr_mensaje_fallo,b.dataset.nombre,d.log)});
+    }).then(function(){prEst.textContent=prT.pr_enviado;})
+      .catch(function(m){prEst.textContent=typeof m==='string'?m:prT.pr_sin_log;})
+      .then(function(){b.disabled=false;b.textContent=antes;});
+  });
+  prSec.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
+    ev.preventDefault();prMostrar(false,{foco:true});
+  });
+  // Mientras está abierta se refresca cada minuto (los checks cambian solos).
+  setInterval(function(){if(prAbierto&&!document.hidden)prCargar();},60000);
   function viSucio(){return !!viTexto&&!viTexto.readOnly&&viTexto.value!==viOriginal;}
   function viEstado(){viEst.textContent=viTexto?(viTexto.readOnly?visor.dataset.lectura:viSucio()?visor.dataset.singuardar:''):'';}
   function viError(m){viE.textContent=m||'';viE.hidden=!m;}
@@ -3014,6 +3161,7 @@ def pagina(idioma):
     <button type="button" class="sh-pestana" id="sh-pestana" aria-controls="shell" aria-expanded="false" aria-label="{e(t["term_pestana_aria_vacia"], quote=True)}" data-plantilla="{e(t["term_pestana_aria"], quote=True)}" data-vacia="{e(t["term_pestana_aria_vacia"], quote=True)}" data-cola="{e(t["term_pestana_aria_cola"], quote=True)}">{e(t["term_boton"])} <span id="sh-pestana-n" hidden></span></button>
   <button type="button" class="sh-pestana ar-pestana" id="ar-pestana" aria-controls="archivos" aria-expanded="false" aria-label="{e(t["ar_pestana_aria"], quote=True)}">{e(t["ar_boton"])}</button>
   <button type="button" class="sh-pestana cb-pestana" id="cb-pestana" aria-controls="cambios" aria-expanded="false" aria-label="{e(t["cb_pestana_aria"], quote=True)}">{e(t["cb_boton"])}</button>
+  <button type="button" class="sh-pestana pr-pestana" id="pr-pestana" aria-controls="pr" aria-expanded="false" aria-label="{e(t["pr_pestana_aria"], quote=True)}">{e(t["pr_boton"])}</button>
   </div>
   <aside id="archivos" aria-labelledby="ar-t" hidden>
     <header class="sh-cab">
@@ -3038,6 +3186,18 @@ def pagina(idioma):
     <p class="ayuda" id="cb-estado" role="status"></p>
     <ul id="cb-lista" aria-label="{e(t["cb_lista"], quote=True)}"></ul>
     <pre id="cb-diff" hidden></pre>
+  </aside>
+  <aside id="pr" aria-labelledby="pr-t" hidden data-cargando="{e(t["pr_cargando"], quote=True)}" data-error="{e(t["pr_error"], quote=True)}" data-textos="{e(json.dumps({k: v for k, v in t.items() if k.startswith(("pr_", "ch_"))}, ensure_ascii=False), quote=True)}">
+    <header class="sh-cab">
+      <h3 id="pr-t" tabindex="-1">{e(t["pr_titulo"])}</h3>
+      <span class="letra"><button type="button" class="b" id="pr-actualizar">{e(t["pr_actualizar"])}</button>
+      <button type="button" class="b" id="pr-plegar" aria-controls="pr" aria-expanded="true">{e(t["pr_plegar"])}</button></span>
+    </header>
+    <p class="ayuda">{e(t["pr_ayuda"])}</p>
+    <p class="ayuda" id="pr-estado" role="status"></p>
+    <div id="pr-cab"></div>
+    <div id="pr-checks"></div>
+    <div id="pr-coment"></div>
   </aside>
   <aside id="shell" aria-labelledby="sh-t" hidden>
     <div id="sh-sep" role="separator" aria-orientation="vertical" aria-controls="shell" tabindex="0" aria-label="{e(t["term_ancho"], quote=True)}" aria-valuemin="320" aria-valuemax="900" aria-valuenow="480" data-texto="{e(t["term_ancho_valor"], quote=True)}" title="{e(t["term_ancho_ayuda"], quote=True)}"></div>
@@ -3311,6 +3471,8 @@ class Manejador(BaseHTTPRequestHandler):
             return self._archivos()
         if self.path == "/api/cambios":
             return self._cambios()
+        if self.path == "/api/pr":
+            return self._api_json(api_pr)
         if self.path != "/api/accion":
             return self._enviar(404, "404")
         try:
@@ -3367,6 +3529,24 @@ class Manejador(BaseHTTPRequestHandler):
             return self._enviar(400, "400")
         if "clave" in res:
             res["mensaje"] = CAT[idioma].get(res["clave"]) or CAT[idioma]["ar_error"]
+        return self._enviar(codigo, json.dumps(res, ensure_ascii=False), tipo="application/json; charset=utf-8")
+
+    def _api_json(self, funcion):
+        """Petición JSON pequeña ({agente, op, …}) → respuesta JSON de `funcion(datos, idioma)`."""
+        try:
+            largo = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return self._enviar(400, "400")
+        if largo <= 0 or largo > 65536:
+            return self._enviar(413, "413")
+        try:
+            datos = json.loads(self.rfile.read(largo).decode("utf-8"))
+            if not isinstance(datos, dict):
+                raise ValueError
+        except Exception:
+            return self._enviar(400, "400")
+        h = self.headers.get("X-Idioma")
+        codigo, res = funcion(datos, h if h in IDIOMAS else IDIOMAS[0])
         return self._enviar(codigo, json.dumps(res, ensure_ascii=False), tipo="application/json; charset=utf-8")
 
     def _cambios(self):

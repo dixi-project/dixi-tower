@@ -87,6 +87,8 @@ jobs:
         run: tests/archivos.sh
       - name: Pestaña Cambios (commits y diff del agente frente a la base)
         run: tests/cambios.sh
+      - name: Pestaña PR y CI (estado, checks, comentarios y pasar el fallo al agente)
+        run: tests/pr-ci.sh
       - name: Historial de la consola configurable (tmux y panel)
         run: tests/historial.sh
       - name: tests/servicio.sh solo corre donde no puede romper nada

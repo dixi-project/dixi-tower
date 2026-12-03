@@ -1,0 +1,28 @@
+{
+  "number": 77,
+  "title": "Saludo con nombre",
+  "state": "OPEN",
+  "url": "https://github.com/ejemplo/mi-app/pull/77",
+  "isDraft": false,
+  "mergeable": "CONFLICTING",
+  "reviewDecision": "CHANGES_REQUESTED",
+  "headRefName": "agente/mejorar-saludo",
+  "baseRefName": "main",
+  "statusCheckRollup": [
+    {"__typename": "CheckRun", "name": "Pruebas (ubuntu)", "workflowName": "CI", "status": "COMPLETED", "conclusion": "FAILURE",
+     "startedAt": "2026-12-01T10:00:00Z", "detailsUrl": "https://github.com/ejemplo/mi-app/actions/runs/111/job/222"},
+    {"__typename": "CheckRun", "name": "Pruebas (ubuntu)", "workflowName": "CI", "status": "COMPLETED", "conclusion": "CANCELLED",
+     "startedAt": "2026-12-01T09:00:00Z", "detailsUrl": "https://github.com/ejemplo/mi-app/actions/runs/110/job/220"},
+    {"__typename": "CheckRun", "name": "Lint", "workflowName": "CI", "status": "COMPLETED", "conclusion": "SUCCESS",
+     "startedAt": "2026-12-01T10:00:00Z", "detailsUrl": "https://github.com/ejemplo/mi-app/actions/runs/111/job/223"},
+    {"__typename": "CheckRun", "name": "Despliegue", "workflowName": "CD", "status": "IN_PROGRESS", "conclusion": "",
+     "startedAt": "2026-12-01T10:05:00Z", "detailsUrl": "https://github.com/ejemplo/mi-app/actions/runs/112/job/224"},
+    {"__typename": "StatusContext", "context": "ci/externo", "state": "ERROR", "targetUrl": "https://ci.ejemplo.com/9"}
+  ],
+  "comments": [
+    {"author": {"login": "ana"}, "body": "¿Puedes añadir una prueba?", "createdAt": "2026-12-01T11:00:00Z"}
+  ],
+  "reviews": [
+    {"author": {"login": "luis"}, "body": "Falta manejar <nombre> vacío", "state": "CHANGES_REQUESTED", "submittedAt": "2026-12-01T12:00:00Z"}
+  ]
+}

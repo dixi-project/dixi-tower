@@ -300,6 +300,16 @@ Below **Files** is the **Changes** tab: what the agent changed against the base 
 - Clicking a file shows its **diff** in colour. Binary files have no text diff and very large ones are truncated.
 - **Refresh** reads the changes again. It only reads inside the agent's folder. Terminal, Files and Changes take turns: opening one collapses the others.
 
+### PR and CI tab
+
+Below **Changes** is the **PR** tab: the pull request of the agent's branch, read with the GitHub CLI (`gh`) and your session.
+
+- At the top, its number and title (a click opens it on GitHub), its status (**Open**, **Merged**, **Closed**, **Draft**), the review (**Approved**, **Changes requested**, **Review required**) and whether it **has conflicts** with the base.
+- **Checks**: each CI check with its result (✓ passed, ✗ failed, ● running). If the same check ran several times, the worst result counts. Clicking the name opens its page.
+- On a red GitHub Actions check, **Send to agent** reads the last lines of the failure log and sends them to the agent, asking it to find the cause, fix it and push its branch again.
+- **Comments**: the latest comments and reviews on the pull request.
+- It refreshes itself every minute while open; **Refresh** does it right away. It only reads: it does not merge, comment or re-run anything. Without `gh` (or `gh auth login`) it says so.
+
 ### Auto-continue
 
 Each agent's rules ask it to end **every** turn with a final line: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` or `[[dixi:sigo]]`. With **Auto-continue** on, only `[[dixi:sigo]]` makes the tower, after the wait, paste a "continue" (plus Enter) into the agent's session, in the language you launched it with. The detail card shows the countdown with a **Cancel** button (it applies to that turn) and the list shows a `↻ 30 s` or `auto 2/3` badge.
