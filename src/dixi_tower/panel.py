@@ -3193,8 +3193,12 @@ JS = """
   // ── Voz: escucha. Solo reconocimiento en el equipo (processLocally): nunca se envía audio a la nube.
   var vozEl=$('voz-estado'),vozT=JSON.parse(vozEl.dataset.textos),
       vozFrases=prepararFrases(Object.assign(JSON.parse(vozEl.dataset.frases),{siguiente:vozT.n_siguiente||'',anterior:vozT.n_anterior||''})),
-      vozRec=null,vozFlujo=null,vozActiva=false,vozPausa=0,vozHablando=false,vozDespierto=0,vozPendiente=null,vozPendienteHasta=0,vozDesde=0,vozFrase=null;
+      vozRec=null,vozFlujo=null,vozActiva=false,vozPausa=0,vozHablando=false,vozDespierto=0,vozPendiente=null,vozPendienteHasta=0,vozDesde=0,vozFrase=null,vozReinicios=0,vozUltErr='';
   function vozMostrar(t){vozEl.textContent=t||'';vozEl.hidden=!t;}
+  // Con «Mostrar lo que oye», qué le pasa al reconocimiento: micrófono, sonido, voz, texto
+  // provisional, errores y reinicios. Así se ve por qué una orden no llega.
+  function vozDiag(t){if(localStorage.getItem('torre.voz.ver')==='1')vozMostrar(vozT.escuchando+' · '+t);}
+  function vozReinicio(){return vozT.d_reinicio.replace('{n}',vozReinicios)+(vozUltErr?' · '+vozUltErr:'');}
   function vozSoltarMic(){if(vozFlujo){vozFlujo.getTracks().forEach(function(x){x.stop();});vozFlujo=null;}}
   function vozDetener(){var r=vozRec;vozRec=null;if(r){try{r.abort();}catch(e){}}vozSoltarMic();}
   function vozArrancar(){
@@ -3202,20 +3206,28 @@ JS = """
     abrirMic().then(function(s){
       if(!vozActiva||vozPausa||vozHablando||vozRec){if(s)s.getTracks().forEach(function(x){x.stop();});return;}
       vozFlujo=s;var r=new Rec();vozRec=r;vozDesde=Date.now();
-      r.lang=idiomaVoz();r.continuous=true;r.interimResults=false;r.processLocally=true;
-      r.onresult=function(ev){var res=ev.results[ev.results.length-1];if(res&&res.isFinal)vozOir(res[0].transcript);};
+      r.lang=idiomaVoz();r.continuous=true;r.interimResults=localStorage.getItem('torre.voz.ver')==='1';r.processLocally=true;
+      r.onresult=function(ev){
+        var res=ev.results[ev.results.length-1];if(!res)return;
+        if(res.isFinal)vozOir(res[0].transcript);
+        else vozDiag(vozT.d_provisional.replace('{texto}',function(){return String(res[0].transcript).trim();}));
+      };
+      r.onaudiostart=function(){vozUltErr='';vozDiag(vozT.d_audio);};
+      r.onsoundstart=function(){vozDiag(vozT.d_sonido);};
+      r.onspeechstart=function(){vozDiag(vozT.d_habla);};
       r.onerror=function(ev){
-        if(['not-allowed','service-not-allowed','language-not-supported'].indexOf(ev.error)>=0){vozActiva=false;vozMostrar(vozT.no_local);}
+        vozUltErr=vozT.d_error.replace('{error}',function(){return ev.error||'?';});vozDiag(vozUltErr);
+        if(['not-allowed','service-not-allowed','language-not-supported'].indexOf(ev.error)>=0){vozActiva=false;vozMostrar(vozT.no_local+(localStorage.getItem('torre.voz.ver')==='1'?' · '+vozUltErr:''));}
       };
       r.onend=function(){
         if(vozRec!==r)return;
-        vozRec=null;vozSoltarMic();
+        vozRec=null;vozSoltarMic();vozReinicios++;vozDiag(vozT.d_reinicio.replace('{n}',vozReinicios)+(vozUltErr?' · '+vozUltErr:''));
         // Una sesión que se corta enseguida (sin micrófono, sin audio) no se reintenta en bucle.
         setTimeout(vozArrancar,Date.now()-vozDesde<1500?5000:300);
       };
       var p=s&&s.getAudioTracks()[0];
       try{if(p){try{r.start(p);}catch(e){r.start();}}else r.start();}catch(e){vozRec=null;vozSoltarMic();}
-      if(!(vozDespierto>Date.now()))vozMostrar(vozT.escuchando);
+      if(!(vozDespierto>Date.now())){vozMostrar(vozT.escuchando);if(vozReinicios)vozDiag(vozReinicio());}
     });
   }
   function pausarEscucha(){vozPausa++;vozDetener();}
@@ -3248,7 +3260,10 @@ JS = """
   }
   function vozHacer(r,nombres){
     var a=r.accion;
-    if(a==='ajustes'){vozDecir(vozT.ok_ajustes);abrirAjustes(null);}
+    if(a==='ajustes'){
+      // Con el diálogo ya abierto (p. ej. al marcar «Mostrar lo que oye») lo dice en vez de callar.
+      if(aj.open)vozDecir(vozT.ajustes_abiertos);else{vozDecir(vozT.ok_ajustes);abrirAjustes(null);}
+    }
     else if(a==='nuevo'){vozDecir(vozT.ok_nuevo);$('abrir-nuevo').click();}
     else if(a==='agente'){
       if(r.paso){

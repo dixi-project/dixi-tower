@@ -131,6 +131,8 @@ Abre **http://localhost:4310/**. Se abre en el idioma de tu navegador; cámbialo
 
 La razón: las órdenes con «Dixi» escuchan todo el rato mientras el panel está abierto, así que el panel **solo acepta reconocimiento de voz dentro de tu equipo** y nunca envía ese audio a la nube. Chrome es el único que permite pedir y comprobar que el reconocimiento sea local (descarga el idioma la primera vez). Safari tiene reconocimiento de voz, pero no deja garantizar que no salga del equipo, así que ahí el panel no activa la escucha y lo avisa.
 
+**Si «Dixi» no responde.** Marca **Configuración › Agentes › Mostrar lo que oye**, cierra la configuración y habla. Bajo el panel verás qué le pasa a la escucha: «micrófono abierto», «oigo sonido», «oigo voz», lo que va entendiendo («oyendo: «…»»), cada frase final («Oí: «…»»), los errores del reconocimiento (por ejemplo `audio-capture` si el micrófono no da audio, `aborted` si otra pestaña lo está usando) y cuántas veces se reinició. Si no aparece ni «oigo sonido», el navegador no recibe audio del micrófono elegido. Ten una sola pestaña del panel abierta: Chrome solo deja escuchar a una. Si pides los ajustes con el diálogo ya abierto, responde «Los ajustes ya están abiertos».
+
 ![Selector de idioma abierto, abajo en el panel lateral](img/es-language.png)
 
 ![Panel vacío](img/es-empty.jpg)

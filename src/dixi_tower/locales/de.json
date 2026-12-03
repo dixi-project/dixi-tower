@@ -436,5 +436,12 @@
   "ta_marca_ ": "Offen",
   "ta_marca_~": "In Arbeit",
   "ta_marca_r": "In Prüfung",
-  "ta_marca_x": "Erledigt"
+  "ta_marca_x": "Erledigt",
+  "voz_d_audio": "Mikrofon offen",
+  "voz_d_sonido": "Ton erkannt",
+  "voz_d_habla": "Sprache erkannt",
+  "voz_d_provisional": "höre: „{texto}“",
+  "voz_d_error": "Erkennungsfehler: {error}",
+  "voz_d_reinicio": "Zuhören {n}-mal neu gestartet",
+  "voz_ajustes_abiertos": "Die Einstellungen sind schon offen"
 }

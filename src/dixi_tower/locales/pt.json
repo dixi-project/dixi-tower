@@ -436,5 +436,12 @@
   "ta_marca_ ": "Pendente",
   "ta_marca_~": "Em curso",
   "ta_marca_r": "Em revisão",
-  "ta_marca_x": "Concluída"
+  "ta_marca_x": "Concluída",
+  "voz_d_audio": "microfone aberto",
+  "voz_d_sonido": "som detectado",
+  "voz_d_habla": "voz detectada",
+  "voz_d_provisional": "ouvindo: «{texto}»",
+  "voz_d_error": "erro do reconhecimento: {error}",
+  "voz_d_reinicio": "a escuta reiniciou {n} vezes",
+  "voz_ajustes_abiertos": "Os ajustes já estão abertos"
 }

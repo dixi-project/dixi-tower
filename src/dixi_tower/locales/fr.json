@@ -436,5 +436,12 @@
   "ta_marca_ ": "À faire",
   "ta_marca_~": "En cours",
   "ta_marca_r": "En revue",
-  "ta_marca_x": "Terminée"
+  "ta_marca_x": "Terminée",
+  "voz_d_audio": "micro ouvert",
+  "voz_d_sonido": "son détecté",
+  "voz_d_habla": "voix détectée",
+  "voz_d_provisional": "j'entends : « {texto} »",
+  "voz_d_error": "erreur de reconnaissance : {error}",
+  "voz_d_reinicio": "l'écoute a redémarré {n} fois",
+  "voz_ajustes_abiertos": "Les réglages sont déjà ouverts"
 }

@@ -131,6 +131,8 @@ Open **http://localhost:4310/**. It opens in your browser's language; switch wit
 
 The reason: “Dixi” commands listen the whole time the panel is open, so the panel **only accepts on-device speech recognition** and never sends that audio to the cloud. Chrome is the only one that lets a page ask for, and check, local recognition (it downloads the language the first time). Safari has speech recognition but cannot guarantee it stays on the device, so there the panel does not turn listening on and says so.
 
+**If “Dixi” doesn't respond.** Tick **Settings › Agents › Show what it hears**, close the settings and speak. Below the panel you'll see what's happening to listening: “microphone open”, “hearing sound”, “hearing speech”, what it's making out (“hearing: “…””), each final phrase (“I heard: “…””), recognition errors (for example `audio-capture` if the microphone gives no audio, `aborted` if another tab is using it) and how many times it restarted. If not even “hearing sound” appears, the browser isn't getting audio from the chosen microphone. Keep only one panel tab open: Chrome lets only one listen. If you ask for settings while the dialog is already open, it answers “Settings are already open”.
+
 ![Language selector open at the bottom of the side panel](img/en-language.png)
 
 ![Empty panel](img/en-empty.jpg)
