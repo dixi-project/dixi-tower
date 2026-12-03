@@ -1502,7 +1502,8 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 #ta-criterios li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--borde)}
 #ta-criterios li input{margin:2px 0 0;flex:none}
 #ta-criterios li.ta-hecho span{color:var(--tenue)}
-#ta-criterios ol{margin:0;padding-left:18px;font-size:12.5px}
+#ta-criterios ol{margin:0;padding-left:20px;font-size:12.5px;list-style:decimal}
+#ta-criterios ol li{display:list-item;border:0;padding:2px 0}
 .ta-md{margin:8px 0 0;padding:10px 12px;background:#0d1117;color:#d7dce4;border-radius:8px;overflow:auto;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
 #ta-extra details{margin-top:12px;font-size:12.5px}
 .ta-botones{margin-top:12px}
