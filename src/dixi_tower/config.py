@@ -360,6 +360,39 @@ def ruta_reglas_propias():
     return os.path.join(HOME_AG, "reglas.md")
 
 
+MAX_REGLAS = 20000
+
+
+def leer_reglas_propias():
+    """Texto de las reglas propias de la instalación, o "" si no hay."""
+    try:
+        with open(ruta_reglas_propias(), encoding="utf-8") as fh:
+            return fh.read()
+    except OSError:
+        return ""
+
+
+def guardar_reglas_propias(texto):
+    """Guarda las reglas propias (Configuración › Reglas). Vacías → se borra el archivo.
+    Aplican a los agentes que arranquen o se reanuden después."""
+    if not isinstance(texto, str):
+        raise ValueError("p_config_invalida")
+    if len(texto) > MAX_REGLAS:
+        raise ValueError("p_reglas_largas")
+    ruta = ruta_reglas_propias()
+    if not texto.strip():
+        try:
+            os.remove(ruta)
+        except FileNotFoundError:
+            pass
+        return
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    tmp = ruta + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(texto.rstrip() + "\n")
+    os.replace(tmp, ruta)
+
+
 def uso(agente):
     """Último uso de la cuenta que reportó la sesión del agente (puede no existir)."""
     return _leer(os.path.join(HOME_AG, "uso", f"{agente}.json"))

@@ -68,6 +68,7 @@
   "p_proyecto_invalido": "Ungültiges Projekt.",
   "p_carpeta_invalida": "Der Ordner ist ungültig: Nimm den absoluten Pfad eines vorhandenen Ordners oder lass das Feld leer.",
   "p_tablero_invalido": "Die Adresse des Boards ist ungültig: Sie muss mit http:// oder https:// beginnen und darf keine Leerzeichen enthalten.",
+  "p_reglas_largas": "Die Regeln sind zu lang (höchstens 20.000 Zeichen).",
   "p_ruta_invalida": "Der Pfad ist ungültig: Nimm den absoluten Pfad eines vorhandenen Ordners.",
   "p_ruta_en_datos": "Dieser Pfad liegt im Datenordner von Dixi Tower.",
   "p_ruta_sin_git": "Dieser Ordner ist kein Git-Repository. Bestätige, dass Dixi Tower darin Git initialisieren soll, um den Agenten zu starten.",
