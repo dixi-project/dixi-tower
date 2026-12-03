@@ -445,5 +445,5 @@
   "voz_d_reinicio": "listening restarted {n} times",
   "voz_ajustes_abiertos": "Settings are already open",
   "voz_d_colgada": "listening got stuck: it heard speech and transcribed nothing; starting again",
-  "voz_sin_texto": "This browser hears your voice, but its on-device recognition transcribes nothing. Reinstall the language at chrome://on-device-speech-recognition or update the browser."
+  "voz_sin_texto": "This browser hears your voice, but its on-device recognition transcribes nothing. In chrome://settings/accessibility, under Live Caption, remove the language and add it again so it downloads again, or update the browser."
 }

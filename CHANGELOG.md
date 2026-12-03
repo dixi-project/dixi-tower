@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Corregido
+
+- El aviso de que Chrome oye pero no transcribe mandaba a una página de Chrome que no existe. Ahora lleva a `chrome://settings/accessibility` (Subtítulos automáticos), donde se quita y se vuelve a añadir el idioma.
+
 ## [0.5.4] — 2026-12-03
 
 ### Añadido

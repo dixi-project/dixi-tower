@@ -445,5 +445,5 @@
   "voz_d_reinicio": "Zuhören {n}-mal neu gestartet",
   "voz_ajustes_abiertos": "Die Einstellungen sind schon offen",
   "voz_d_colgada": "Zuhören hing: Sprache erkannt, nichts transkribiert; starte neu",
-  "voz_sin_texto": "Dieser Browser hört deine Stimme, aber seine Erkennung auf dem Gerät transkribiert nichts. Installiere die Sprache unter chrome://on-device-speech-recognition neu oder aktualisiere den Browser."
+  "voz_sin_texto": "Dieser Browser hört deine Stimme, aber seine Erkennung auf dem Gerät transkribiert nichts. Entferne unter chrome://settings/accessibility bei „Automatische Untertitel“ die Sprache und füge sie wieder hinzu, damit sie neu heruntergeladen wird, oder aktualisiere den Browser."
 }

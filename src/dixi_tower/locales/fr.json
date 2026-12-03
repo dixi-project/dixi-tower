@@ -445,5 +445,5 @@
   "voz_d_reinicio": "l'écoute a redémarré {n} fois",
   "voz_ajustes_abiertos": "Les réglages sont déjà ouverts",
   "voz_d_colgada": "l'écoute s'est bloquée : voix entendue, rien de transcrit ; je recommence",
-  "voz_sin_texto": "Ce navigateur entend votre voix, mais sa reconnaissance sur l'appareil ne transcrit rien. Réinstallez la langue dans chrome://on-device-speech-recognition ou mettez à jour le navigateur."
+  "voz_sin_texto": "Ce navigateur entend votre voix, mais sa reconnaissance sur l'appareil ne transcrit rien. Dans chrome://settings/accessibility, sous Sous-titres instantanés, supprimez la langue puis ajoutez-la à nouveau pour la retélécharger, ou mettez à jour le navigateur."
 }
