@@ -81,6 +81,8 @@ jobs:
         run: tests/voz-ver.sh
       - name: Voz — las casillas se aplican al marcarlas
         run: tests/voz-inmediata.sh
+      - name: Voz — diagnóstico de la escucha con «Mostrar lo que oye»
+        run: tests/voz-diagnostico.sh
       - name: Modelos locales (Ollama y LM Studio con Claude Code o Codex)
         run: tests/modelos-locales.sh
       - name: Pestaña Archivos (árbol, visor y editor del worktree)
