@@ -10,8 +10,13 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - «Mostrar lo que oye» enseña también qué le pasa a la escucha de «Dixi»: micrófono abierto, sonido y voz detectados, el texto provisional mientras hablas, los errores del reconocimiento y los reinicios. Sirve para saber por qué una orden no llega sin abrir la consola del navegador.
 
+### Corregido
+
+- La escucha de «Dixi» ya no se queda muda para siempre cuando el reconocimiento en el equipo de Chrome detecta voz pero no transcribe ni termina (visto en Chrome 158 en macOS): tras 15 s sin señal abre otra escucha y, tras tres seguidas, avisa de que el navegador oye pero no transcribe. Si la pista del micrófono elegido hace que Chrome aborte al instante, sigue sin ella.
+
 ### Cambiado
 
+- El micrófono de Configuración se aplica al elegirlo, sin pulsar Guardar.
 - «Dixi, abre los ajustes» con el diálogo de ajustes ya abierto responde «Los ajustes ya están abiertos» en vez de no hacer nada.
 
 ## [0.5.3] — 2026-12-02

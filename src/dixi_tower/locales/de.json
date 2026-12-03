@@ -443,5 +443,7 @@
   "voz_d_provisional": "höre: „{texto}“",
   "voz_d_error": "Erkennungsfehler: {error}",
   "voz_d_reinicio": "Zuhören {n}-mal neu gestartet",
-  "voz_ajustes_abiertos": "Die Einstellungen sind schon offen"
+  "voz_ajustes_abiertos": "Die Einstellungen sind schon offen",
+  "voz_d_colgada": "Zuhören hing: Sprache erkannt, nichts transkribiert; starte neu",
+  "voz_sin_texto": "Dieser Browser hört deine Stimme, aber seine Erkennung auf dem Gerät transkribiert nichts. Installiere die Sprache unter chrome://on-device-speech-recognition neu oder aktualisiere den Browser."
 }

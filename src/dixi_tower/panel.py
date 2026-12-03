@@ -2126,6 +2126,10 @@ JS = """
   $('aj-voz').addEventListener('change',function(){var si=this.checked;localStorage.setItem('torre.voz',si?'1':'0');if(si)activarEscucha();else desactivarEscucha();});
   $('aj-voz-habla').addEventListener('change',function(){localStorage.setItem('torre.voz.habla',this.checked?'1':'0');});
   // «Mostrar lo que oye» se aplica al momento, sin esperar a Guardar.
+  $('aj-mic').addEventListener('change',function(){
+    if(this.value)localStorage.setItem('torre.mic',this.value);else localStorage.removeItem('torre.mic');
+    vozSinPista=false;if(vozRec){vozDetener();setTimeout(vozArrancar,300);}
+  });
   $('aj-voz-ver').addEventListener('change',function(){localStorage.setItem('torre.voz.ver',this.checked?'1':'0');if(!this.checked)window.vozVisto='';});
   $('form-ajustes').addEventListener('submit',function(ev){
     ev.preventDefault();ajE.hidden=true;
@@ -3194,6 +3198,11 @@ JS = """
   var vozEl=$('voz-estado'),vozT=JSON.parse(vozEl.dataset.textos),
       vozFrases=prepararFrases(Object.assign(JSON.parse(vozEl.dataset.frases),{siguiente:vozT.n_siguiente||'',anterior:vozT.n_anterior||''})),
       vozRec=null,vozFlujo=null,vozActiva=false,vozPausa=0,vozHablando=false,vozDespierto=0,vozPendiente=null,vozPendienteHasta=0,vozDesde=0,vozFrase=null,vozReinicios=0,vozUltErr='';
+  // Vigilante: el reconocimiento en el equipo de Chrome puede detectar voz y no devolver texto ni
+  // terminar nunca (ni con abort). Tras VOZ_COLGADA ms sin eventos con voz detectada, la sesión se da
+  // por colgada y se abre otra; tras VOZ_COLGADAS seguidas se avisa siempre. Si la pista del micrófono
+  // elegido hace que Chrome aborte al instante, las siguientes sesiones arrancan sin pista.
+  var VOZ_COLGADA=15000,VOZ_COLGADAS=3,vozColgadas=0,vozSinPista=false;
   function vozMostrar(t){vozEl.textContent=t||'';vozEl.hidden=!t;}
   // Con «Mostrar lo que oye», qué le pasa al reconocimiento: micrófono, sonido, voz, texto
   // provisional, errores y reinicios. Así se ve por qué una orden no llega.
@@ -3203,31 +3212,48 @@ JS = """
   function vozDetener(){var r=vozRec;vozRec=null;if(r){try{r.abort();}catch(e){}}vozSoltarMic();}
   function vozArrancar(){
     if(!vozActiva||vozPausa||vozHablando||vozRec||!Rec)return;
-    abrirMic().then(function(s){
+    (vozSinPista?{then:function(f){f(null);}}:abrirMic()).then(function(s){
       if(!vozActiva||vozPausa||vozHablando||vozRec){if(s)s.getTracks().forEach(function(x){x.stop();});return;}
       vozFlujo=s;var r=new Rec();vozRec=r;vozDesde=Date.now();
+      var vivo=Date.now(),conVoz=false,muerta=false,oyoAudio=false,conPista=false,error='';
       r.lang=idiomaVoz();r.continuous=true;r.interimResults=localStorage.getItem('torre.voz.ver')==='1';r.processLocally=true;
       r.onresult=function(ev){
+        if(muerta)return;vivo=Date.now();
         var res=ev.results[ev.results.length-1];if(!res)return;
+        vozColgadas=0;
         if(res.isFinal)vozOir(res[0].transcript);
         else vozDiag(vozT.d_provisional.replace('{texto}',function(){return String(res[0].transcript).trim();}));
       };
-      r.onaudiostart=function(){vozUltErr='';vozDiag(vozT.d_audio);};
-      r.onsoundstart=function(){vozDiag(vozT.d_sonido);};
-      r.onspeechstart=function(){vozDiag(vozT.d_habla);};
+      r.onaudiostart=function(){if(muerta)return;vivo=Date.now();oyoAudio=true;vozUltErr='';vozDiag(vozT.d_audio);};
+      r.onsoundstart=function(){if(muerta)return;vivo=Date.now();vozDiag(vozT.d_sonido);};
+      r.onspeechstart=function(){if(muerta)return;vivo=Date.now();conVoz=true;vozDiag(vozT.d_habla);};
+      r.onspeechend=function(){if(!muerta)vivo=Date.now();};
       r.onerror=function(ev){
+        if(muerta)return;error=ev.error||'';
         vozUltErr=vozT.d_error.replace('{error}',function(){return ev.error||'?';});vozDiag(vozUltErr);
         if(['not-allowed','service-not-allowed','language-not-supported'].indexOf(ev.error)>=0){vozActiva=false;vozMostrar(vozT.no_local+(localStorage.getItem('torre.voz.ver')==='1'?' · '+vozUltErr:''));}
       };
       r.onend=function(){
-        if(vozRec!==r)return;
+        if(vozRec!==r||muerta)return;
+        clearInterval(vig);
+        if(conPista&&!oyoAudio&&error==='aborted')vozSinPista=true;
         vozRec=null;vozSoltarMic();vozReinicios++;vozDiag(vozT.d_reinicio.replace('{n}',vozReinicios)+(vozUltErr?' · '+vozUltErr:''));
         // Una sesión que se corta enseguida (sin micrófono, sin audio) no se reintenta en bucle.
         setTimeout(vozArrancar,Date.now()-vozDesde<1500?5000:300);
       };
+      var vig=setInterval(function(){
+        if(vozRec!==r||muerta){clearInterval(vig);return;}
+        if(!conVoz||Date.now()-vivo<=VOZ_COLGADA)return;
+        clearInterval(vig);muerta=true;vozColgadas++;
+        try{r.abort();}catch(e){}
+        vozRec=null;vozSoltarMic();
+        if(vozColgadas>=VOZ_COLGADAS)vozMostrar(vozT.sin_texto);else vozDiag(vozT.d_colgada);
+        setTimeout(vozArrancar,300);
+      },1000);
       var p=s&&s.getAudioTracks()[0];
-      try{if(p){try{r.start(p);}catch(e){r.start();}}else r.start();}catch(e){vozRec=null;vozSoltarMic();}
-      if(!(vozDespierto>Date.now())){vozMostrar(vozT.escuchando);if(vozReinicios)vozDiag(vozReinicio());}
+      try{if(p){conPista=true;try{r.start(p);}catch(e){conPista=false;r.start();}}else r.start();}catch(e){vozRec=null;vozSoltarMic();}
+      if(vozColgadas>=VOZ_COLGADAS)vozMostrar(vozT.sin_texto);
+      else if(!(vozDespierto>Date.now())){vozMostrar(vozT.escuchando);if(vozColgadas)vozDiag(vozT.d_colgada);else if(vozReinicios)vozDiag(vozReinicio());}
     });
   }
   function pausarEscucha(){vozPausa++;vozDetener();}
