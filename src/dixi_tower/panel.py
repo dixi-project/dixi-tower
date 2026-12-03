@@ -3217,7 +3217,7 @@ JS = """
       r.onspeechstart=function(){vozDiag(vozT.d_habla);};
       r.onerror=function(ev){
         vozUltErr=vozT.d_error.replace('{error}',function(){return ev.error||'?';});vozDiag(vozUltErr);
-        if(['not-allowed','service-not-allowed','language-not-supported'].indexOf(ev.error)>=0){vozActiva=false;vozMostrar(vozT.no_local);}
+        if(['not-allowed','service-not-allowed','language-not-supported'].indexOf(ev.error)>=0){vozActiva=false;vozMostrar(vozT.no_local+(localStorage.getItem('torre.voz.ver')==='1'?' · '+vozUltErr:''));}
       };
       r.onend=function(){
         if(vozRec!==r)return;
