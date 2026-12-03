@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.4] — 2026-12-03
+
 ### Añadido
 
 - «Mostrar lo que oye» enseña también qué le pasa a la escucha de «Dixi»: micrófono abierto, sonido y voz detectados, el texto provisional mientras hablas, los errores del reconocimiento y los reinicios. Sirve para saber por qué una orden no llega sin abrir la consola del navegador.
