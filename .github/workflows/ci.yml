@@ -109,6 +109,8 @@ jobs:
         run: tests/panel-idiomas.sh
       - name: Autorrevisión del panel (ruta de salud, registro y vigilante)
         run: tests/salud.sh
+      - name: Script de instalación para Windows (estructura y sintaxis)
+        run: tests/instalar-windows.sh
       - name: Aviso de conexión del panel (un fallo suelto no alarma)
         run: tests/aviso-conexion.sh
       - name: Construir el paquete
