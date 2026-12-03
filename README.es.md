@@ -40,6 +40,7 @@ Funciona con la suscripción que ya tienes: sin llaves de API, sin servicio en l
 - **Pestaña Cambios**: los commits de la rama del agente y los archivos que cambió frente a la base, con el diff de cada uno, sin salir del panel.
 - **Pestaña PR y CI**: el estado del pull request del agente, sus checks y comentarios; en un check rojo, «Pasar al agente» le envía el log del fallo para que lo corrija.
 - **Pestaña Pruebas**: corre las pruebas del proyecto en la carpeta del agente con un clic (el comando se detecta solo) y, si fallan, le pasa la salida al agente.
+- **Pestaña Tarea**: la ficha de la tarea del agente, con sus criterios de aceptación como lista de casillas y un botón para pedirle que los revise.
 - **Historial de la consola a tu medida**: de 100 a 50 000 líneas (2000 por defecto), en Configuración › Agentes para todos y en los Ajustes de cada agente, para subir hasta el principio de las sesiones largas.
 - **Cola de tareas por proyecto** (apagada por defecto): cuando el agente entrega, la torre lanza la siguiente tarea del tablero, con frenos (tope en revisión, límites de uso, máximo diario).
 - **Modelos locales**: Claude Code o Codex sobre un modelo de **Ollama** o **LM Studio** en tu equipo, sin perder hooks, auto-continuar ni la cola. Solo direcciones locales.
