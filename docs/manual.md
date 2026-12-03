@@ -319,6 +319,16 @@ Below **PR** is the **Tests** tab: it runs the project's tests in the agent's fo
 - When they finish it says whether they **passed** or **failed**, how long they took and their output. If they failed, **Send to agent** sends it the last lines so it can find the cause and fix it.
 - It is the same as running the command in the agent's terminal: it only runs when you ask. One run per agent at a time.
 
+### Task tab
+
+Below **Tests** is the **Task** tab: the agent's task card as it is on its branch, so you can see what it was asked without looking for it in the repository.
+
+- The task is its `<!-- st:… -->` line in `tasks/TASKS.md`, with its status (to do, in progress, in review or done). The card is the `.md` file in `tasks/` whose title carries that same `st:` or, failing that, the one that line links to.
+- It shows the **user story**, the **acceptance criteria** as a checklist (with how many are met) and **Done when**. **See the full card** expands the whole text.
+- **Ask for a criteria review** asks the agent to go through each criterion against what it has done and say whether it's met, pending or blocked, and how it verified it.
+- An agent launched from a free-form instruction has no card: the tab shows what it was asked.
+- It's read-only and never leaves the agent's folder.
+
 ### Auto-continue
 
 Each agent's rules ask it to end **every** turn with a final line: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` or `[[dixi:sigo]]`. With **Auto-continue** on, only `[[dixi:sigo]]` makes the tower, after the wait, paste a "continue" (plus Enter) into the agent's session, in the language you launched it with. The detail card shows the countdown with a **Cancel** button (it applies to that turn) and the list shows a `↻ 30 s` or `auto 2/3` badge.

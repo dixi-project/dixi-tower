@@ -321,6 +321,16 @@ Debajo de **PR** está la pestaña **Pruebas**: corre las pruebas del proyecto e
 - Al terminar dice si **pasaron** o **fallaron**, cuánto tardaron y su salida. Si fallaron, **Pasar al agente** le envía las últimas líneas para que busque la causa y lo corrija.
 - Es lo mismo que ejecutar el comando en la terminal del agente: solo corre cuando tú lo pides. Una ejecución por agente a la vez.
 
+### Pestaña Tarea
+
+Debajo de **Pruebas** está la pestaña **Tarea**: la ficha de la tarea del agente tal como está en su rama, para ver qué se le pidió sin buscarla en el repositorio.
+
+- La tarea es su línea `<!-- st:… -->` de `tasks/TASKS.md`, con su estado (pendiente, en curso, en revisión o hecha). La ficha es el `.md` de `tasks/` cuyo título lleva ese mismo `st:` o, si no hay, el que enlaza esa línea.
+- Muestra la **historia de usuario**, los **criterios de aceptación** como lista de casillas (con cuántos están cumplidos) y **Terminada cuando**. **Ver la ficha completa** despliega el texto entero.
+- **Pedir revisión de criterios** le pide al agente que repase cada criterio contra lo que lleva hecho y diga si está cumplido, pendiente o bloqueado, y cómo lo verificó.
+- Un agente lanzado con una instrucción libre no tiene ficha: la pestaña muestra lo que se le pidió.
+- Es solo lectura y nunca sale de la carpeta del agente.
+
 ### Auto-continuar
 
 Las reglas de cada agente le piden cerrar **cada** turno con una última línea: `[[dixi:terminado]]`, `[[dixi:pregunta]]`, `[[dixi:bloqueado]]` o `[[dixi:sigo]]`. Con **Auto-continuar** encendido, solo `[[dixi:sigo]]` hace que la torre, pasada la espera, pegue un «continúa» (más Enter) en la sesión del agente, en el idioma con que lo lanzaste. La ficha muestra la cuenta atrás con un botón **Cancelar** (vale para ese turno) y la lista una insignia `↻ 30 s` o `auto 2/3`.
