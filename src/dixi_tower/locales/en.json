@@ -436,5 +436,12 @@
   "ta_marca_ ": "To do",
   "ta_marca_~": "In progress",
   "ta_marca_r": "In review",
-  "ta_marca_x": "Done"
+  "ta_marca_x": "Done",
+  "voz_d_audio": "microphone open",
+  "voz_d_sonido": "hearing sound",
+  "voz_d_habla": "hearing speech",
+  "voz_d_provisional": "hearing: “{texto}”",
+  "voz_d_error": "recognition error: {error}",
+  "voz_d_reinicio": "listening restarted {n} times",
+  "voz_ajustes_abiertos": "Settings are already open"
 }
