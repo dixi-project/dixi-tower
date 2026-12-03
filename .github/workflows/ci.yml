@@ -91,6 +91,8 @@ jobs:
         run: tests/pr-ci.sh
       - name: Pestaña Pruebas (correr las pruebas del proyecto desde el panel)
         run: tests/pruebas-panel.sh
+      - name: Pestaña Tarea (ficha y criterios de aceptación de la tarea del agente)
+        run: tests/tarea-panel.sh
       - name: Historial de la consola configurable (tmux y panel)
         run: tests/historial.sh
       - name: tests/servicio.sh solo corre donde no puede romper nada
