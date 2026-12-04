@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- Botón del micrófono junto a «Configuración» para activar o desactivar la escucha de «Dixi» sin abrir el diálogo. Se ve resaltado mientras escucha y va a la par con la casilla «Escuchar «Dixi»».
+
 ## [0.5.4] — 2026-12-03
 
 ### Añadido
