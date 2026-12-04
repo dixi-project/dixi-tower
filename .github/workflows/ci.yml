@@ -85,6 +85,8 @@ jobs:
         run: tests/voz-diagnostico.sh
       - name: Voz — la escucha de «Dixi» no se queda colgada en silencio
         run: tests/voz-vigilante.sh
+      - name: Voz — el aviso lleva a una página de Chrome que existe
+        run: tests/voz-url-chrome.sh
       - name: Voz — botón para activar o desactivar la escucha
         run: tests/boton-escucha.sh
       - name: Modelos locales (Ollama y LM Studio con Claude Code o Codex)
