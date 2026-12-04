@@ -445,5 +445,8 @@
   "voz_d_reinicio": "Zuhören {n}-mal neu gestartet",
   "voz_ajustes_abiertos": "Die Einstellungen sind schon offen",
   "voz_d_colgada": "Zuhören hing: Sprache erkannt, nichts transkribiert; starte neu",
-  "voz_sin_texto": "Dieser Browser hört deine Stimme, aber seine Erkennung auf dem Gerät transkribiert nichts. Installiere die Sprache unter chrome://on-device-speech-recognition neu oder aktualisiere den Browser."
+  "voz_sin_texto": "Dieser Browser hört deine Stimme, aber seine Erkennung auf dem Gerät transkribiert nichts. Installiere die Sprache unter chrome://on-device-speech-recognition neu oder aktualisiere den Browser.",
+  "escucha_boton": "Auf „Dixi“ hören",
+  "escucha_on": "an; klicken zum Ausschalten",
+  "escucha_off": "aus; klicken zum Einschalten"
 }

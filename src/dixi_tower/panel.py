@@ -1305,6 +1305,8 @@ background:var(--fondo);color:var(--texto);font:13px/1.4 inherit;font-family:inh
 .chip{flex:0 0 auto;white-space:nowrap;min-height:24px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--borde);background:transparent;color:var(--texto);cursor:pointer}
 .chip b{color:var(--c,var(--texto));font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{background:var(--elegido);border-color:var(--azul)}
+#escucha{display:inline-flex;align-items:center;justify-content:center}
+#escucha[aria-pressed=true]{background:var(--elegido);border-color:var(--azul);color:var(--azul)}
 #lado ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .item{--cs:color-mix(in srgb,var(--c) 70%,var(--texto));--tt:color-mix(in srgb,var(--tenue) 70%,var(--texto));
 display:grid;grid-template-columns:max-content minmax(0,max-content) minmax(0,1fr) auto;
@@ -2123,7 +2125,7 @@ JS = """
   });
   // Las casillas de voz son de este navegador y se aplican al marcarlas, sin esperar a Guardar
   // (el clic cuenta como gesto para que Chrome descargue el idioma).
-  $('aj-voz').addEventListener('change',function(){var si=this.checked;localStorage.setItem('torre.voz',si?'1':'0');if(si)activarEscucha();else desactivarEscucha();});
+  $('aj-voz').addEventListener('change',function(){var si=this.checked;localStorage.setItem('torre.voz',si?'1':'0');if(si)activarEscucha();else desactivarEscucha();escuchaBoton();});
   $('aj-voz-habla').addEventListener('change',function(){localStorage.setItem('torre.voz.habla',this.checked?'1':'0');});
   // «Mostrar lo que oye» se aplica al momento, sin esperar a Guardar.
   $('aj-mic').addEventListener('change',function(){
@@ -3340,6 +3342,20 @@ JS = """
     }).catch(function(){vozMostrar(vozT.no_local);});
   }
   function desactivarEscucha(){vozActiva=false;vozPendiente=null;vozDespierto=0;vozDetener();vozMostrar('');}
+  // Botón de la barra lateral: activa o desactiva la escucha sin entrar en Configuración.
+  function escuchaBoton(){
+    var b=$('escucha');if(!b)return;
+    var si=localStorage.getItem('torre.voz')==='1',t=b.dataset.titulo+': '+(si?b.dataset.on:b.dataset.off);
+    b.setAttribute('aria-pressed',si?'true':'false');b.setAttribute('title',t);b.setAttribute('aria-label',t);
+  }
+  $('escucha').addEventListener('click',function(){
+    var si=localStorage.getItem('torre.voz')!=='1';
+    localStorage.setItem('torre.voz',si?'1':'0');
+    if($('aj-voz'))$('aj-voz').checked=si;
+    if(si)activarEscucha();else desactivarEscucha();
+    escuchaBoton();
+  });
+  escuchaBoton();
   if(localStorage.getItem('torre.voz')==='1')activarEscucha();
 
 })();
@@ -3399,6 +3415,7 @@ def pagina(idioma):
       <button type="button" class="b primario" id="abrir-nuevo">{e(t["nuevo"])}</button>
       <span class="cr-g">
       <button type="button" class="b" id="abrir-config">{e(t["config_boton"])}</button>
+      <button type="button" class="b" id="escucha" aria-pressed="false" aria-label="{e(t["escucha_boton"] + ": " + t["escucha_off"], quote=True)}" title="{e(t["escucha_boton"] + ": " + t["escucha_off"], quote=True)}" data-titulo="{e(t["escucha_boton"], quote=True)}" data-on="{e(t["escucha_on"], quote=True)}" data-off="{e(t["escucha_off"], quote=True)}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button>
       <button type="button" class="b" id="densidad" aria-pressed="false" aria-label="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" title="{e(t["densidad"] + ": " + t["densidad_compacta"], quote=True)}" data-titulo="{e(t["densidad"], quote=True)}" data-compacta="{e(t["densidad_compacta"], quote=True)}" data-comoda="{e(t["densidad_comoda"], quote=True)}"><span aria-hidden="true">☰</span></button></span>
     </div>
   </div>
