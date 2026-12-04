@@ -445,5 +445,8 @@
   "voz_d_reinicio": "la escucha se reinició {n} veces",
   "voz_ajustes_abiertos": "Los ajustes ya están abiertos",
   "voz_d_colgada": "la escucha se colgó: oyó voz y no transcribió; empiezo otra",
-  "voz_sin_texto": "Este navegador oye tu voz, pero su reconocimiento en el equipo no transcribe nada. En chrome://settings/accessibility, en Subtítulos automáticos, quita el idioma y vuelve a añadirlo para que se descargue de nuevo, o actualiza el navegador."
+  "voz_sin_texto": "Este navegador oye tu voz, pero su reconocimiento en el equipo no transcribe nada. En chrome://settings/accessibility, en Subtítulos automáticos, quita el idioma y vuelve a añadirlo para que se descargue de nuevo, o actualiza el navegador.",
+  "escucha_boton": "Escuchar «Dixi»",
+  "escucha_on": "activada; pulsa para desactivarla",
+  "escucha_off": "desactivada; pulsa para activarla"
 }

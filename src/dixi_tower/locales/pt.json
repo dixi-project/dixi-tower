@@ -445,5 +445,8 @@
   "voz_d_reinicio": "a escuta reiniciou {n} vezes",
   "voz_ajustes_abiertos": "Os ajustes já estão abertos",
   "voz_d_colgada": "a escuta travou: ouviu voz e não transcreveu; começando outra",
-  "voz_sin_texto": "Este navegador ouve sua voz, mas o reconhecimento no dispositivo não transcreve nada. Em chrome://settings/accessibility, em Legendas instantâneas, remova o idioma e adicione-o de novo para baixá-lo outra vez, ou atualize o navegador."
+  "voz_sin_texto": "Este navegador ouve sua voz, mas o reconhecimento no dispositivo não transcreve nada. Em chrome://settings/accessibility, em Legendas instantâneas, remova o idioma e adicione-o de novo para baixá-lo outra vez, ou atualize o navegador.",
+  "escucha_boton": "Ouvir «Dixi»",
+  "escucha_on": "ativada; clique para desativar",
+  "escucha_off": "desativada; clique para ativar"
 }
