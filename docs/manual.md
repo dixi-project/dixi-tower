@@ -135,6 +135,8 @@ The reason: “Dixi” commands listen the whole time the panel is open, so the 
 
 On some machines Chrome's on-device recognition detects speech but transcribes nothing and gets stuck. The panel watches for this: if 15 seconds go by without a signal after hearing speech, it starts listening again, and if that happens three times in a row it always tells you, even with the box unticked. In that case the browser is at fault: open `chrome://settings/accessibility` and, under **Live Caption**, remove the language and add it again so Chrome downloads it again (it is the same speech pack that on-device recognition uses), or update Chrome. The chosen microphone applies as soon as you change it; if Chrome cuts listening off at once with it, the panel carries on without it.
 
+**On macOS, turn on system dictation.** On a Mac, Chrome's on-device recognition needs macOS dictation with the panel's language: without it, Chrome hears your voice (you will see “hearing speech”) but transcribes nothing and listening gets stuck. Open **System Settings › Keyboard › Dictation**, turn it on and, under **Languages**, add your language (for example, Spanish); if it offers to download it, accept and wait until it finishes. To check it, open **Notes**, press the **Fn** key twice (or the microphone key) and dictate a sentence: if the text appears, dictation works. Then quit Chrome completely (⌘Q), open it again and reload the panel.
+
 ![Language selector open at the bottom of the side panel](img/en-language.png)
 
 ![Empty panel](img/en-empty.jpg)
