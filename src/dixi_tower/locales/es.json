@@ -169,7 +169,7 @@
   "voz_f_despertar": "dixi|dixie|dixy|dicsi|diksi|dixit",
   "voz_f_ajustes": "abre los ajustes|abre la configuracion|ajustes|configuracion|ajuste|preferencias",
   "voz_f_nuevo": "nuevo agente|crear un agente|crea un agente|crear agente",
-  "voz_f_agente": "abre el agente|abrir el agente|abre agente|ve al agente|cambia al agente|agente",
+  "voz_f_agente": "abre el agente|abrir el agente|abre agente|ve al agente|cambia al agente|abre la gente|abrir la gente|ve a la gente|la gente|agente",
   "voz_f_terminal": "ejecuta en una terminal|ejecutar en una terminal|en una terminal|en la terminal",
   "voz_f_marcar_todos": "marca todos|marcar todos|marca todo|selecciona todos",
   "voz_f_marcar_seguros": "salvo los de riesgo|menos los de riesgo|excepto los de riesgo|sin los de riesgo|salvo riesgo",
@@ -448,5 +448,12 @@
   "voz_sin_texto": "Este navegador oye tu voz, pero su reconocimiento en el equipo no transcribe nada. En chrome://settings/accessibility, en Subtítulos automáticos, quita el idioma y vuelve a añadirlo para que se descargue de nuevo, o actualiza el navegador.",
   "escucha_boton": "Escuchar «Dixi»",
   "escucha_on": "activada; pulsa para desactivarla",
-  "escucha_off": "desactivada; pulsa para activarla"
+  "escucha_off": "desactivada; pulsa para activarla",
+  "apodo_boton": "Apodo",
+  "apodo_etiqueta": "Apodo del agente",
+  "apodo_ayuda": "Un nombre corto y único para reconocerlo en la lista y por voz («Dixi, abre el agente sr22»). El nombre del agente no cambia. Déjalo vacío para quitarlo.",
+  "apodo_guardar": "Guardar",
+  "apodo_cancelar": "Cancelar",
+  "apodo_repetido": "Ese apodo ya lo usa {agente}, o es su nombre. Elige otro.",
+  "apodo_invalido": "El apodo debe tener como mucho 40 caracteres y al menos una letra o un número."
 }

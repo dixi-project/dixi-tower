@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import unicodedata
 import time
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -175,6 +176,57 @@ def ventanas_vivas():
 
 def proyectos_con_estado():
     return {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(HOME_AG, "estado", "*.json"))}
+
+
+APODO_MAX = 40
+
+
+def _clave_apodo(texto):
+    """Forma comparable de un nombre: sin mayúsculas, acentos ni signos («SR-22» → «sr22»)."""
+    t = unicodedata.normalize("NFD", str(texto or "")).replace("ß", "ss")
+    return "".join(c for c in t.lower() if c.isalnum() and not unicodedata.combining(c))
+
+
+def apodos():
+    """{agente: apodo} de los agentes que siguen teniendo estado (apodos.json en HOME_AG)."""
+    try:
+        with open(os.path.join(HOME_AG, "apodos.json"), encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(d, dict):
+        return {}
+    vivos = proyectos_con_estado()
+    return {k: v for k, v in d.items() if k in vivos and isinstance(v, str) and v}
+
+
+def api_apodo(datos, idioma):
+    """POST /api/apodo {agente, apodo}: pone, cambia o quita (vacío) el apodo, único entre agentes."""
+    t = CAT[idioma]
+    agente, apodo = datos.get("agente"), datos.get("apodo", "")
+    con_estado = proyectos_con_estado()
+    if not isinstance(agente, str) or not NOMBRE_OK.match(agente) or agente not in con_estado:
+        return 404, {"mensaje": t["apodo_invalido"]}
+    if not isinstance(apodo, str):
+        return 400, {"mensaje": t["apodo_invalido"]}
+    apodo = " ".join(apodo.split())
+    actuales = apodos()
+    if apodo:
+        clave = _clave_apodo(apodo)
+        if len(apodo) > APODO_MAX or not clave:
+            return 400, {"mensaje": t["apodo_invalido"]}
+        for otro in sorted(con_estado - {agente}):
+            if clave in (_clave_apodo(otro), _clave_apodo(actuales.get(otro))):
+                return 409, {"mensaje": t["apodo_repetido"].format(agente=otro)}
+        actuales[agente] = apodo
+    else:
+        actuales.pop(agente, None)
+    os.makedirs(HOME_AG, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=HOME_AG, prefix=".apodos.", suffix=".json")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(actuales, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, os.path.join(HOME_AG, "apodos.json"))
+    return 200, {"apodo": apodo}
 
 
 def abiertos_por_proyecto():
@@ -385,6 +437,7 @@ def estado_codex(agente, pantalla=None):
 def ligero():
     """Estado de todos los agentes sin tocar git: sirve para listas de decenas."""
     vivas = ventanas_vivas()
+    ap = apodos()
     agentes = []
     for f in sorted(glob.glob(os.path.join(HOME_AG, "estado", "*.json"))):
         try:
@@ -406,6 +459,7 @@ def ligero():
             estado, edad = estado_por_pantalla(ag)
         agentes.append({
             "agente": ag,
+            "apodo": ap.get(ag, ""),
             "proyecto": p,
             "viva": viva,
             "estado": estado if estado in RANGO else "lanzando",
@@ -451,8 +505,10 @@ def lista(idioma):
         motor = nombre_motor(t, a["motor"])
         motor_modelo = f'{motor} · {a["modelo"]}' if a["modelo"] else motor
         estado = f'{t["estado_" + a["estado"]]} · {hace(a["edad"], t)}'
-        busca = f'{a["agente"]} {a["titulo"]} {a["tarea"]} {motor} {a["modelo"]}'.lower()
-        completo = f'{a["agente"]}, {estado}, {motor_modelo}' + (f' — {a["titulo"]}' if a["titulo"] else "")
+        visible = a.get("apodo", "") or a["agente"]
+        busca = f'{a["agente"]} {a.get("apodo", "")} {a["titulo"]} {a["tarea"]} {motor} {a["modelo"]}'.lower()
+        completo = (f'{a.get("apodo", "")} ({a["agente"]})' if a.get("apodo", "") else a["agente"]) + f', {estado}, {motor_modelo}' \
+            + (f' — {a["titulo"]}' if a["titulo"] else "")
         r = auto.resumen(a["agente"])
         insignia = (t["auto_insignia_en"].format(s=r["segundos"]) if r["estado"] == "pendiente"
                     else t["auto_insignia_usados"].format(n=r["usados"], max=r["max"])
@@ -460,9 +516,9 @@ def lista(idioma):
         out.append(
             f'<li><button type="button" class="item e-{a["estado"]}" data-p="{e(a["agente"], quote=True)}" '
             f'data-estado="{a["estado"]}" data-rango="{RANGO[a["estado"]]}" data-edad="{a["edad"]}" '
-            f'data-nombre="{e(a["agente"].lower(), quote=True)}" data-busca="{e(busca, quote=True)}" '
-            f'title="{e(completo, quote=True)}">'
-            f'<i aria-hidden="true"></i><span class="n">{e(a["agente"])}</span>'
+            f'data-nombre="{e(visible.lower(), quote=True)}" data-apodo="{e(a.get("apodo", ""), quote=True)}" '
+            f'data-busca="{e(busca, quote=True)}" title="{e(completo, quote=True)}">'
+            f'<i aria-hidden="true"></i><span class="n">{e(visible)}</span>'
             f'<span class="s">{e(estado)}</span>'
             f'<span class="m">{e(motor_modelo)}</span>'
             + (f'<span class="a">{e(insignia)}</span>' if insignia else '') +
@@ -583,11 +639,18 @@ def ficha(idioma, agente):
     sub = conf["subagentes"]
     filas.append((t["subagentes"], e(t["subagentes_max"].format(n=sub["max"]) if sub["permitidos"] else t["subagentes_no"])))
     tope = config.limite_alcanzado(agente, idioma) if conf["motor"] == "claude" else ""
+    nombre = (f'{e(a.get("apodo", ""))} <span class="id-agente">{e(a["agente"])}</span>' if a.get("apodo", "") else e(a["agente"]))
     aviso = f'<p class="tope" role="status">{e(t["tope_alcanzado"].format(motivo=tope))}</p>' if tope else ""
     return (
         f'<div class="ficha e-{a["estado"]}" data-viva="{1 if a["viva"] else 0}" data-wt="{e(wt if hay_wt else "", quote=True)}">'
-        f'<header><h2>{e(a["agente"])}</h2><span class="estado"><i aria-hidden="true"></i>{e(t["estado_" + a["estado"]])}</span>'
-        f'<button type="button" class="b" data-ajustes>{e(t["ajustes"])}</button></header>{aviso}'
+        f'<header><h2>{nombre}</h2><span class="estado"><i aria-hidden="true"></i>{e(t["estado_" + a["estado"]])}</span>'
+        f'<button type="button" class="b" data-apodo-editar aria-expanded="false">{e(t["apodo_boton"])}</button>'
+        f'<button type="button" class="b" data-ajustes>{e(t["ajustes"])}</button></header>'
+        f'<form class="apodo-form" hidden><label>{e(t["apodo_etiqueta"])} '
+        f'<input name="apodo" maxlength="{APODO_MAX}" autocomplete="off" spellcheck="false" value="{e(a.get("apodo", ""), quote=True)}"></label>'
+        f'<button type="submit" class="b">{e(t["apodo_guardar"])}</button>'
+        f'<button type="button" class="b" data-apodo-cancelar>{e(t["apodo_cancelar"])}</button>'
+        f'<p class="apodo-ayuda">{e(t["apodo_ayuda"])}</p><p class="apodo-error" role="alert" hidden></p></form>{aviso}'
         f'<p class="titulo">{e(a["titulo"])}</p>'
         "<dl>" + "".join(f"<div><dt>{e(k)}</dt><dd>{v}</dd></div>" for k, v in filas) + "</dl></div>"
     )
@@ -1418,6 +1481,12 @@ button.peligro.armado{background:var(--rojo);border-color:var(--rojo);color:var(
 input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;background:var(--fondo);color:var(--texto);font:13.5px/1.4 inherit;font-family:inherit}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .ficha header .b{margin-left:auto;padding:5px 10px;font-size:12px}
+.ficha header [data-apodo-editar]+[data-ajustes]{margin-left:0}
+.id-agente{margin-left:6px;font-size:12px;font-weight:400;color:var(--gris)}
+.apodo-form{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 0;font-size:12.5px}
+.apodo-form input{font:inherit;padding:4px 6px;min-width:12em}
+.apodo-form .apodo-ayuda,.apodo-form .apodo-error{flex-basis:100%;margin:0;color:var(--gris)}
+.apodo-form .apodo-error{color:var(--rojo)}
 .tope{margin:8px 0 0;padding:8px 12px;border:1px solid var(--ambar);border-radius:8px;color:var(--ambar);font-size:13px}
 #apagado{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--codigo);border-radius:0 0 8px 8px;padding:12px;font-size:13px}
 #r-error{color:var(--rojo);flex-basis:100%}
@@ -1697,6 +1766,7 @@ JS = """
     if(!sel)return;var p=sel;
     traer('agente/'+encodeURIComponent(p)).then(function(h){
       if(p!==sel)return;
+      var fa=ficha.querySelector('.apodo-form');if(fa&&!fa.hidden)return;
       ficha.innerHTML=h;
       var viva=!!(ficha.firstElementChild&&ficha.firstElementChild.dataset.viva==='1');
       form.hidden=!viva;$('apagado').hidden=viva;shFicha();arFicha();cbFicha();prFicha();pbFicha();taFicha();
@@ -2110,6 +2180,31 @@ JS = """
   $('abrir-config').addEventListener('click',function(){abrirAjustes(null);});
   $('aviso-carpeta-abrir').addEventListener('click',function(){abrirAjustes(null,'proyectos');});
   ficha.addEventListener('click',function(ev){if(ev.target.closest('[data-ajustes]')&&sel)abrirAjustes(sel);});
+  // Apodo del agente: un nombre corto y único que también reconoce la voz.
+  function apodoCerrar(fa){fa.hidden=true;var b=ficha.querySelector('[data-apodo-editar]');if(b){b.setAttribute('aria-expanded','false');b.focus();}cargarFicha();}
+  ficha.addEventListener('click',function(ev){
+    var fa=ficha.querySelector('.apodo-form'),b=ev.target.closest('[data-apodo-editar]');if(!fa)return;
+    if(b){
+      if(!fa.hidden){apodoCerrar(fa);return;}
+      fa.hidden=false;b.setAttribute('aria-expanded','true');var i=fa.querySelector('input');i.focus();i.select();
+    }
+    else if(ev.target.closest('[data-apodo-cancelar]'))apodoCerrar(fa);
+  });
+  ficha.addEventListener('keydown',function(ev){var fa=ev.target.closest('.apodo-form');if(fa&&ev.key==='Escape'){ev.preventDefault();apodoCerrar(fa);}});
+  ficha.addEventListener('submit',function(ev){
+    var fa=ev.target.closest('.apodo-form');if(!fa)return;ev.preventDefault();
+    var err=fa.querySelector('.apodo-error');
+    fetch('/api/apodo',{method:'POST',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},
+      body:JSON.stringify({agente:sel,apodo:fa.querySelector('input').value})})
+      .then(function(r){
+        if(r.status===403){location.reload();return;}
+        return r.json().then(function(d){
+          if(r.ok){fa.hidden=true;cargarLista();cargarFicha();}
+          else{err.textContent=d.mensaje||'';err.hidden=false;}
+        });
+      }).catch(mal);
+  });
   $('aj-sub').addEventListener('change',function(){$('aj-submax').disabled=!$('aj-sub').checked;});
   $('aj-auto').addEventListener('change',function(){$('aj-automax').disabled=$('aj-autoespera').disabled=!$('aj-auto').checked;});
   ficha.addEventListener('click',function(ev){
@@ -3178,7 +3273,17 @@ JS = """
       r.accion=ORDENES_VOZ[i];
       if(r.accion==='agente'){
         var dicho=pal.slice(m.fin).join('');
-        var notas=(agentes||[]).map(function(n){return {n:n,p:parecidoVoz(dicho,normalizarVoz(n).replace(/ /g,''))};})
+        // Cada agente es su nombre o {n, voz:[nombre, apodo]}; vale el nombre entero o una palabra
+        // suya de 4+ letras («sr22» en «sys_SR22»), que cuenta un poco menos.
+        var notas=(agentes||[]).map(function(x){
+          var n=typeof x==='string'?x:x.n,voz=typeof x==='string'?[x]:(x.voz||[x.n]),p=0;
+          voz.forEach(function(v){
+            var nv=normalizarVoz(v),ws=nv.split(' ');
+            p=Math.max(p,parecidoVoz(dicho,nv.replace(/ /g,'')));
+            if(ws.length>1)ws.forEach(function(w){if(w.length>=4)p=Math.max(p,0.95*parecidoVoz(dicho,w));});
+          });
+          return {n:n,p:p};
+        })
           .filter(function(x){return x.p>=0.6;}).sort(function(a,b){return b.p-a.p;});
         if(notas.length===1||(notas.length>1&&notas[0].p-notas[1].p>=0.05))r.agente=notas[0].n;
         else r.opciones=notas.map(function(x){return x.n;});
@@ -3277,8 +3382,9 @@ JS = """
     window.vozVisto='';
     if(localStorage.getItem('torre.voz.ver')==='1'){window.vozVisto=vozT.oido.replace('{texto}',function(){return String(texto).trim();});vozMostrar(window.vozVisto);}
     var ahora=Date.now(),pendiente=vozPendiente&&ahora<vozPendienteHasta?vozPendiente:null;
-    var nombres=items().map(function(b){return b.dataset.p;});
-    var r=interpretarVoz(texto,vozFrases,nombres,!!pendiente||vozDespierto>ahora);
+    var nombres=items().map(function(b){return b.dataset.p;}),
+        candidatos=items().map(function(b){return b.dataset.apodo?{n:b.dataset.p,voz:[b.dataset.p,b.dataset.apodo]}:b.dataset.p;});
+    var r=interpretarVoz(texto,vozFrases,candidatos,!!pendiente||vozDespierto>ahora);
     if(!r.despierta)return;
     vozDespierto=0;
     if(pendiente){vozPendiente=null;if(r.accion==='si')pendiente();else vozDecir(vozT.cancelado);return;}
@@ -3286,6 +3392,8 @@ JS = """
     if(r.accion===null){vozDecir(vozT.hola,function(){vozDespierto=Date.now()+8000;vozMostrar(vozT.te_escucho);});return;}
     vozHacer(r,nombres);
   }
+  // Cómo se nombra un agente al hablar: su apodo, si tiene.
+  function vozNombre(p){var b=items().filter(function(x){return x.dataset.p===p;})[0];return (b&&b.dataset.apodo)||p;}
   function vozHacer(r,nombres){
     var a=r.accion;
     if(a==='ajustes'){
@@ -3296,11 +3404,11 @@ JS = """
     else if(a==='agente'){
       if(r.paso){
         var ir=pasoAgente(visibles().map(function(b){return b.dataset.p;}),sel,r.paso);
-        if(ir){vozDecir(vozT.ok_agente.replace('{agente}',function(){return ir;}));elegir(ir);}
+        if(ir){vozDecir(vozT.ok_agente.replace('{agente}',function(){return vozNombre(ir);}));elegir(ir);}
         else vozDecir(vozT.sin_agentes);
       }
-      else if(r.agente){vozDecir(vozT.ok_agente.replace('{agente}',function(){return r.agente;}));elegir(r.agente);}
-      else vozDecir(vozT.agente_no.replace('{opciones}',function(){return (r.opciones.length?r.opciones:nombres).slice(0,5).join(', ');}));
+      else if(r.agente){vozDecir(vozT.ok_agente.replace('{agente}',function(){return vozNombre(r.agente);}));elegir(r.agente);}
+      else vozDecir(vozT.agente_no.replace('{opciones}',function(){return (r.opciones.length?r.opciones:nombres).slice(0,5).map(vozNombre).join(', ');}));
     }
     else if(a==='terminal'){
       if(bEj&&!bEj.hidden&&!bEj.disabled){vozDecir(vozT.ok_terminal);bEj.click();}else vozDecir(vozT.nada_terminal);
@@ -3825,6 +3933,8 @@ class Manejador(BaseHTTPRequestHandler):
             return self._api_json(api_pruebas)
         if self.path == "/api/tarea":
             return self._api_json(api_tarea)
+        if self.path == "/api/apodo":
+            return self._api_json(api_apodo)
         if self.path != "/api/accion":
             return self._enviar(404, "404")
         try:

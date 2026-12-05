@@ -448,5 +448,12 @@
   "voz_sin_texto": "Dieser Browser hört deine Stimme, aber seine Erkennung auf dem Gerät transkribiert nichts. Entferne unter chrome://settings/accessibility bei „Automatische Untertitel“ die Sprache und füge sie wieder hinzu, damit sie neu heruntergeladen wird, oder aktualisiere den Browser.",
   "escucha_boton": "Auf „Dixi“ hören",
   "escucha_on": "an; klicken zum Ausschalten",
-  "escucha_off": "aus; klicken zum Einschalten"
+  "escucha_off": "aus; klicken zum Einschalten",
+  "apodo_boton": "Spitzname",
+  "apodo_etiqueta": "Spitzname des Agenten",
+  "apodo_ayuda": "Ein kurzer, eindeutiger Name, um ihn in der Liste und per Sprache zu finden („Dixi, öffne Agent sr22“). Der Name des Agenten ändert sich nicht. Leer lassen, um ihn zu entfernen.",
+  "apodo_guardar": "Speichern",
+  "apodo_cancelar": "Abbrechen",
+  "apodo_repetido": "{agente} verwendet diesen Spitznamen schon, oder es ist sein Name. Wähle einen anderen.",
+  "apodo_invalido": "Der Spitzname darf höchstens 40 Zeichen haben und braucht mindestens einen Buchstaben oder eine Ziffer."
 }

@@ -6,7 +6,13 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- Apodo para cada agente: un nombre corto y único (por ejemplo «SR22» para `sys_SR22`) que se pone con el botón «Apodo» de su ficha. La lista, la ficha, el buscador y la voz lo reconocen; el nombre del agente no cambia.
+
 ### Cambiado
+
+- «Dixi, abre el agente…» también reconoce al agente por una palabra de su nombre de al menos 4 letras («sr22» en `sys_SR22`), y en español entiende «la gente» por «el agente», como lo transcribe a veces el dictado.
 
 - El manual explica que en macOS «Dixi» necesita el dictado del sistema con el idioma del panel (Ajustes del Sistema › Teclado › Dictado): sin él, Chrome oye la voz pero no transcribe.
 
