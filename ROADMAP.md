@@ -20,7 +20,7 @@ El sitio del proyecto será https://dixi-tower.dixi-project.com/.
 ### 2. Instalación
 
 - [x] Instalación con `uv tool install` o `pipx install` desde GitHub, probada con la prueba de humo contra lo instalado.
-- [x] Publicar en PyPI (`uv tool install dixi-tower`): al empujar una etiqueta `v*`, `release.yml` construye, prueba el wheel y publica con Trusted Publishing, primero en TestPyPI y, con aprobación, en PyPI.
+- [x] Publicar en PyPI (`uv tool install dixi-tower`): al integrar en `main` un PR que cambia la versión, `release.yml` crea la etiqueta `v*` y, sobre ella, construye, prueba el wheel y publica con Trusted Publishing, primero en TestPyPI y, con aprobación, en PyPI; después crea la release de GitHub. Empujar una etiqueta `v*` a mano también publica.
 - [x] `dixi-tower doctor`: revisa requisitos, motores e instalación. Falta comprobar que el motor tiene sesión iniciada.
 - [x] Licencia MIT.
 

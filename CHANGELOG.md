@@ -14,6 +14,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 ### Cambiado
 
 - En Autónoma, el agente ya no se queda «preguntando» mientras espera que integres su PR: con la CI en verde y solo la integración pendiente, cierra como terminado. Y corre él los comandos locales que su barrera no bloquea (reinstalar desde el repositorio, reiniciar un servicio local, `git pull --ff-only`) en vez de pasártelos.
+- Publicar una versión ya no necesita una etiqueta a mano: al integrar el PR que cambia la versión, la CI crea la etiqueta `v<versión>`, publica en TestPyPI y, con tu aprobación del entorno `pypi`, en PyPI, y crea la release de GitHub con sus notas.
 - «Dixi, abre el agente…» también reconoce al agente por una palabra de su nombre de al menos 4 letras («sr22» en `sys_SR22`), y en español entiende «la gente» por «el agente», como lo transcribe a veces el dictado.
 
 - El manual explica que en macOS «Dixi» necesita el dictado del sistema con el idioma del panel (Ajustes del Sistema › Teclado › Dictado): sin él, Chrome oye la voz pero no transcribe.

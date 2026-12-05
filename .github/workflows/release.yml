@@ -1,32 +1,71 @@
 # Publicación en PyPI con Trusted Publishing (OIDC): sin tokens en secretos.
 #
-# Al empujar una etiqueta v* (por ejemplo v0.1.0): comprueba que coincide con la
-# versión del paquete, construye, corre la prueba de humo contra el wheel, publica
-# en TestPyPI y, tras la aprobación del environment «pypi», en PyPI.
+# Se publica al integrar en main un PR que cambia la versión de src/dixi_tower/__init__.py:
+#   1. En el push a main, version-a-publicar.sh crea la etiqueta v<versión> en ese commit (si aún no
+#      existe) y relanza este flujo sobre la etiqueta (workflow_dispatch). Un push hecho con
+#      GITHUB_TOKEN no dispara flujos, pero workflow_dispatch sí; y los environments testpypi y pypi
+#      solo admiten refs v*, así que la publicación tiene que correr con la etiqueta como ref.
+#   2. La ejecución sobre la etiqueta construye, corre la prueba de humo contra el wheel, publica en
+#      TestPyPI y, tras la aprobación del environment «pypi», en PyPI; al final crea la release de
+#      GitHub con sus notas.
+# Un push a main sin cambio de versión termina en el primer paso. Empujar a mano una etiqueta v*
+# que coincida con la versión también publica, como antes.
+#
+# La etiqueta la crea github-actions[bot] (anotada, sin firma GPG).
 name: Release
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  version:
+    name: Versión a publicar
+    # Solo main crea etiquetas; un workflow_dispatch desde otra rama no hace nada.
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # crear y empujar la etiqueta v<versión>
+      actions: write    # relanzar este flujo sobre la etiqueta
+    outputs:
+      etiqueta: ${{ steps.v.outputs.etiqueta }}
+      publicar: ${{ steps.v.outputs.publicar }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Identidad de git para la etiqueta
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - id: v
+        name: Etiqueta de la versión (la crea si es nueva)
+        run: bash .github/scripts/version-a-publicar.sh
+      - name: Publicar sobre la etiqueta nueva
+        if: steps.v.outputs.publicar == 'true' && github.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "${{ steps.v.outputs.etiqueta }}"
+
   construir:
     name: Construir y probar
+    needs: version
+    # Desde main solo se crea la etiqueta: se publica en la ejecución sobre la etiqueta.
+    if: needs.version.outputs.publicar == 'true' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - name: La etiqueta coincide con la versión del paquete
-        run: |
-          version="$(python3 -c 'import sys; sys.path.insert(0, "src"); import dixi_tower; print(dixi_tower.__version__)')"
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión del paquete ($version)."
-            exit 1
-          fi
-          echo "Versión $version"
+        with:
+          ref: ${{ needs.version.outputs.etiqueta }}
       - name: Instalar tmux
         run: sudo apt-get update -qq && sudo apt-get install -y -qq tmux
       - name: Identidad de git para los repositorios de prueba
@@ -79,3 +118,22 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  release-github:
+    name: Release en GitHub
+    needs: [version, pypi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # crear la release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ETIQUETA: ${{ needs.version.outputs.etiqueta }}
+    steps:
+      - name: Crear la release con notas generadas (si no existe)
+        run: |
+          if gh release view "$ETIQUETA" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La release $ETIQUETA ya existe."
+          else
+            gh release create "$ETIQUETA" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Dixi Tower ${ETIQUETA#v}"
+          fi
