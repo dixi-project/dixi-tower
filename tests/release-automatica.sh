@@ -55,6 +55,9 @@ correr tag v9.9.9; r=$?
 cd "$AQUI" || exit 1
 
 echo "2. release.yml"
+if ! python3 -c "import yaml" 2>/dev/null; then
+  echo "  (omitido: falta PyYAML; en ubuntu-latest viene instalado)"
+else
 python3 - "$AQUI/.github/workflows/release.yml" <<'PY' || fallos=$((fallos + 1))
 import sys, yaml
 f = 0
@@ -90,6 +93,7 @@ p = jobs.get("pypi", {})
 debe("PyPI conserva el entorno «pypi» (aprobación)", (p.get("environment") or {}).get("name") == "pypi")
 sys.exit(1 if f else 0)
 PY
+fi
 
 echo
 if [ "$fallos" = 0 ]; then echo "Todo pasó."; exit 0; else echo "Hubo fallos."; exit 1; fi
