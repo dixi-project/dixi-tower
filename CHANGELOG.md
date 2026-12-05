@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El manual explica que en macOS «Dixi» necesita el dictado del sistema con el idioma del panel (Ajustes del Sistema › Teclado › Dictado): sin él, Chrome oye la voz pero no transcribe.
+
 ## [0.5.5] — 2026-12-03
 
 ### Añadido

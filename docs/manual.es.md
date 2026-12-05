@@ -135,6 +135,8 @@ La razón: las órdenes con «Dixi» escuchan todo el rato mientras el panel est
 
 En algunos equipos el reconocimiento en el equipo de Chrome detecta la voz pero no transcribe nada y se queda colgado. El panel lo vigila: si tras oír voz pasan 15 segundos sin señal, abre otra escucha, y si ocurre tres veces seguidas te avisa siempre, aunque no tengas marcada la casilla. En ese caso el fallo es del navegador: abre `chrome://settings/accessibility`, y en **Subtítulos automáticos** quita el idioma y vuelve a añadirlo para que Chrome lo descargue de nuevo (es el mismo paquete de voz que usa el reconocimiento en el equipo), o actualiza Chrome. El micrófono elegido se aplica al cambiarlo; si con él Chrome corta la escucha al instante, el panel sigue sin él.
 
+**En macOS, activa el dictado del sistema.** En Mac, el reconocimiento en el equipo de Chrome necesita el dictado de macOS con el idioma del panel: sin él, Chrome oye la voz (verás «oigo voz») pero no transcribe nada y la escucha se cuelga. Abre **Ajustes del Sistema › Teclado › Dictado**, actívalo y, en **Idiomas**, añade tu idioma (por ejemplo, Español); si ofrece descargarlo, acéptalo y espera a que termine. Para comprobarlo, abre **Notas**, pulsa dos veces la tecla **Fn** (o la del micrófono) y dicta una frase: si aparece el texto, el dictado funciona. Después cierra Chrome por completo (⌘Q), ábrelo y recarga el panel.
+
 ![Selector de idioma abierto, abajo en el panel lateral](img/es-language.png)
 
 ![Panel vacío](img/es-empty.jpg)
