@@ -87,6 +87,8 @@ jobs:
         run: tests/voz-vigilante.sh
       - name: Voz — el aviso lleva a una página de Chrome que existe
         run: tests/voz-url-chrome.sh
+      - name: Manual — en macOS, la voz necesita el dictado del sistema
+        run: tests/manual-dictado-macos.sh
       - name: Voz — botón para activar o desactivar la escucha
         run: tests/boton-escucha.sh
       - name: Modelos locales (Ollama y LM Studio con Claude Code o Codex)
