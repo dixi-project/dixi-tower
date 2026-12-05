@@ -73,6 +73,8 @@ jobs:
         run: tests/voz.sh
       - name: Voz «Dixi, siguiente agente» y «agente anterior»
         run: tests/voz-siguiente.sh
+      - name: Autónoma — sin esperas por la integración ni comandos que el agente puede correr
+        run: tests/autonoma-sin-esperas.sh
       - name: Apodos de los agentes (únicos, editables y reconocidos por voz)
         run: tests/apodos.sh
       - name: Voz — dice qué oyó al no entender y acepta «ajuste»
