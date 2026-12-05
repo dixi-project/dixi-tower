@@ -73,6 +73,8 @@ jobs:
         run: tests/voz.sh
       - name: Voz «Dixi, siguiente agente» y «agente anterior»
         run: tests/voz-siguiente.sh
+      - name: Publicación — etiqueta automática al integrar una versión nueva
+        run: tests/release-automatica.sh
       - name: Apodos de los agentes (únicos, editables y reconocidos por voz)
         run: tests/apodos.sh
       - name: Voz — dictar, enviar, pestañas, detener, encender, teclas y ayuda
