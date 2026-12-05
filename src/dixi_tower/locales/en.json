@@ -448,5 +448,12 @@
   "voz_sin_texto": "This browser hears your voice, but its on-device recognition transcribes nothing. In chrome://settings/accessibility, under Live Caption, remove the language and add it again so it downloads again, or update the browser.",
   "escucha_boton": "Listen for “Dixi”",
   "escucha_on": "on; click to turn it off",
-  "escucha_off": "off; click to turn it on"
+  "escucha_off": "off; click to turn it on",
+  "apodo_boton": "Nickname",
+  "apodo_etiqueta": "Agent nickname",
+  "apodo_ayuda": "A short, unique name to spot it in the list and by voice (“Dixi, open agent sr22”). The agent's name doesn't change. Leave it empty to remove it.",
+  "apodo_guardar": "Save",
+  "apodo_cancelar": "Cancel",
+  "apodo_repetido": "{agente} already uses that nickname, or it's its name. Pick another one.",
+  "apodo_invalido": "The nickname must be at most 40 characters, with at least one letter or number."
 }

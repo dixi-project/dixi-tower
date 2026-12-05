@@ -448,5 +448,12 @@
   "voz_sin_texto": "Ce navigateur entend votre voix, mais sa reconnaissance sur l'appareil ne transcrit rien. Dans chrome://settings/accessibility, sous Sous-titres instantanés, supprimez la langue puis ajoutez-la à nouveau pour la retélécharger, ou mettez à jour le navigateur.",
   "escucha_boton": "Écouter « Dixi »",
   "escucha_on": "activée ; cliquez pour la désactiver",
-  "escucha_off": "désactivée ; cliquez pour l'activer"
+  "escucha_off": "désactivée ; cliquez pour l'activer",
+  "apodo_boton": "Surnom",
+  "apodo_etiqueta": "Surnom de l'agent",
+  "apodo_ayuda": "Un nom court et unique pour le repérer dans la liste et à la voix (« Dixi, ouvre l'agent sr22 »). Le nom de l'agent ne change pas. Laissez vide pour le retirer.",
+  "apodo_guardar": "Enregistrer",
+  "apodo_cancelar": "Annuler",
+  "apodo_repetido": "{agente} utilise déjà ce surnom, ou c'est son nom. Choisissez-en un autre.",
+  "apodo_invalido": "Le surnom doit compter au plus 40 caractères, dont au moins une lettre ou un chiffre."
 }

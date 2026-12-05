@@ -448,5 +448,12 @@
   "voz_sin_texto": "Este navegador ouve sua voz, mas o reconhecimento no dispositivo não transcreve nada. Em chrome://settings/accessibility, em Legendas instantâneas, remova o idioma e adicione-o de novo para baixá-lo outra vez, ou atualize o navegador.",
   "escucha_boton": "Ouvir «Dixi»",
   "escucha_on": "ativada; clique para desativar",
-  "escucha_off": "desativada; clique para ativar"
+  "escucha_off": "desativada; clique para ativar",
+  "apodo_boton": "Apelido",
+  "apodo_etiqueta": "Apelido do agente",
+  "apodo_ayuda": "Um nome curto e único para reconhecê-lo na lista e por voz («Dixi, abra o agente sr22»). O nome do agente não muda. Deixe vazio para removê-lo.",
+  "apodo_guardar": "Salvar",
+  "apodo_cancelar": "Cancelar",
+  "apodo_repetido": "{agente} já usa esse apelido, ou é o nome dele. Escolha outro.",
+  "apodo_invalido": "O apelido deve ter no máximo 40 caracteres e pelo menos uma letra ou um número."
 }
