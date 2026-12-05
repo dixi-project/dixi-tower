@@ -265,6 +265,31 @@ Type in the box under the console and press **Enter** to send (**Shift+Enter** a
 - **Voice commands with “Dixi”.** In **Settings › Agents › Listen for “Dixi”** (off by default; it takes effect as soon as you tick it, without pressing Save, and is saved in that browser), or with the **microphone button** next to “Settings”, which turns it on and off without opening the dialog and is highlighted while listening, the panel listens while it is open and acts on commands that start with “Dixi”: “Dixi, open settings”, “Dixi, open agent…” (matches the open agents by name, by a word of the name with at least 4 letters, such as “sr22” in `sys_SR22`, or by nickname), “Dixi, next agent” and “Dixi, previous agent” (in the order the list shows, with its filters; it wraps around at the end), “Dixi, create a new agent”, “Dixi, run in a terminal”, “Dixi, check all”, “Dixi, check all except risky ones” and “Dixi, run selected”, which always asks for spoken confirmation (“yes” or “no”). If you only say “Dixi”, it answers “Hi, how can I help you?” and listens for 8 seconds. **It only uses on-device recognition:** if the browser cannot recognize speech locally (recent Chrome can, downloading the language the first time; Safari and Firefox cannot), listening stays off and no audio is sent to the cloud: use Chrome for voice commands (see “Recommended browser” in section 2). Keep a single panel tab open: with several, each one would run the command. With “Answer out loud” off, answers are only shown under the controls. While you dictate, it stops listening for “Dixi”.
 - **Interrupt.** **Esc (interrupt)** stops what the agent is doing without closing it.
 
+### All voice commands
+
+Every command starts with “Dixi”. You don't need the exact phrase: the panel accepts variants (for example “open the PR”, “show the PR” or “PR tab”), regardless of case. “Dixi, help” shows this list in the panel.
+
+| To | Say |
+|---|---|
+| Open settings | “Dixi, open settings” |
+| Go to an agent | “Dixi, open agent…” and its name, a word of the name or its nickname |
+| Move through the list | “Dixi, next agent” · “Dixi, previous agent” |
+| Create an agent | “Dixi, create a new agent” |
+| Dictate an instruction into the agent's box | “Dixi, start dictating”. From then on, everything you say is typed into the box, until you say: |
+| … send it (like pressing **Send**) | “Dixi, send” |
+| … stop dictating without sending | “Dixi, stop dictating” |
+| … start over | “Dixi, clear the text” |
+| Send whatever is in the box, without dictating | “Dixi, send” |
+| Open a side tab | “Dixi, open the terminal” · “Dixi, open the files” · “Dixi, open the changes” · “Dixi, open the PR” · “Dixi, open the tests” · “Dixi, open the task” |
+| Close the open side tab | “Dixi, close the tab” |
+| Answer the agent with a key | “Dixi, press Enter” · “Dixi, press Escape” · “Dixi, option one” (or two, or three) |
+| Stop the agent (asks for confirmation: “yes” or “no”) | “Dixi, stop the agent” |
+| Turn it back on | “Dixi, turn the agent on” |
+| Commands proposed for your terminal | “Dixi, run in a terminal” · “Dixi, check all” · “Dixi, check all except risky ones” · “Dixi, run selected” (asks for confirmation) |
+| See the list of commands | “Dixi, help” |
+
+While dictating, the word “Dixi” followed by anything else is typed as is (“Dixi Tower is…”). If you switch agents, dictation ends. Voice can't delete an agent: only the button does that.
+
 ### Your own terminal for the agent
 
 **Terminal** (in the console bar) opens a terminal of its own for that agent, in the working folder (worktree) where the agent works. It is one more tmux window, named `~<agent>`, running your login shell without the agent's variables. It is not an agent: it does not show up in the list or in `dixi-tower status`. It also works while the agent is stopped. **Stopping** the agent does not close it; **deleting** the agent does. Restarting the panel keeps it. **Close terminal** (with confirmation) closes it; if the shell exits on its own, you will see "Terminal closed" with **Open**.

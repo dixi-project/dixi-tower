@@ -267,6 +267,31 @@ Escribe en la caja bajo la consola y pulsa **Enter** para enviar (**Shift+Enter*
 - **Órdenes por voz con «Dixi».** En **Configuración › Agentes › Escuchar «Dixi»** (apagado por defecto; se aplica al marcarla, sin pulsar Guardar, y se guarda en ese navegador), o con el **botón del micrófono** junto a «Configuración», que la enciende y la apaga sin abrir el diálogo y se ve resaltado mientras escucha, el panel escucha mientras está abierto y responde a órdenes que empiezan por «Dixi»: «Dixi, abre los ajustes», «Dixi, abre el agente…» (busca por parecido entre los agentes abiertos, por su nombre, por una palabra del nombre de al menos 4 letras, como «sr22» en `sys_SR22`, o por su apodo), «Dixi, siguiente agente» y «Dixi, agente anterior» (en el orden de la lista tal como la ves, con sus filtros; al final vuelve a empezar), «Dixi, vamos a crear un nuevo agente», «Dixi, ejecuta en una terminal», «Dixi, marca todos», «Dixi, marca todos salvo los de riesgo» y «Dixi, ejecutar seleccionados», que siempre pide confirmación de voz («sí» o «no»). Si solo dices «Dixi», responde «Hola, ¿en qué te puedo ayudar?» y escucha la orden durante 8 segundos. **Solo usa reconocimiento en el equipo:** si el navegador no puede reconocer voz localmente (Chrome reciente sí y la primera vez descarga el idioma; Safari y Firefox no), la escucha no se activa y no se envía audio a la nube: usa Chrome para las órdenes por voz (ver «Navegador recomendado» en la sección 2). Deja abierta una sola pestaña del panel: con varias, cada una ejecutaría la orden. Con «Responder con voz» apagado, las respuestas solo se leen bajo los controles. Mientras dictas, deja de escuchar «Dixi».
 - **Interrumpir.** **Esc (interrumpir)** detiene lo que el agente está haciendo sin cerrarlo.
 
+### Todas las órdenes de voz
+
+Cada orden empieza por «Dixi». No hace falta decir la frase exacta: el panel acepta variantes (por ejemplo «abre el PR», «muestra el PR» o «pestaña PR»), sin importar mayúsculas ni acentos. «Dixi, ayuda» muestra esta lista en el panel.
+
+| Para | Di |
+|---|---|
+| Abrir los ajustes | «Dixi, abre los ajustes» |
+| Ir a un agente | «Dixi, abre el agente…» y su nombre, una palabra del nombre o su apodo |
+| Recorrer la lista | «Dixi, siguiente agente» · «Dixi, agente anterior» |
+| Crear un agente | «Dixi, vamos a crear un nuevo agente» |
+| Dictar una instrucción en la caja del agente | «Dixi, voy a dictar». Desde ahí, todo lo que digas se escribe en la caja, hasta que digas: |
+| … enviarla (como pulsar **Enviar**) | «Dixi, envía» |
+| … dejar de dictar sin enviar | «Dixi, termina» |
+| … empezar de nuevo | «Dixi, borra el texto» |
+| Enviar lo que haya en la caja, sin dictar | «Dixi, envía» |
+| Abrir una pestaña lateral | «Dixi, abre la terminal» · «Dixi, abre los archivos» · «Dixi, abre los cambios» · «Dixi, abre el PR» · «Dixi, abre las pruebas» · «Dixi, abre la tarea» |
+| Cerrar la pestaña lateral abierta | «Dixi, cierra la pestaña» |
+| Responder al agente con una tecla | «Dixi, pulsa Enter» · «Dixi, pulsa Escape» · «Dixi, opción uno» (o dos, o tres) |
+| Detener al agente (pide confirmación: «sí» o «no») | «Dixi, detén el agente» |
+| Encenderlo de nuevo | «Dixi, enciende el agente» |
+| Comandos propuestos para tu terminal | «Dixi, ejecuta en una terminal» · «Dixi, marca todos» · «Dixi, marca todos salvo los de riesgo» · «Dixi, ejecutar seleccionados» (pide confirmación) |
+| Ver la lista de órdenes | «Dixi, ayuda» |
+
+Al dictar, la palabra «Dixi» seguida de otra cosa se escribe tal cual («Dixi Tower es…»). Si cambias de agente, el dictado termina. Por voz no se elimina un agente: eso solo se hace con el botón.
+
 ### Tu propia terminal para el agente
 
 **Terminal** (en la barra de la consola) abre una terminal propia de ese agente, en la carpeta de trabajo (worktree) donde él trabaja. Es una ventana de tmux más, llamada `~<agente>`, con tu shell de login y sin las variables del agente. No es un agente: no aparece en la lista ni en `dixi-tower status`. Funciona también con el agente detenido. **Detener** el agente no la cierra; **eliminarlo** sí. Reiniciar el panel la conserva. **Cerrar terminal** (con confirmación) la cierra; si la shell termina por su cuenta, aparece «Terminal cerrada» con **Abrir**.
