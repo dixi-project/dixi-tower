@@ -75,6 +75,8 @@ jobs:
         run: tests/voz-siguiente.sh
       - name: Apodos de los agentes (únicos, editables y reconocidos por voz)
         run: tests/apodos.sh
+      - name: Voz — dictar, enviar, pestañas, detener, encender, teclas y ayuda
+        run: tests/voz-ordenes.sh
       - name: Voz — dice qué oyó al no entender y acepta «ajuste»
         run: tests/voz-oido.sh
       - name: Voz — tras responder en voz alta, la escucha se retoma

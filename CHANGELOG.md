@@ -9,6 +9,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 ### Añadido
 
 - Apodo para cada agente: un nombre corto y único (por ejemplo «SR22» para `sys_SR22`) que se pone con el botón «Apodo» de su ficha. La lista, la ficha, el buscador y la voz lo reconocen; el nombre del agente no cambia.
+- Órdenes de voz para todo lo que se hace dentro de un agente: dictar una instrucción en su caja («Dixi, voy a dictar» y, al terminar, «Dixi, envía», «Dixi, termina» o «Dixi, borra el texto»), enviar, abrir las pestañas Terminal, Archivos, Cambios, PR, Pruebas y Tarea, cerrarlas, pulsar Enter, Escape u opción 1, 2 o 3, detener el agente (con confirmación), encenderlo de nuevo y «Dixi, ayuda». El manual las lista todas.
 
 ### Cambiado
 

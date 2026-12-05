@@ -3253,6 +3253,11 @@ JS = """
     return 1-d[m][n]/Math.max(m,n);
   }
   var ORDENES_VOZ=['marcar_seguros','marcar_todos','ejecutar','terminal','nuevo','ajustes','agente'];
+  // Órdenes dentro de un agente (frases voz_o_* de data-textos). p_* abre una pestaña lateral y
+  // t_* pulsa una tecla en la consola del agente.
+  var ORDENES_EXTRA=['detener','encender','dictar','enviar','borrar','cerrar_lateral','p_terminal','p_archivos',
+      'p_cambios','p_pr','p_pruebas','p_tarea','t_enter','t_escape','t_1','t_2','t_3','ayuda'],
+      TECLAS_VOZ={t_enter:'Enter',t_escape:'Escape',t_1:'1',t_2:'2',t_3:'3'};
   function interpretarVoz(texto,frases,agentes,despierto){
     var pal=normalizarVoz(texto).split(' ').filter(Boolean),r={despierta:!!despierto,accion:null,agente:null,opciones:[]};
     var w=encontrarVoz(pal,frases.despertar);
@@ -3267,6 +3272,14 @@ JS = """
     // «siguiente agente» / «agente anterior»: van antes que «agente», que también casaría.
     if(frases.siguiente&&encontrarVoz(pal,frases.siguiente)){r.accion='agente';r.paso=1;return r;}
     if(frases.anterior&&encontrarVoz(pal,frases.anterior)){r.accion='agente';r.paso=-1;return r;}
+    for(var e=0;e<ORDENES_EXTRA.length;e++){
+      var ox=ORDENES_EXTRA[e];
+      if(!frases[ox]||!encontrarVoz(pal,frases[ox]))continue;
+      if(ox.indexOf('p_')===0){r.accion='pestana';r.pestana=ox.slice(2);}
+      else if(ox.indexOf('t_')===0){r.accion='tecla';r.tecla=TECLAS_VOZ[ox];}
+      else r.accion=ox;
+      return r;
+    }
     for(var i=0;i<ORDENES_VOZ.length;i++){
       var m=encontrarVoz(pal,frases[ORDENES_VOZ[i]]);
       if(!m)continue;
@@ -3293,6 +3306,22 @@ JS = """
     r.accion='desconocida';
     return r;
   }
+  // Mientras se dicta, cada frase va a la caja tal cual; «Dixi» seguido de enviar, terminar o borrar
+  // cierra el dictado con esa orden (lo dicho antes de «Dixi» se añade igual). «Dixi» sin una de esas
+  // órdenes detrás se queda como texto («Dixi Tower es…»).
+  function dictadoVoz(texto,frases){
+    var tk=String(texto||'').trim().split(/\\s+/).filter(Boolean),
+        desp=(frases.despertar||[]).filter(function(x){return x.length===1;}).map(function(x){return x[0];});
+    for(var i=0;i<tk.length;i++){
+      if(desp.indexOf(normalizarVoz(tk[i]))<0)continue;
+      var antes=tk.slice(0,i).join(' '),resto=normalizarVoz(tk.slice(i+1).join(' ')).split(' ').filter(Boolean);
+      if(!resto.length)return {texto:antes,orden:null};
+      var ords=['enviar','terminar','borrar'];
+      for(var j=0;j<ords.length;j++){var m=frases[ords[j]]&&encontrarVoz(resto,frases[ords[j]]);if(m&&m.ini<=1)return {texto:antes,orden:ords[j]};}
+      break;
+    }
+    return {texto:tk.join(' '),orden:null};
+  }
   // El agente al que ir desde `actual` en la lista visible, con vuelta al principio o al final.
   function pasoAgente(nombres,actual,paso){
     var n=(nombres||[]).length;if(!n)return null;
@@ -3303,7 +3332,8 @@ JS = """
 
   // ── Voz: escucha. Solo reconocimiento en el equipo (processLocally): nunca se envía audio a la nube.
   var vozEl=$('voz-estado'),vozT=JSON.parse(vozEl.dataset.textos),
-      vozFrases=prepararFrases(Object.assign(JSON.parse(vozEl.dataset.frases),{siguiente:vozT.n_siguiente||'',anterior:vozT.n_anterior||''})),
+      vozFrases=prepararFrases(Object.assign(JSON.parse(vozEl.dataset.frases),{siguiente:vozT.n_siguiente||'',anterior:vozT.n_anterior||''},Object.keys(vozT).reduce(function(o,k){if(k.indexOf('o_')===0)o[k.slice(2)]=vozT[k];return o;},{}))),
+      vozDictado=null,
       vozRec=null,vozFlujo=null,vozActiva=false,vozPausa=0,vozHablando=false,vozDespierto=0,vozPendiente=null,vozPendienteHasta=0,vozDesde=0,vozFrase=null,vozReinicios=0,vozUltErr='';
   // Vigilante: el reconocimiento en el equipo de Chrome puede detectar voz y no devolver texto ni
   // terminar nunca (ni con abort). Tras VOZ_COLGADA ms sin eventos con voz detectada, la sesión se da
@@ -3381,6 +3411,16 @@ JS = """
   function vozOir(texto){
     window.vozVisto='';
     if(localStorage.getItem('torre.voz.ver')==='1'){window.vozVisto=vozT.oido.replace('{texto}',function(){return String(texto).trim();});vozMostrar(window.vozVisto);}
+    if(vozDictado&&(vozDictado!==sel||form.hidden))vozDictadoFin();
+    if(vozDictado){
+      var d=dictadoVoz(texto,vozFrases);
+      if(d.texto){var v=txt.value;txt.value=(v&&!/\\s$/.test(v)?v+' ':v)+d.texto;borradores[sel]=txt.value;}
+      if(d.orden==='enviar'){vozDictadoFin();vozEnviar();}
+      else if(d.orden==='terminar'){vozDictadoFin();vozDecir(vozT.ok_terminar);}
+      else if(d.orden==='borrar'){txt.value='';borradores[sel]='';vozDecir(vozT.ok_borrar,function(){vozMostrar(vozT.dictando);});}
+      else if(!window.vozVisto)vozMostrar(vozT.dictando);
+      return;
+    }
     var ahora=Date.now(),pendiente=vozPendiente&&ahora<vozPendienteHasta?vozPendiente:null;
     var nombres=items().map(function(b){return b.dataset.p;}),
         candidatos=items().map(function(b){return b.dataset.apodo?{n:b.dataset.p,voz:[b.dataset.p,b.dataset.apodo]}:b.dataset.p;});
@@ -3391,6 +3431,13 @@ JS = """
     vozPendiente=null;
     if(r.accion===null){vozDecir(vozT.hola,function(){vozDespierto=Date.now()+8000;vozMostrar(vozT.te_escucho);});return;}
     vozHacer(r,nombres);
+  }
+  // Dictado por voz: la escucha de «Dixi» escribe en la caja del agente hasta «Dixi, envía» o «Dixi, termina».
+  function vozDictadoFin(){vozDictado=null;sugerir(propuesta);vozMostrar(vozT.escuchando);}
+  function vozEnviar(){
+    if(!sel||form.hidden){vozDecir(sel?vozT.apagado:vozT.sin_agente);return;}
+    if(!txt.value.trim()){vozDecir(vozT.nada_enviar);return;}
+    vozDecir(vozT.ok_enviar);form.requestSubmit();
   }
   // Cómo se nombra un agente al hablar: su apodo, si tiene.
   function vozNombre(p){var b=items().filter(function(x){return x.dataset.p===p;})[0];return (b&&b.dataset.apodo)||p;}
@@ -3430,6 +3477,42 @@ JS = """
       vozPendienteHasta=Date.now()+15000;
       vozDecir((riesgo?vozT.confirmar_riesgo:vozT.confirmar_ejecutar).replace('{n}',l.length));
     }
+    else if(a==='dictar'){
+      if(!sel||form.hidden){vozDecir(sel?vozT.apagado:vozT.sin_agente);return;}
+      vozDictado=sel;txt.placeholder=txt.dataset.escuchando;
+      vozDecir(vozT.ok_dictar,function(){if(vozDictado)vozMostrar(vozT.dictando);});
+    }
+    else if(a==='enviar')vozEnviar();
+    else if(a==='borrar'){txt.value='';if(sel)borradores[sel]='';vozDecir(vozT.ok_borrar);}
+    else if(a==='pestana'){
+      if(!sel){vozDecir(vozT.sin_agente);return;}
+      if($('lateral').hidden){vozDecir(vozT.sin_pestanas);return;}
+      var pb=$({terminal:'sh',archivos:'ar',cambios:'cb',pr:'pr',pruebas:'pb',tarea:'ta'}[r.pestana]+'-pestana');
+      vozDecir(vozT.ok_pestana.replace('{pestana}',function(){return pb.firstChild.textContent.trim();}));
+      if(!pb.hidden)pb.click();
+    }
+    else if(a==='cerrar_lateral'){
+      var ab=['sh','ar','cb','pr','pb','ta'].filter(function(k){var x=$(k+'-plegar');return x&&x.getAttribute('aria-expanded')==='true';})[0];
+      if(ab){vozDecir(vozT.ok_cerrar_lateral);$(ab+'-plegar').click();}else vozDecir(vozT.nada_lateral);
+    }
+    else if(a==='detener'){
+      if(!sel||form.hidden){vozDecir(sel?vozT.apagado:vozT.sin_agente);return;}
+      // Detener a un agente pide confirmación de voz, como ejecutar comandos.
+      var pd=sel;
+      vozPendiente=function(){vozDecir(vozT.ok_detener);accion({proyecto:pd,detener:true});};
+      vozPendienteHasta=Date.now()+15000;
+      vozDecir(vozT.confirmar_detener.replace('{agente}',function(){return vozNombre(pd);}));
+    }
+    else if(a==='encender'){
+      if(!sel){vozDecir(vozT.sin_agente);return;}
+      if($('apagado').hidden){vozDecir(vozT.ya_encendido);return;}
+      vozDecir(vozT.ok_encender);$('reanudar').click();
+    }
+    else if(a==='tecla'){
+      if(!sel||form.hidden){vozDecir(sel?vozT.apagado:vozT.sin_agente);return;}
+      vozDecir(vozT.ok_tecla.replace('{tecla}',function(){return r.tecla;}));accion({proyecto:sel,tecla:r.tecla});
+    }
+    else if(a==='ayuda')vozDecir(vozT.lista);
     else{
       // Dice la ayuda y, escrito, lo que oyó: así se ve si el reconocimiento transcribió otra cosa.
       vozDecir(vozT.no_entendi);
