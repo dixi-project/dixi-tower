@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.7] — 2026-12-07
+
 ### Añadido
 
 - Botón **Integrar PR** en la pestaña PR: integra el pull request del agente en la rama base desde el panel, con un segundo clic de confirmación, el método que admita el repositorio y sin saltarse las reglas de GitHub. Después, **Avisar al agente** le pide que compruebe y limpie.
