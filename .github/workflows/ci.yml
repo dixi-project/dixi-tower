@@ -75,6 +75,8 @@ jobs:
         run: tests/voz-siguiente.sh
       - name: Autónoma — sin esperas por la integración ni comandos que el agente puede correr
         run: tests/autonoma-sin-esperas.sh
+      - name: Autónoma hasta terminar (Auto-continuar siempre activo y reglas de trabajo continuo)
+        run: tests/autonoma-hasta-terminar.sh
       - name: Publicación — etiqueta automática al integrar una versión nueva
         run: tests/release-automatica.sh
       - name: Apodos de los agentes (únicos, editables y reconocidos por voz)

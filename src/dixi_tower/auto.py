@@ -21,6 +21,7 @@ import config
 from mensajes import t
 
 MAX_RACHA = 10            # envíos seguidos sin intervención humana, pase lo que pase
+MAX_RACHA_AUTONOMA = 30   # lo mismo en una sesión Autónoma, que trabaja hasta terminar
 EDAD_MAX = 900            # un turno más viejo que esto (más la espera) ya no se continúa
 AGENTE_VALIDO = re.compile(r"^[\w@-][\w.@-]*$")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
@@ -201,6 +202,17 @@ def _pantalla_libre(pantalla, motor):
     return "" if caja == "" else "caja"
 
 
+def efectiva(conf, estado):
+    """La conf de auto_continuar con la que se decide. Una sesión Autónoma trabaja hasta terminar:
+    Auto-continuar siempre activo y una racha mayor; `max` (seguidas sin un commit nuevo) y `espera`
+    son los configurados. Pura: devuelve un dict nuevo y no toca `conf`."""
+    estado = estado if isinstance(estado, dict) else {}
+    autonomia = estado.get("autonomia_sesion") or (estado.get("config") or {}).get("autonomia")
+    if autonomia != "autonoma":
+        return conf
+    return dict(conf, activo=True, racha_max=MAX_RACHA_AUTONOMA)
+
+
 def decidir(estado, conf, auto, pantalla, ahora, bloqueo_ts, limite):
     """(accion, motivo) con accion en nada|programar|esperar|enviar. Pura: no lee ni escribe nada."""
     if not conf.get("activo"):
@@ -224,7 +236,7 @@ def decidir(estado, conf, auto, pantalla, ahora, bloqueo_ts, limite):
         return "nada", "estado"
     if pantalla is None:
         return "nada", "sin_ventana"
-    if (auto.get("usados") or 0) >= conf.get("max", 3) or (auto.get("racha") or 0) >= MAX_RACHA:
+    if (auto.get("usados") or 0) >= conf.get("max", 3) or (auto.get("racha") or 0) >= conf.get("racha_max", MAX_RACHA):
         return "nada", "tope"
     if limite:
         return "nada", "limite"
@@ -253,7 +265,7 @@ def _procesar(agente, ahora=None):
     estado = _leer_json(config.ruta_estado(agente))
     if not estado:
         return
-    conf = config.de_agente(agente)["auto_continuar"]
+    conf = efectiva(config.de_agente(agente)["auto_continuar"], estado)
     with _cerrojo:
         auto = _leer_auto(agente)
         previo = json.dumps(auto, sort_keys=True)
@@ -374,8 +386,7 @@ def cancelar(agente):
 
 def resumen(agente):
     """Qué mostrar en la interfaz: {"estado", "usados", "max", "segundos"}."""
-    conf = config.de_agente(agente)
-    ac = conf["auto_continuar"]
+    ac = efectiva(config.de_agente(agente)["auto_continuar"], _leer_json(config.ruta_estado(agente)))
     r = {"estado": "activo", "usados": 0, "max": ac["max"], "segundos": None}
     if not ac["activo"]:
         r["estado"] = "off"
