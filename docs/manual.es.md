@@ -342,7 +342,9 @@ Debajo de **Cambios** está la pestaña **PR**: el pull request de la rama del a
 - **Checks**: cada check de la CI con su resultado (✓ correcto, ✗ falló, ● en curso). Si el mismo check corrió varias veces, cuenta el peor resultado. Un clic en el nombre abre su página.
 - En un check rojo de GitHub Actions, **Pasar al agente** lee las últimas líneas del log del fallo y se las envía al agente, con la indicación de buscar la causa, corregirla y volver a empujar su rama.
 - **Comentarios**: los últimos comentarios y revisiones del pull request.
-- Se refresca sola cada minuto mientras está abierta; **Actualizar** lo hace al momento. Solo lee: no integra, no comenta y no relanza nada. Sin `gh` (o sin `gh auth login`) lo avisa.
+- **Integrar PR**: con el pull request abierto, integra en la rama base con tu sesión de `gh`. Pide un segundo clic («¿Integrar en main? Clic otra vez», 5 segundos) y se desactiva si es borrador o tiene conflictos. Usa el método que admita el repositorio (merge, si no squash, si no rebase) y nunca se salta las reglas de GitHub: si faltan checks requeridos, revisiones o la firma que exige el proyecto, muestra el motivo que da GitHub y no integra. No borra la rama: al terminar, **Avisar al agente** le dice que integraste para que compruebe y limpie su rama y su worktree. **En muchos proyectos integrar despliega a producción.**
+- **Solo tú puedes integrar.** El botón usa el token del panel, que los agentes no pueden leer ni nombrar: su barrera bloquea `gh pr merge` y cualquier comando que mencione el token, y sus permisos niegan leer `panel.token`. Es una barrera de patrones: reduce el riesgo, pero la revisión del PR sigue siendo tuya.
+- Se refresca sola cada minuto mientras está abierta; **Actualizar** lo hace al momento. Aparte de **Integrar PR**, solo lee: no comenta ni relanza nada. Sin `gh` (o sin `gh auth login`) lo avisa.
 
 ### Pestaña Pruebas
 
