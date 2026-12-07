@@ -162,6 +162,12 @@ def _capturar(wid, desde, hasta, cmd=""):
 def _cerrar_salidas(p):
     """Rellena la salida de los comandos ya terminados. El último, solo con la terminal libre."""
     items = p["items"]
+    if not shell.existe(p["wid"]):
+        # La terminal se cerró: no habrá más salida. Se entrega lo que hay en vez de esperar 24 h.
+        for it in items:
+            if it["salida"] is None:
+                it["salida"] = []
+        return
     for n, it in enumerate(items):
         if it["salida"] is not None:
             continue
@@ -243,7 +249,7 @@ def tick(estado_de, escribir, ahora=None):
             if any(it["salida"] is None for it in p["items"]):
                 p["libre_desde"] = None
                 continue
-            if not shell.libre(p["wid"]):
+            if shell.existe(p["wid"]) and not shell.libre(p["wid"]):
                 p["libre_desde"] = None
                 continue
             p["libre_desde"] = p["libre_desde"] or ahora

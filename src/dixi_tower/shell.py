@@ -135,6 +135,12 @@ def cerrar(wid):
     _tmux("kill-window", "-t", wid)
 
 
+def existe(wid):
+    """False solo si tmux responde y la ventana ya no está; ante un fallo de tmux, True."""
+    r = _tmux("list-windows", "-a", "-F", "#{window_id}")
+    return r.returncode != 0 or wid in r.stdout.split()
+
+
 def libre(wid):
     """La shell esta quieta: el proceso en primer plano es la propia shell."""
     actual = _salida("display-message", "-p", "-t", wid, "#{pane_current_command}")

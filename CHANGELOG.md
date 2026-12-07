@@ -6,6 +6,13 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Corregido
+
+- El aviso al agente de lo que ejecutaste en «Tu terminal» se quedaba sin entregar en tres casos que ahora se resuelven:
+  - cuando Claude Code compactaba la conversación en reposo, el agente quedaba marcado como «trabajando»; ahora la compactación no cambia su estado;
+  - cuando un turno se cortaba por un error de la API sin cerrar del todo; ahora, tras 90 s de pantalla quieta, sin «esc to interrupt» y con la caja vacía, el agente cuenta como en pausa;
+  - cuando la terminal del comando se cerraba, el aviso esperaba 24 h; ahora se entrega sin la salida.
+
 ## [0.5.6] — 2026-12-05
 
 ### Añadido
