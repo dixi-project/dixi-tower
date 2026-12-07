@@ -2,9 +2,11 @@
 
   estado(raiz)            → (código, {"pr": {...} | None})
   log_fallo(raiz, url)    → (código, {"log", "recortado"}): las últimas líneas de un job fallido
+  integrar(raiz, numero)  → (código, {"integrado", "numero", "metodo"}): lo pide la persona con el
+                            botón «Integrar PR»; nunca un agente (la guardia le niega el token)
 
-Todo se lee con la CLI de GitHub (`gh`) desde el worktree del agente, con la sesión que ya tenga
-la persona. Solo lectura: no integra, no comenta, no relanza nada. Los errores devuelven
+Todo va por la CLI de GitHub (`gh`) desde el worktree del agente, con la sesión que ya tenga
+la persona. Aparte de integrar, solo lee: no comenta ni relanza nada. Los errores devuelven
 {"clave": <clave del catálogo>} para que el panel los traduzca. Compatible con Python 3.9.
 """
 import json
@@ -109,3 +111,48 @@ def log_fallo(raiz, url):
         texto = texto[-LOG_MAX:]
         texto = texto[texto.find("\n") + 1:] if "\n" in texto else texto
     return 200, {"log": texto, "recortado": recortado}
+
+
+DETALLE_MAX = 300       # caracteres del motivo que da GitHub al rechazar la integración
+METODOS = (("mergeCommitAllowed", "merge"), ("squashMergeAllowed", "squash"), ("rebaseMergeAllowed", "rebase"))
+
+
+def integrar(raiz, numero):
+    """Integra el PR de la rama del agente, si sigue siendo `numero`, está abierto, no es borrador y
+    no tiene conflictos. Usa el primer método que admita el repositorio (merge, squash, rebase) y
+    deja que las reglas de GitHub (checks requeridos, revisiones) decidan: nunca --admin ni --auto.
+    No borra la rama: su worktree sigue abierto y la limpieza es del agente."""
+    if type(numero) is not int or numero <= 0:
+        return 400, {"clave": "pr_error"}
+    salida, error = _gh(raiz, "pr", "view", "--json", "number,state,isDraft,mergeable")
+    if error == "sin_gh":
+        return 503, {"clave": "pr_sin_gh"}
+    try:
+        d = json.loads(salida) if not error else None
+    except ValueError:
+        d = None
+    if not isinstance(d, dict):
+        return 502, {"clave": "pr_error"}
+    if d.get("number") != numero:
+        return 409, {"clave": "pr_cambio"}
+    if d.get("state") != "OPEN":
+        return 409, {"clave": "pr_no_abierto"}
+    if d.get("isDraft"):
+        return 409, {"clave": "pr_es_borrador"}
+    if d.get("mergeable") == "CONFLICTING":
+        return 409, {"clave": "pr_con_conflictos"}
+    salida, error = _gh(raiz, "repo", "view", "--json", ",".join(c for c, _ in METODOS))
+    try:
+        permitidos = json.loads(salida) if not error else {}
+    except ValueError:
+        permitidos = {}
+    metodo = next((m for c, m in METODOS if permitidos.get(c)), "merge")
+    try:
+        r = subprocess.run(["gh", "pr", "merge", str(numero), "--" + metodo], cwd=raiz,
+                           capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return 502, {"clave": "pr_no_integrado", "detalle": ""}
+    if r.returncode != 0:
+        lineas = [l.strip() for l in (r.stderr or r.stdout or "").splitlines() if l.strip()]
+        return 502, {"clave": "pr_no_integrado", "detalle": (lineas[-1] if lineas else "")[:DETALLE_MAX]}
+    return 200, {"integrado": True, "numero": numero, "metodo": metodo}

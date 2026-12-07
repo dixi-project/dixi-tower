@@ -82,7 +82,8 @@
       "Read(./**/*.pem)",
       "Read(./**/*.key)",
       "Read(~/.ssh/**)",
-      "Read(~/.aws/**)"
+      "Read(~/.aws/**)",
+      "Read(**/panel.token)"
     ]
   },
   "hooks": {
