@@ -22,7 +22,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20   # la app de macOS compila Swift (~2 min); con 15 la cola de macOS lo cortaba
     steps:
       - uses: actions/checkout@v7
       - name: Instalar tmux
