@@ -342,7 +342,9 @@ Debajo de **Cambios** está la pestaña **PR**: el pull request de la rama del a
 - **Checks**: cada check de la CI con su resultado (✓ correcto, ✗ falló, ● en curso). Si el mismo check corrió varias veces, cuenta el peor resultado. Un clic en el nombre abre su página.
 - En un check rojo de GitHub Actions, **Pasar al agente** lee las últimas líneas del log del fallo y se las envía al agente, con la indicación de buscar la causa, corregirla y volver a empujar su rama.
 - **Comentarios**: los últimos comentarios y revisiones del pull request.
-- Se refresca sola cada minuto mientras está abierta; **Actualizar** lo hace al momento. Solo lee: no integra, no comenta y no relanza nada. Sin `gh` (o sin `gh auth login`) lo avisa.
+- **Integrar PR**: con el pull request abierto, integra en la rama base con tu sesión de `gh`. Pide un segundo clic («¿Integrar en main? Clic otra vez», 5 segundos) y se desactiva si es borrador o tiene conflictos. Usa el método que admita el repositorio (merge, si no squash, si no rebase) y nunca se salta las reglas de GitHub: si faltan checks requeridos, revisiones o la firma que exige el proyecto, muestra el motivo que da GitHub y no integra. No borra la rama: al terminar, **Avisar al agente** le dice que integraste para que compruebe y limpie su rama y su worktree. **En muchos proyectos integrar despliega a producción.**
+- **Solo tú puedes integrar.** El botón usa el token del panel, que los agentes no pueden leer ni nombrar: su barrera bloquea `gh pr merge` y cualquier comando que mencione el token, y sus permisos niegan leer `panel.token`. Es una barrera de patrones: reduce el riesgo, pero la revisión del PR sigue siendo tuya.
+- Se refresca sola cada minuto mientras está abierta; **Actualizar** lo hace al momento. Aparte de **Integrar PR**, solo lee: no comenta ni relanza nada. Sin `gh` (o sin `gh auth login`) lo avisa.
 
 ### Pestaña Pruebas
 
@@ -370,6 +372,8 @@ Las reglas de cada agente le piden cerrar **cada** turno con una última línea:
 No continúa si el agente pregunta o te necesita, si hay una caja de permiso o de arranque en pantalla, si hay texto tuyo en la caja de entrada, si la guardia bloqueó una orden en el turno, si llegó al límite de uso, si no hay marcador o si pasó el máximo. El contador vuelve a cero con un mensaje tuyo o con un commit nuevo, y nunca pasa de 10 envíos seguidos sin ti. Cada envío y cada rechazo queda en `~/.dixi-tower/auto/registro.log`. Funciona mientras el panel esté encendido; con `DIXI_TOWER_AUTO=0` el panel no arranca el hilo. Con Codex, lo que escribes directamente en su terminal no reinicia el contador (sí un commit o un mensaje desde el panel).
 
 Los agentes que crees después guardan su propia configuración de auto-continuar al lanzarse y no siguen los cambios posteriores de la global; ajústalos por agente en sus Ajustes.
+
+**En Autónoma, el agente trabaja hasta terminar.** Si lanzas un agente con la autonomía **Autónoma**, Auto-continuar queda siempre activo para él, aunque esté apagado en la configuración, y su tope de envíos seguidos sin ti sube de 10 a 30. El máximo sin un commit nuevo y la espera siguen siendo los que configures, así que un agente que no avanza se detiene igual. Sus reglas le piden llevar el encargo de punta a punta: planificar, probar, implementar y abrir **un solo PR** con la CI en verde, cerrando con `[[dixi:sigo]]` mientras le quede trabajo. También le piden dividir el trabajo con **subagentes** cuando hay partes independientes (hasta el máximo de subagentes de la configuración), usar las **skills** del proyecto, la CLI o los conectores que tenga, y darle un worktree aislado a un subagente que edite en paralelo. No integra ni despliega: eso pasa cuando integras su PR. Es el «/loop» de la torre: no hace falta escribirle `/loop` al agente. Si no quieres que siga solo, lánzalo en **Equilibrada** o cancela la espera en su ficha.
 
 ### Seguir con la siguiente tarea
 

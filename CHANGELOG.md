@@ -6,12 +6,24 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- Botón **Integrar PR** en la pestaña PR: integra el pull request del agente en la rama base desde el panel, con un segundo clic de confirmación, el método que admita el repositorio y sin saltarse las reglas de GitHub. Después, **Avisar al agente** le pide que compruebe y limpie.
+
+### Cambiado
+
+- En **Autónoma**, el agente trabaja hasta terminar: Auto-continuar queda siempre activo para esa sesión (hasta 30 envíos seguidos sin ti, con el mismo máximo sin un commit nuevo) y sus reglas le piden llevar el encargo de punta a punta hasta un solo PR, dividiendo el trabajo con subagentes y usando las skills, la CLI o los conectores del proyecto.
+
 ### Corregido
 
 - El aviso al agente de lo que ejecutaste en «Tu terminal» se quedaba sin entregar en tres casos que ahora se resuelven:
   - cuando Claude Code compactaba la conversación en reposo, el agente quedaba marcado como «trabajando»; ahora la compactación no cambia su estado;
   - cuando un turno se cortaba por un error de la API sin cerrar del todo; ahora, tras 90 s de pantalla quieta, sin «esc to interrupt» y con la caja vacía, el agente cuenta como en pausa;
   - cuando la terminal del comando se cerraba, el aviso esperaba 24 h; ahora se entrega sin la salida.
+
+### Seguridad
+
+- La barrera de los agentes bloquea cualquier comando que nombre el token del panel, y sus permisos niegan leer `panel.token`: así un agente no puede usar las acciones del panel, como integrar, por su cuenta.
 
 ## [0.5.6] — 2026-12-05
 

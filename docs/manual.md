@@ -340,7 +340,9 @@ Below **Changes** is the **PR** tab: the pull request of the agent's branch, rea
 - **Checks**: each CI check with its result (✓ passed, ✗ failed, ● running). If the same check ran several times, the worst result counts. Clicking the name opens its page.
 - On a red GitHub Actions check, **Send to agent** reads the last lines of the failure log and sends them to the agent, asking it to find the cause, fix it and push its branch again.
 - **Comments**: the latest comments and reviews on the pull request.
-- It refreshes itself every minute while open; **Refresh** does it right away. It only reads: it does not merge, comment or re-run anything. Without `gh` (or `gh auth login`) it says so.
+- **Merge PR**: while the pull request is open, merges it into the base branch with your `gh` session. It asks for a second click (“Merge into main? Click again”, 5 seconds) and is disabled for drafts or PRs with conflicts. It uses the method the repository allows (merge, else squash, else rebase) and never bypasses GitHub's rules: if required checks, reviews or the sign-off the project requires are missing, it shows GitHub's reason and does not merge. It does not delete the branch: afterwards, **Tell the agent** lets it know you merged so it checks and cleans up its branch and worktree. **In many projects merging deploys to production.**
+- **Only you can merge.** The button uses the panel token, which agents can neither read nor name: their guard blocks `gh pr merge` and any command that mentions the token, and their permissions deny reading `panel.token`. It is a pattern-based guard: it reduces the risk, but reviewing the PR is still up to you.
+- It refreshes itself every minute while open; **Refresh** does it right away. Apart from **Merge PR**, it only reads: it does not comment or re-run anything. Without `gh` (or `gh auth login`) it says so.
 
 ### Tests tab
 
@@ -368,6 +370,8 @@ Each agent's rules ask it to end **every** turn with a final line: `[[dixi:termi
 It does not continue if the agent asks or needs you, if a permission or startup box is on screen, if there is text of yours in the input box, if the guard blocked a command during the turn, if the usage limit was reached, if there is no marker or if the maximum was hit. The counter resets with a message from you or a new commit, and never goes past 10 sends in a row without you. Every send and every refusal is logged in `~/.dixi-tower/auto/registro.log`. It works while the panel is running; with `DIXI_TOWER_AUTO=0` the panel does not start the thread. With Codex, what you type directly into its terminal does not reset the counter (a commit or a message from the panel does).
 
 Agents you create later store their own auto-continue settings when launched and do not follow later changes to the global ones; adjust them per agent in their Settings.
+
+**In Autonomous mode, the agent works until it is done.** If you launch an agent with the **Autonomous** level, Auto-continue is always on for it, even if it is off in the settings, and its cap of sends in a row without you goes from 10 to 30. The maximum without a new commit and the wait are still the ones you set, so an agent that makes no progress still stops. Its rules ask it to carry the task end to end: plan, test, implement and open **a single PR** with green CI, ending with `[[dixi:sigo]]` while work is left. They also ask it to split the work with **subagents** when there are independent parts (up to the subagent maximum in the settings), use the project's **skills**, the CLI or the connectors it has, and give an isolated worktree to a subagent that edits in parallel. It does not merge or deploy: that happens when you merge its PR. This is the tower's "/loop": you don't need to type `/loop` to the agent. If you don't want it to keep going on its own, launch it in **Balanced** or cancel the wait on its card.
 
 ### Move on to the next task
 
