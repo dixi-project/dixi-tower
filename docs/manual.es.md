@@ -71,6 +71,16 @@ Todo lo imprescindible está.
 
 Una línea con ✗ te dice qué falta. Ejecuta `dixi-tower` sin argumentos para ver todos los comandos. Todo sale en el idioma de tu sistema; para fijarlo, usa `DIXI_TOWER_LANG=es` (también `en`, `pt`, `fr` o `de`; cualquier otro valor cae a inglés).
 
+### App de escritorio en macOS
+
+En lugar de abrir el panel en el navegador, puedes usar la app **Dixi Tower** (macOS 13 o posterior, Apple silicon e Intel):
+
+- **Instalar:** abre `DixiTower-<versión>.dmg` y arrastra **Dixi Tower** a Aplicaciones. Para generarla tú desde el repositorio: `apps/macos/build.sh` (necesita Xcode); deja la app y el `.dmg` en `dist/`. Mientras la app no esté firmada con Developer ID, macOS avisa la primera vez: haz clic derecho en la app › **Abrir**.
+- **Primer uso:** la app usa Python, tmux y git de tu Mac. Si no encuentra `dixi-tower`, ofrece instalarlo desde PyPI con `uv` o `pipx`; después lo registra como servicio (`dixi-tower servicio instalar`) y muestra el panel. Si el panel no arranca, enseña la salida de `dixi-tower doctor` con lo que falta.
+- **Ventana y barra de menú:** la ventana muestra el panel en el idioma de tu sistema. En la barra de menú, el ícono de Dixi Tower lleva el número de agentes que te necesitan; su menú los lista (clic para abrir ese agente), y tiene **Abrir el panel** y **Reiniciar el panel**.
+- **Cerrar la ventana no apaga el panel:** es un servicio y sigue con tus agentes. La app sigue en la barra de menú hasta que eliges **Salir de Dixi Tower**.
+- **La voz** («Dixi» y el dictado con la barra espaciadora) no funciona en la ventana de la app, por la misma razón que en Safari: para hablar con el panel, ábrelo en Chrome.
+
 ### En Windows (WSL2)
 
 Dixi Tower funciona en Windows dentro de WSL2, el Linux que viene con Windows 10 y 11. El panel se abre en tu navegador de Windows de siempre.
