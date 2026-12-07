@@ -46,6 +46,10 @@ def main():
         d = {}
 
     avisar = None
+    if nombre == "SessionStart" and ev.get("source") == "compact" and d.get("estado") in ("en_pausa", "te_necesita"):
+        # Compactar en reposo (idleCompaction) no es trabajo: con «trabajando» y sin el `Stop` que lo
+        # devuelva, el agente parecería ocupado y no le llegaría el relevo de la terminal.
+        return
     if nombre in ("SessionStart", "UserPromptSubmit"):
         d["estado"] = "trabajando"
         # El «continúa» automático de la torre no cuenta como intervención de la persona.

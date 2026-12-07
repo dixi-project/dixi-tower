@@ -123,6 +123,8 @@ jobs:
         run: tests/relevo.sh
       - name: Integración del relevo con auto-continuar y el panel
         run: tests/relevo-integracion.sh
+      - name: Relevo sin Stop (compactación en reposo, turno cortado y terminal cerrada)
+        run: tests/relevo-sin-stop.sh
       - name: Relevo con pantalla ocupada y retención de auto-continuar
         run: tests/relevo-pantalla.sh
       - name: Ajustes del panel (lista, letra de la terminal, ayuda y barra de agentes)

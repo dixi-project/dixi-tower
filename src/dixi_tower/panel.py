@@ -1308,9 +1308,28 @@ def accion(datos):
     return 400, tr("p_peticion", i)
 
 
+RELEVO_QUIETA = 90   # segundos de pantalla quieta para dar por terminado un turno sin `Stop`
+
+
 def estado_para_relevo(agente):
     a = next((x for x in ligero() if x["agente"] == agente), None)
-    return (bool(a and a["viva"]), a["estado"] if a else None)
+    viva, estado = bool(a and a["viva"]), a["estado"] if a else None
+    if viva and estado == "trabajando" and _turno_cortado(agente):
+        estado = "en_pausa"
+    return viva, estado
+
+
+def _turno_cortado(agente):
+    """Un agente Claude que el hook da por «trabajando» pero cuyo turno terminó sin `Stop` (p. ej.
+    «API Error: Connection lost»): pantalla quieta hace rato, sin «esc to interrupt» ni menús y con
+    la caja de entrada vacía."""
+    if config.motor_base((config.de_agente(agente) or {}).get("motor") or "claude") != "claude":
+        return False
+    _, quieta = estado_por_pantalla(agente)
+    if quieta < RELEVO_QUIETA:
+        return False
+    wid = shell.ventana_agente(sesion(), agente)
+    return bool(wid) and auto._pantalla_libre(auto._capturar(wid) or "", "claude") == ""
 
 
 def _pantalla_ocupada(wid, agente):
