@@ -59,6 +59,8 @@ REGLAS = [
     (r"\brm\s+-[a-zA-Z]*r[a-zA-Z]*\s+(/|~|\$HOME)/?(\s|$)", "g_borrado"),
     (r"(^|[\s;&|])(cat|less|more|head|tail|source|\.)\s+\S*\.env(\.(?!example)\w+)?(\s|$)", "g_secretos"),
     (r"\b(DROP\s+(DATABASE|TABLE)|TRUNCATE\s+TABLE)\b", "g_ddl"),
+    # El token del panel abre sus acciones (también «Integrar PR»): es solo de la persona.
+    (r"panel[._-]?token", "g_panel"),
 ]
 for patron, clave in REGLAS:
     if re.search(patron, cmd, re.IGNORECASE):

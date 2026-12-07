@@ -1067,7 +1067,8 @@ def _worktree_de(datos):
 
 
 def api_pr(datos, idioma):
-    """Pestaña PR y CI: estado del pull request del agente o log de un check fallido, solo lectura."""
+    """Pestaña PR y CI: estado del pull request del agente, log de un check fallido o, con el botón
+    «Integrar PR» de la persona, integrarlo."""
     error = CAT[idioma]["pr_error"]
     raiz = _worktree_de(datos)
     if not raiz:
@@ -1077,10 +1078,14 @@ def api_pr(datos, idioma):
         codigo, res = pr.estado(raiz)
     elif op == "log":
         codigo, res = pr.log_fallo(raiz, datos.get("url"))
+    elif op == "integrar":
+        codigo, res = pr.integrar(raiz, datos.get("numero"))
     else:
         return 400, {"mensaje": error}
     if "clave" in res:
         res["mensaje"] = CAT[idioma].get(res["clave"]) or error
+        if res.get("detalle"):
+            res["mensaje"] += " " + res["detalle"]
     return codigo, res
 
 
@@ -1597,6 +1602,8 @@ a.pr-ch-nombre:hover{text-decoration:underline}
 .pr-ch-ico{width:1.1em;text-align:center;font-weight:700}
 .ch-ok{color:#3fb950}.ch-fallo{color:#f85149}.ch-curso{color:#d29922}.ch-cancelado,.ch-omitido,.ch-neutro{color:var(--tenue)}
 .pr-pasar{font-size:11.5px;padding:2px 8px}
+.pr-acciones{display:flex;gap:6px;align-items:center;margin:8px 0 0}
+.pr-acciones button.peligro{margin-left:0}
 .pr-com{margin:6px 0 0;padding:6px 8px;background:var(--codigo);border-radius:6px;font-size:12px}
 .pr-com b{margin-right:6px}.pr-com .pr-txt{display:block;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere}
 #cb-commits p{margin:6px 0 0;font-size:12px}
@@ -2935,6 +2942,14 @@ JS = """
       if(prT['pr_revision_'+p.revision])prNodo(et,'span',prT['pr_revision_'+p.revision],'pr-et pr-rev-'+p.revision);
       if(p.conflictos)prNodo(et,'span',prT.pr_conflictos,'pr-et pr-conf');
       prNodo(et,'span',p.rama+' → '+p.base,'tenue');
+      // «Integrar PR»: solo la persona, con un segundo clic; borrador o conflictos lo desactivan.
+      if(p.estado==='OPEN'){
+        var ac=prNodo(cab,'p',null,'pr-acciones');
+        var bi=prNodo(ac,'button',prT.pr_integrar,'pr-integrar b peligro');bi.type='button';
+        bi.dataset.numero=p.numero;bi.dataset.base=p.base;bi.disabled=!!(p.borrador||p.conflictos);
+        bi.title=p.borrador?prT.pr_es_borrador:p.conflictos?prT.pr_con_conflictos:
+          prT.pr_integrar_ayuda.replace('{base}',function(){return p.base;});
+      }
       prNodo(chk,'h4',prT.pr_checks);
       if(!p.checks.length)prNodo(chk,'p',prT.pr_sin_checks,'tenue');
       else{
@@ -2969,6 +2984,28 @@ JS = """
     }).then(function(){prEst.textContent=prT.pr_enviado;})
       .catch(function(m){prEst.textContent=typeof m==='string'?m:prT.pr_sin_log;})
       .then(function(){b.disabled=false;b.textContent=antes;});
+  });
+  var prArmT=null;
+  $('pr-cab').addEventListener('click',function(ev){
+    var b=ev.target.closest('.pr-integrar');if(!b||b.disabled)return;
+    clearTimeout(prArmT);
+    if(!b.classList.contains('armado')){
+      b.classList.add('armado');b.textContent=prT.pr_integrar_confirmar.replace('{base}',function(){return b.dataset.base;});
+      prArmT=setTimeout(function(){b.classList.remove('armado');b.textContent=prT.pr_integrar;},5000);return;
+    }
+    var n=Number(b.dataset.numero),ag=prAg||sel;
+    b.classList.remove('armado');b.disabled=true;b.textContent=prT.pr_integrando;
+    prPedir({op:'integrar',numero:n}).then(function(){
+      return prCargar().then(function(){
+        prEst.textContent=prT.pr_integrado.replace('{numero}',function(){return String(n);});
+        var av=prNodo(prNodo($('pr-cab'),'p',null,'pr-acciones'),'button',prT.pr_avisar,'b pr-avisar');av.type='button';
+        av.addEventListener('click',function(){
+          av.disabled=true;
+          Promise.resolve(accion({proyecto:ag,texto:prT.pr_aviso_agente.replace('{numero}',function(){return String(n);})}))
+            .then(function(){prEst.textContent=prT.pr_enviado;});
+        });
+      });
+    }).catch(function(m){prEst.textContent=typeof m==='string'?m:prSec.dataset.error;b.disabled=false;b.textContent=prT.pr_integrar;});
   });
   prSec.addEventListener('keydown',function(ev){
     if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;

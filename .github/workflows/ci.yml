@@ -109,6 +109,8 @@ jobs:
         run: tests/cambios.sh
       - name: Pestaña PR y CI (estado, checks, comentarios y pasar el fallo al agente)
         run: tests/pr-ci.sh
+      - name: Integrar PR desde el panel (solo la persona; barrera del token para los agentes)
+        run: tests/pr-integrar.sh
       - name: Pestaña Pruebas (correr las pruebas del proyecto desde el panel)
         run: tests/pruebas-panel.sh
       - name: Pestaña Tarea (ficha y criterios de aceptación de la tarea del agente)

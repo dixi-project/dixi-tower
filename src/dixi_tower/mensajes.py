@@ -109,6 +109,8 @@ CATALOGO = {
     "g_secretos": ("no se leen secretos; mira .env.example", "secrets are not read; look at .env.example"),
     "g_ddl": ("DDL destructivo", "destructive DDL"),
     "g_aws": ("AWS solo en lectura", "AWS is read-only"),
+    "g_panel": ("el token del panel es de la persona: sus acciones (como integrar un PR) no son del agente",
+                "the panel token belongs to the person: its actions (such as merging a PR) are not the agent's"),
     # Avisos de escritorio
     "aviso_titulo": ("Agente {ag}", "Agent {ag}"),
     "aviso_fin": ("terminó su turno", "finished its turn"),

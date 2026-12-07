@@ -340,7 +340,9 @@ Below **Changes** is the **PR** tab: the pull request of the agent's branch, rea
 - **Checks**: each CI check with its result (✓ passed, ✗ failed, ● running). If the same check ran several times, the worst result counts. Clicking the name opens its page.
 - On a red GitHub Actions check, **Send to agent** reads the last lines of the failure log and sends them to the agent, asking it to find the cause, fix it and push its branch again.
 - **Comments**: the latest comments and reviews on the pull request.
-- It refreshes itself every minute while open; **Refresh** does it right away. It only reads: it does not merge, comment or re-run anything. Without `gh` (or `gh auth login`) it says so.
+- **Merge PR**: while the pull request is open, merges it into the base branch with your `gh` session. It asks for a second click (“Merge into main? Click again”, 5 seconds) and is disabled for drafts or PRs with conflicts. It uses the method the repository allows (merge, else squash, else rebase) and never bypasses GitHub's rules: if required checks, reviews or the sign-off the project requires are missing, it shows GitHub's reason and does not merge. It does not delete the branch: afterwards, **Tell the agent** lets it know you merged so it checks and cleans up its branch and worktree. **In many projects merging deploys to production.**
+- **Only you can merge.** The button uses the panel token, which agents can neither read nor name: their guard blocks `gh pr merge` and any command that mentions the token, and their permissions deny reading `panel.token`. It is a pattern-based guard: it reduces the risk, but reviewing the PR is still up to you.
+- It refreshes itself every minute while open; **Refresh** does it right away. Apart from **Merge PR**, it only reads: it does not comment or re-run anything. Without `gh` (or `gh auth login`) it says so.
 
 ### Tests tab
 
