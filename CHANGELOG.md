@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Cambiado
+
+- En **Autónoma**, el agente trabaja hasta terminar: Auto-continuar queda siempre activo para esa sesión (hasta 30 envíos seguidos sin ti, con el mismo máximo sin un commit nuevo) y sus reglas le piden llevar el encargo de punta a punta hasta un solo PR, dividiendo el trabajo con subagentes y usando las skills, la CLI o los conectores del proyecto.
+
 ## [0.5.6] — 2026-12-05
 
 ### Añadido
