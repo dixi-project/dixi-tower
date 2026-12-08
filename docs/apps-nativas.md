@@ -6,7 +6,7 @@ Que Dixi Tower se instale y se use como una app, no solo como un comando y una p
 
 Windows no tendrá app nativa, pero **Dixi Tower sí corre en Windows**: con WSL2, igual que en macOS y Linux, con el panel siempre encendido en el navegador (ver el manual y el servicio de WSL2). Lo que queda fuera es solo la app.
 
-Estado: **sin empezar**. Hay cuenta de Apple Developer para firmar y publicar.
+Estado: **en curso**. Primera versión «ligera» de escritorio decidida por la persona (2026-12-07): las apps usan Python, tmux y git del sistema e instalan `dixi-tower` desde PyPI si falta; Python y tmux dentro de la app quedan para después. macOS en Swift (`apps/macos`); Linux con GTK + WebKitGTK, `.deb` y AppImage; firma y notarización de macOS en la CI con los secretos de la persona. Hay cuenta de Apple Developer para firmar y publicar.
 
 ## Lo que no cambia
 

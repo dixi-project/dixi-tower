@@ -9,3 +9,6 @@ dist/
 # Prueba de Windows en AWS: llave, contraseña e ids
 tests/windows/.estado/
 site/_dist/
+
+# App de macOS
+apps/macos/.build/

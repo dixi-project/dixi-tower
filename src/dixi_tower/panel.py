@@ -434,6 +434,13 @@ def estado_codex(agente, pantalla=None):
     return estado_por_pantalla(agente)
 
 
+def resumen():
+    """Para la app de escritorio (número en la barra de menú): agentes vivos que te necesitan."""
+    vivos = [a for a in ligero() if a.get("viva")]
+    esperan = [{"agente": a["agente"], "apodo": a.get("apodo", "")} for a in vivos if a.get("estado") == "te_necesita"]
+    return {"te_necesita": len(esperan), "total": len(vivos), "agentes": esperan}
+
+
 def ligero():
     """Estado de todos los agentes sin tocar git: sirve para listas de decenas."""
     vivas = ventanas_vivas()
@@ -4009,6 +4016,8 @@ class Manejador(BaseHTTPRequestHandler):
         if ruta == "/api/salud":
             datos = salud.estado(HOME_AG)
             return self._enviar(200 if datos["ok"] else 503, json.dumps(datos), tipo="application/json; charset=utf-8")
+        if ruta == "/api/resumen":
+            return self._enviar(200, json.dumps(resumen(), ensure_ascii=False), tipo="application/json; charset=utf-8")
         partes =[unquote(p) for p in ruta.split("/") if p]
         if partes[:2] == ["api", "config"] and len(partes) <= 3:
             if len(partes) == 2:

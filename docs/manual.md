@@ -71,6 +71,16 @@ Everything required is in place.
 
 A line with ✗ tells you what is missing. Run `dixi-tower` with no arguments to see every command.
 
+### Desktop app on macOS
+
+Instead of opening the panel in the browser, you can use the **Dixi Tower** app (macOS 13 or later, Apple silicon and Intel):
+
+- **Install:** open `DixiTower-<version>.dmg` and drag **Dixi Tower** to Applications. To build it yourself from the repository: `apps/macos/build.sh` (needs Xcode); it leaves the app and the `.dmg` in `dist/`. While the app is not signed with a Developer ID, macOS warns the first time: right-click the app › **Open**.
+- **First run:** the app uses your Mac's Python, tmux and git. If it cannot find `dixi-tower`, it offers to install it from PyPI with `uv` or `pipx`; then it registers it as a service (`dixi-tower service install`) and shows the panel. If the panel does not start, it shows the output of `dixi-tower doctor` with what is missing.
+- **Window and menu bar:** the window shows the panel in your system language. In the menu bar, the Dixi Tower icon carries the number of agents that need you; its menu lists them (click to open that agent) and has **Open the panel** and **Restart the panel**.
+- **Closing the window does not stop the panel:** it is a service and keeps running your agents. The app stays in the menu bar until you choose **Quit Dixi Tower**.
+- **Voice** (“Dixi” and space-bar dictation) does not work in the app window, for the same reason as in Safari: to talk to the panel, open it in Chrome.
+
 ### On Linux, with the desktop app
 
 If you prefer a window of its own over a browser tab, install the desktop app. It is a light app: it uses your system's Python 3, tmux and git, and the `dixi-tower` command you installed with `uv` or `pipx`. There are two formats, built from the repository (they are not attached to published releases yet):
