@@ -7,7 +7,8 @@
 #      solo admiten refs v*, así que la publicación tiene que correr con la etiqueta como ref.
 #   2. La ejecución sobre la etiqueta construye, corre la prueba de humo contra el wheel, publica en
 #      TestPyPI y, tras la aprobación del environment «pypi», en PyPI; al final crea la release de
-#      GitHub con sus notas.
+#      GitHub con sus notas. En paralelo construye las apps de escritorio (macOS: .dmg firmado y
+#      notarizado con los secretos MACOS_*; Linux: .deb y AppImage) y la release las adjunta.
 # Un push a main sin cambio de versión termina en el primer paso. Empujar a mano una etiqueta v*
 # que coincida con la versión también publica, como antes.
 #
@@ -119,9 +120,69 @@ jobs:
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
 
+  app-macos:
+    name: App de escritorio para macOS
+    needs: [version, construir]
+    if: needs.version.outputs.publicar == 'true' && github.ref_type == 'tag'
+    runs-on: macos-latest
+    timeout-minutes: 40   # compilar la app universal y esperar la notarización de Apple
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.etiqueta }}
+      - name: Construir, firmar y notarizar la app (.dmg)
+        env:
+          # Sin estos secretos sale con firma ad hoc y un aviso; ver docs/apps-nativas.md.
+          MACOS_CERTIFICADO_P12: ${{ secrets.MACOS_CERTIFICADO_P12 }}
+          MACOS_CERTIFICADO_CLAVE: ${{ secrets.MACOS_CERTIFICADO_CLAVE }}
+          MACOS_IDENTIDAD: ${{ secrets.MACOS_IDENTIDAD }}
+          MACOS_NOTARIA_APPLE_ID: ${{ secrets.MACOS_NOTARIA_APPLE_ID }}
+          MACOS_NOTARIA_CLAVE: ${{ secrets.MACOS_NOTARIA_CLAVE }}
+          MACOS_NOTARIA_EQUIPO: ${{ secrets.MACOS_NOTARIA_EQUIPO }}
+        run: .github/scripts/app-macos.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-macos
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  app-linux:
+    name: App de escritorio para Linux
+    needs: [version, construir]
+    if: needs.version.outputs.publicar == 'true' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: "1"   # appimagetool es una AppImage: así corre sin FUSE
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.etiqueta }}
+      - name: Descargar appimagetool
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "APPIMAGETOOL=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
+      - name: Construir el .deb y la AppImage
+        run: |
+          apps/linux/build-deb.sh
+          apps/linux/build-appimage.sh
+          ls -l dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-linux
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+          if-no-files-found: error
+
   release-github:
     name: Release en GitHub
-    needs: [version, pypi]
+    needs: [version, pypi, app-macos, app-linux]
+    # Se crea aunque una app falle: el paquete ya está en PyPI. Relanzar el trabajo de la app
+    # fallida relanza también este, que adjunta lo que falte.
+    if: always() && needs.pypi.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -137,3 +198,23 @@ jobs:
           else
             gh release create "$ETIQUETA" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Dixi Tower ${ETIQUETA#v}"
           fi
+      - uses: actions/download-artifact@v8
+        continue-on-error: true   # sin artefactos (ambas apps fallaron) la release se crea igual
+        with:
+          pattern: app-*
+          path: apps-dist/
+          merge-multiple: true
+      - name: Adjuntar las apps de escritorio
+        env:
+          MACOS: ${{ needs.app-macos.result }}
+          LINUX: ${{ needs.app-linux.result }}
+        run: |
+          [ "$MACOS" = success ] || echo "::warning::La app de macOS no se construyó ($MACOS): relanza ese trabajo para adjuntarla."
+          [ "$LINUX" = success ] || echo "::warning::La app de Linux no se construyó ($LINUX): relanza ese trabajo para adjuntarla."
+          shopt -s nullglob
+          archivos=(apps-dist/*.dmg apps-dist/*.deb apps-dist/*.AppImage)
+          if [ ${#archivos[@]} -eq 0 ]; then
+            echo "::warning::No hay apps de escritorio que adjuntar."
+            exit 0
+          fi
+          gh release upload "$ETIQUETA" "${archivos[@]}" --repo "$GITHUB_REPOSITORY" --clobber
