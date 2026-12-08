@@ -81,6 +81,26 @@ En lugar de abrir el panel en el navegador, puedes usar la app **Dixi Tower** (m
 - **Cerrar la ventana no apaga el panel:** es un servicio y sigue con tus agentes. La app sigue en la barra de menú hasta que eliges **Salir de Dixi Tower**.
 - **La voz** («Dixi» y el dictado con la barra espaciadora) no funciona en la ventana de la app, por la misma razón que en Safari: para hablar con el panel, ábrelo en Chrome.
 
+### En Linux, con la app de escritorio
+
+Si prefieres una ventana propia en vez de una pestaña del navegador, instala la app de escritorio. Es una app ligera: usa Python 3, tmux y git de tu sistema, y el comando `dixi-tower` que instalaste con `uv` o `pipx`. Hay dos formatos, que se generan desde el repositorio (aún no se adjuntan a las versiones publicadas):
+
+```sh
+apps/linux/build-deb.sh        # dist/dixi-tower-app_<versión>_all.deb
+apps/linux/build-appimage.sh   # dist/DixiTower-<versión>-<arq>.AppImage (necesita appimagetool)
+```
+
+- **`.deb`** (Debian, Ubuntu y derivadas): `sudo apt install ./dist/dixi-tower-app_*_all.deb`. Instala también lo que la ventana necesita: `python3-gi`, `gir1.2-gtk-3.0`, `gir1.2-webkit2-4.1` (o `4.0`), `tmux` y `git`.
+- **AppImage** (cualquier distribución): no trae GTK ni WebKitGTK dentro, así que instala antes esos paquetes de tu distribución (en Fedora, `python3-gobject` y `webkit2gtk4.1`). Luego `chmod +x DixiTower-*.AppImage` y ábrela.
+
+Abre **Dixi Tower** desde el menú de aplicaciones (o con `dixi-tower-app`). Al arrancar:
+
+1. Si falta el comando `dixi-tower`, un asistente te ofrece instalarlo con `uv tool install dixi-tower` o, si no tienes `uv`, con `pipx install dixi-tower`. Si no tienes ninguno de los dos, te explica cómo instalarlos.
+2. Si el panel no responde, ejecuta `dixi-tower servicio instalar` (servicio de usuario de systemd) y espera hasta 45 s a que conteste. Si no lo hace, te muestra la salida de `dixi-tower doctor` para ver qué falta.
+3. Con el panel en marcha, lo abre en la ventana. Los enlaces externos (GitHub, la documentación) se abren en tu navegador.
+
+Cerrar la ventana no detiene el panel ni tus agentes: siguen en el servicio. La app sale en el idioma de tu sistema (español o inglés; cualquier otro, inglés).
+
 ### En Windows (WSL2)
 
 Dixi Tower funciona en Windows dentro de WSL2, el Linux que viene con Windows 10 y 11. El panel se abre en tu navegador de Windows de siempre.

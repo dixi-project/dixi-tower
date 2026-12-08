@@ -1,0 +1,22 @@
+{
+  "app_nombre": "Dixi Tower",
+  "ayuda": "Uso: dixi-tower-app [--paso]\n\nAbre el panel de Dixi Tower (http://localhost:4310/) en una ventana.\n  --paso   imprime qué haría al abrir: asistente, arrancar o ventana",
+  "comprobando": "Comprobando el panel…",
+  "arrancando": "Arrancando el servicio del panel (dixi-tower servicio instalar)…",
+  "diagnosticando": "Ejecutando dixi-tower doctor…",
+  "instalando": "Instalando dixi-tower…",
+  "falta_titulo": "Falta el comando dixi-tower",
+  "falta_texto": "Esta app abre el panel de Dixi Tower, que se instala aparte desde PyPI y usa Python 3, tmux y git de tu sistema.",
+  "instalar_con": "Puedo instalarlo por ti con «{orden}». Después arrancaré el panel como servicio de tu sesión.",
+  "sin_instalador": "No encontré uv ni pipx. Instala uno de los dos (por ejemplo, sudo apt install pipx) y ejecuta «pipx install dixi-tower» o «uv tool install dixi-tower»; luego pulsa Reintentar.",
+  "instalar": "Instalar dixi-tower",
+  "reintentar": "Reintentar",
+  "cerrar": "Cerrar",
+  "doctor_titulo": "Diagnóstico",
+  "sin_diagnostico": "Aún no hay diagnóstico: instala dixi-tower y pulsa Reintentar.",
+  "no_arranca_titulo": "El panel no responde",
+  "no_arranca_texto": "Intenté arrancar el servicio, pero el panel no respondió en {segundos} s. Revisa lo que falta según el diagnóstico (líneas con ✗) y pulsa Reintentar.",
+  "instalacion_fallo_titulo": "No se pudo instalar dixi-tower",
+  "instalacion_fallo_texto": "La instalación terminó con error. Esta es su salida; corrígelo y pulsa Reintentar.",
+  "falta_gtk": "No se pudo cargar GTK y WebKitGTK ({error}). Instala python3-gi, gir1.2-gtk-3.0 y gir1.2-webkit2-4.1 (o gir1.2-webkit2-4.0)."
+}

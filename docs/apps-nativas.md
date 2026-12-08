@@ -30,7 +30,7 @@ App nativa en **Swift**: una ventana con WKWebView y un ícono en la barra de me
 
 ### Linux
 
-Misma idea, con **Tauri** (WebView del sistema, binario pequeño), o una ventana GTK con WebKitGTK si Tauri complica el empaquetado.
+Misma idea, con una ventana **GTK + WebKitGTK** (PyGObject del sistema; se descartó Tauri para no compilar nada). **Primera versión hecha** en `apps/linux/` (app ligera: usa Python, tmux y git del sistema y el comando `dixi-tower` de PyPI; asistente de primer uso si falta). Pendiente: firmar y adjuntar el `.deb` y la AppImage a la release desde la CI.
 
 - **Servicio**: unidad de usuario de **systemd** (`systemctl --user`). Cubre también la entrada pendiente «servicio siempre encendido con systemd».
 - **Distribución**: AppImage y `.deb`; más adelante Flatpak, si su sandbox lo permite.

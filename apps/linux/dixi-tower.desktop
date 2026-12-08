@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Dixi Tower
+Name[es]=Dixi Tower
+GenericName=Coding agents control tower
+GenericName[es]=Torre de control de agentes de código
+Comment=Launch, watch and steer your coding agents from the local panel
+Comment[es]=Lanza, sigue y dirige tus agentes de código desde el panel local
+Exec=dixi-tower-app
+Icon=dixi-tower
+Terminal=false
+Categories=Development;
+Keywords=agents;claude;codex;tmux;
+Keywords[es]=agentes;claude;codex;tmux;
+StartupNotify=true
+StartupWMClass=com.dixiproject.DixiTower
