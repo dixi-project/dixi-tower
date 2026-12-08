@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Instalar tmux
         run: |
-          if [ "$RUNNER_OS" = macOS ]; then brew install tmux; else sudo apt-get update -qq && sudo apt-get install -y -qq tmux; fi
+          if [ "$RUNNER_OS" = macOS ]; then brew install tmux; else sudo apt-get update -qq && sudo apt-get install -y -qq tmux desktop-file-utils; fi
           tmux -V
       - name: Identidad de git para los repositorios de prueba
         run: |
@@ -145,6 +145,8 @@ jobs:
         run: tests/instalar-windows.sh
       - name: Aviso de conexión del panel (un fallo suelto no alarma)
         run: tests/aviso-conexion.sh
+      - name: App de escritorio para Linux (lógica, .desktop, .deb y AppImage)
+        run: tests/app-linux.sh
       - name: Construir el paquete
         run: uv build
       - name: Prueba de humo contra el wheel instalado

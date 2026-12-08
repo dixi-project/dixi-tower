@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- App de escritorio para Linux (GTK + WebKitGTK, `.deb` y AppImage) en `apps/linux/`: abre el panel en su propia ventana, arranca el servicio si el panel no responde y, si falta `dixi-tower`, un asistente ofrece instalarlo con `uv` o `pipx` y muestra `dixi-tower doctor`. Usa Python, tmux y git del sistema; cerrar la ventana no detiene el panel.
+
 ## [0.5.7] — 2026-12-07
 
 ### Añadido
