@@ -30,11 +30,30 @@ App nativa en **Swift**: una ventana con WKWebView y un ícono en la barra de me
 
 ### Linux
 
-Misma idea, con una ventana **GTK + WebKitGTK** (PyGObject del sistema; se descartó Tauri para no compilar nada). **Primera versión hecha** en `apps/linux/` (app ligera: usa Python, tmux y git del sistema y el comando `dixi-tower` de PyPI; asistente de primer uso si falta). Pendiente: firmar y adjuntar el `.deb` y la AppImage a la release desde la CI.
+Misma idea, con una ventana **GTK + WebKitGTK** (PyGObject del sistema; se descartó Tauri para no compilar nada). **Primera versión hecha** en `apps/linux/` (app ligera: usa Python, tmux y git del sistema y el comando `dixi-tower` de PyPI; asistente de primer uso si falta). La CI adjunta el `.deb` y la AppImage a cada release (ver «Publicación de las apps»); no se firman.
 
 - **Servicio**: unidad de usuario de **systemd** (`systemctl --user`). Cubre también la entrada pendiente «servicio siempre encendido con systemd».
 - **Distribución**: AppImage y `.deb`; más adelante Flatpak, si su sandbox lo permite.
 - tmux y git se declaran como dependencias del paquete y no se incluyen dentro.
+
+### Publicación de las apps
+
+Al publicar una versión, `release.yml` construye las apps sobre la etiqueta, en paralelo con PyPI, y la release de GitHub las adjunta:
+
+- **macOS** (`app-macos`, en macOS): `.github/scripts/app-macos.sh` compila la app universal, la firma con Developer ID y hardened runtime, notariza el `.dmg` con `notarytool` y le grapa el ticket. El certificado vive solo en un llavero temporal que se borra al terminar.
+- **Linux** (`app-linux`, en Ubuntu): `build-deb.sh` y `build-appimage.sh`, con appimagetool descargado de su versión `continuous`.
+- Si una app falla, la release se crea igual (el paquete ya está en PyPI) y avisa; relanzar el trabajo fallido la adjunta.
+
+Secretos del repositorio (Settings › Secrets and variables › Actions) para firmar y notarizar la de macOS. Sin ellos sale con firma ad hoc y un aviso; con el certificado y sin la notaría, firmada sin notarizar:
+
+| Secreto | Qué es |
+|---|---|
+| `MACOS_CERTIFICADO_P12` | El certificado **Developer ID Application** con su clave privada, exportado desde Acceso a Llaveros como `.p12` y pasado a base64 (`base64 -i certificado.p12 \| pbcopy`). |
+| `MACOS_CERTIFICADO_CLAVE` | La contraseña con la que se exportó el `.p12`. |
+| `MACOS_IDENTIDAD` | El nombre del certificado, p. ej. `Developer ID Application: Dixi Project (TEAMID)` (`security find-identity -v -p codesigning`). |
+| `MACOS_NOTARIA_APPLE_ID` | El Apple ID de la cuenta de Apple Developer. |
+| `MACOS_NOTARIA_CLAVE` | Una contraseña de app de ese Apple ID (appleid.apple.com › Inicio de sesión y seguridad › Contraseñas de app). |
+| `MACOS_NOTARIA_EQUIPO` | El Team ID de la cuenta (developer.apple.com › Membership). |
 
 ## Móvil: control remoto
 

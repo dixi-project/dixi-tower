@@ -10,6 +10,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - App de escritorio para macOS (`apps/macos`, macOS 13 o posterior, universal): una ventana con el panel y el ícono de Dixi Tower en la barra de menú con el número de agentes que te necesitan y su lista. Al abrirla, si el panel no responde lo registra como servicio; si falta `dixi-tower`, ofrece instalarlo con `uv` o `pipx`, y si el panel no arranca muestra `dixi-tower doctor`. Cerrar la ventana no apaga el panel. `apps/macos/build.sh` genera la app y el `.dmg`.
 - `GET /api/resumen`: cuántos agentes vivos te necesitan y cuáles, para la barra de menú de la app.
+- Cada versión publicada adjunta las apps de escritorio a su release de GitHub: el `.dmg` de macOS, firmado con Developer ID y notarizado si están los secretos `MACOS_*` del repositorio (si no, con firma ad hoc y un aviso), y el `.deb` y la AppImage de Linux. La release se crea aunque una app falle; relanzar su trabajo la adjunta.
 - App de escritorio para Linux (GTK + WebKitGTK, `.deb` y AppImage) en `apps/linux/`: abre el panel en su propia ventana, arranca el servicio si el panel no responde y, si falta `dixi-tower`, un asistente ofrece instalarlo con `uv` o `pipx` y muestra `dixi-tower doctor`. Usa Python, tmux y git del sistema; cerrar la ventana no detiene el panel.
 
 ## [0.5.7] — 2026-12-07

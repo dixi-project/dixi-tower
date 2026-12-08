@@ -79,6 +79,8 @@ jobs:
         run: tests/autonoma-hasta-terminar.sh
       - name: Publicación — etiqueta automática al integrar una versión nueva
         run: tests/release-automatica.sh
+      - name: Publicación — las apps de escritorio se firman y se adjuntan a la release
+        run: tests/release-apps.sh
       - name: Apodos de los agentes (únicos, editables y reconocidos por voz)
         run: tests/apodos.sh
       - name: Voz — dictar, enviar, pestañas, detener, encender, teclas y ayuda
