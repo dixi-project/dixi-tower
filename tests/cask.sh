@@ -93,6 +93,7 @@ if command -v brew >/dev/null 2>&1 && { [ -n "${CI:-}" ] || [ -n "${DIXI_PRUEBA_
   brew tap-new --no-git "$TAP" >/dev/null 2>&1
   dir="$(brew --repository "$TAP")"
   mkdir -p "$dir/Casks" && cp "$CASK" "$dir/Casks/"
+  brew trust --tap "$TAP" >/dev/null 2>&1 || true   # Homebrew 7 solo carga casks de taps de confianza
   brew audit --cask --strict "$TAP/dixi-tower" > "$T/audit" 2>&1; r=$?
   [ $r = 0 ]; debe "brew audit --strict sin errores" $?
   [ $r = 0 ] || sed 's/^/       /' "$T/audit" | tail -15
