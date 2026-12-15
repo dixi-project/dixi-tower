@@ -70,6 +70,8 @@ uv tool install dixi-tower
 
 Para probar los últimos cambios aún sin publicar, instálalo directo desde GitHub: `uv tool install git+https://github.com/dixi-project/dixi-tower`.
 
+**App de escritorio** (opcional): si prefieres una ventana propia en lugar del navegador, descarga de la [última versión](https://github.com/dixi-project/dixi-tower/releases/latest) el `.dmg` para macOS (firmado y notarizado) o el `.deb` o la AppImage para Linux. Al abrirla instala `dixi-tower` si falta y arranca el panel. Ver el [manual](docs/manual.es.md).
+
 Después:
 
 ```sh
