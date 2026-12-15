@@ -186,7 +186,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write   # crear la release
+      contents: write        # crear la release y la rama de la cask
+      pull-requests: write   # abrir el PR que actualiza la cask de Homebrew
     env:
       GH_TOKEN: ${{ github.token }}
       ETIQUETA: ${{ needs.version.outputs.etiqueta }}
@@ -218,3 +219,38 @@ jobs:
             exit 0
           fi
           gh release upload "$ETIQUETA" "${archivos[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+      # La cask de Homebrew (Casks/dixi-tower.rb) apunta al .dmg publicado: con uno nuevo, PR a main
+      # con su versión y sha256. Relanzar la app de macOS crea otro PR y cierra el anterior.
+      - uses: actions/checkout@v7
+        if: needs.app-macos.result == 'success'
+        with:
+          ref: main
+          path: repo
+      - name: Actualizar la cask de Homebrew (PR)
+        if: needs.app-macos.result == 'success'
+        working-directory: repo
+        run: |
+          VERSION="${ETIQUETA#v}"
+          DMG="../apps-dist/DixiTower-${VERSION}.dmg"
+          if [ ! -s "$DMG" ]; then
+            echo "::warning::No encontré $DMG: la cask de Homebrew no se actualiza."
+            exit 0
+          fi
+          .github/scripts/actualizar-cask.sh "$VERSION" "$DMG"
+          if git diff --quiet -- Casks/dixi-tower.rb; then
+            echo "La cask ya apunta a este .dmg."
+            exit 0
+          fi
+          RAMA="cask/v${VERSION}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$RAMA"
+          git commit -q -m "[cask] update: Dixi Tower ${VERSION} en Homebrew" -- Casks/dixi-tower.rb
+          git push -q origin "$RAMA"
+          for n in $(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json number,headRefName \
+                       -q ".[] | select(.headRefName | startswith(\"cask/v${VERSION}-\")) | select(.headRefName != \"$RAMA\") | .number"); do
+            gh pr close "$n" --repo "$GITHUB_REPOSITORY" --delete-branch --comment "Reemplazado por la cask de la rama $RAMA."
+          done
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$RAMA" \
+            --title "Cask de Homebrew: Dixi Tower ${VERSION}" \
+            --body "Actualiza \`Casks/dixi-tower.rb\` al \`.dmg\` publicado en ${ETIQUETA} (versión y sha256). Lo abrió la release automáticamente: integrarlo publica la versión en \`brew install --cask dixi-tower\`."
