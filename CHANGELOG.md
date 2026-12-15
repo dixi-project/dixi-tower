@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.8] — 2026-12-15
+
 ### Añadido
 
 - App de escritorio para macOS (`apps/macos`, macOS 13 o posterior, universal): una ventana con el panel y el ícono de Dixi Tower en la barra de menú con el número de agentes que te necesitan y su lista. Al abrirla, si el panel no responde lo registra como servicio; si falta `dixi-tower`, ofrece instalarlo con `uv` o `pipx`, y si el panel no arranca muestra `dixi-tower doctor`. Cerrar la ventana no apaga el panel. `apps/macos/build.sh` genera la app y el `.dmg`.
