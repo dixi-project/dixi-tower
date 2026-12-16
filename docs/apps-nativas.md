@@ -25,7 +25,7 @@ App nativa en **Swift**: una ventana con WKWebView y un ícono en la barra de me
 - **Al abrir**: registra el servicio de launchd (el mismo que `dixi-tower service install`, pero con las rutas de la app) y espera a que responda `localhost:4310`. El panel sigue vivo aunque se cierre la ventana.
 - **Barra de menú**: el número de agentes que esperan (estado `te_necesita`), con un clic abre el agente. Sustituye la entrada «Ícono en la barra de menú» de la hoja de ruta.
 - **Avisos** nativos (UserNotifications) en lugar de `terminal-notifier`.
-- **Distribución**: `.dmg` **firmado con Developer ID y notarizado**, también por `brew install --cask dixi-tower`, con actualizaciones automáticas (Sparkle). Fuera de la Mac App Store, porque el sandbox no deja lanzar tmux ni los motores.
+- **Distribución**: `.dmg` **firmado con Developer ID y notarizado**, también por `brew install --cask dixi-tower` (**hecho**: tap en este repositorio), con actualizaciones automáticas (Sparkle). Fuera de la Mac App Store, porque el sandbox no deja lanzar tmux ni los motores.
 - **Convivencia**: si ya hay un servicio instalado con `uv`/`pipx`, la app lo detecta y ofrece quedarse con uno solo.
 
 ### Linux
@@ -43,6 +43,7 @@ Al publicar una versión, `release.yml` construye las apps sobre la etiqueta, en
 - **macOS** (`app-macos`, en macOS): `.github/scripts/app-macos.sh` compila la app universal, la firma con Developer ID y hardened runtime, notariza el `.dmg` con `notarytool` y le grapa el ticket. El certificado vive solo en un llavero temporal que se borra al terminar.
 - **Linux** (`app-linux`, en Ubuntu): `build-deb.sh` y `build-appimage.sh`, con appimagetool descargado de su versión `continuous`.
 - Si una app falla, la release se crea igual (el paquete ya está en PyPI) y avisa; relanzar el trabajo fallido la adjunta.
+- **Cask de Homebrew**: este repositorio es también un tap (`Casks/dixi-tower.rb`). Con el `.dmg` publicado, la release abre un PR a `main` (rama `cask/v<versión>-<intento>`) que pone su versión y su sha256 con `.github/scripts/actualizar-cask.sh`; al integrarlo, `brew upgrade --cask dixi-tower` la ofrece. Ese PR lo abre `GITHUB_TOKEN`, así que no dispara la CI: solo cambia esas dos líneas. Para `homebrew/cask` oficial falta que el proyecto cumpla su mínimo de popularidad.
 
 Secretos del repositorio (Settings › Secrets and variables › Actions) para firmar y notarizar la de macOS. Sin ellos sale con firma ad hoc y un aviso; con el certificado y sin la notaría, firmada sin notarizar:
 

@@ -70,7 +70,7 @@ uv tool install dixi-tower
 
 To try the latest unreleased changes, install straight from GitHub: `uv tool install git+https://github.com/dixi-project/dixi-tower`.
 
-**Desktop app** (optional): if you prefer a window of its own over the browser, download from the [latest release](https://github.com/dixi-project/dixi-tower/releases/latest) the `.dmg` for macOS (signed and notarized) or the `.deb` or AppImage for Linux. On first launch it installs `dixi-tower` if missing and starts the panel. See the [manual](https://github.com/dixi-project/dixi-tower/blob/main/docs/manual.md).
+**Desktop app** (optional): if you prefer a window of its own over the browser, download from the [latest release](https://github.com/dixi-project/dixi-tower/releases/latest) the `.dmg` for macOS (signed and notarized) or the `.deb` or AppImage for Linux. On macOS also with Homebrew: `brew tap dixi-project/dixi-tower https://github.com/dixi-project/dixi-tower && brew install --cask dixi-tower`. On first launch it installs `dixi-tower` if missing and starts the panel. See the [manual](https://github.com/dixi-project/dixi-tower/blob/main/docs/manual.md).
 
 Then:
 

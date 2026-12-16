@@ -81,6 +81,8 @@ jobs:
         run: tests/release-automatica.sh
       - name: Publicación — las apps de escritorio se firman y se adjuntan a la release
         run: tests/release-apps.sh
+      - name: Cask de Homebrew de la app de macOS (cask, actualización y PR en cada versión)
+        run: tests/cask.sh
       - name: Apodos de los agentes (únicos, editables y reconocidos por voz)
         run: tests/apodos.sh
       - name: Voz — dictar, enviar, pestañas, detener, encender, teclas y ayuda

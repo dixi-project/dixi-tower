@@ -75,7 +75,16 @@ Una línea con ✗ te dice qué falta. Ejecuta `dixi-tower` sin argumentos para 
 
 En lugar de abrir el panel en el navegador, puedes usar la app **Dixi Tower** (macOS 13 o posterior, Apple silicon e Intel):
 
-- **Instalar:** descarga `DixiTower-<versión>.dmg` de la [última versión publicada](https://github.com/dixi-project/dixi-tower/releases/latest), ábrelo y arrastra **Dixi Tower** a Aplicaciones. Para generarla tú desde el repositorio: `apps/macos/build.sh` (necesita Xcode); deja la app y el `.dmg` en `dist/`. Mientras la app no esté firmada con Developer ID, macOS avisa la primera vez: haz clic derecho en la app › **Abrir**.
+- **Instalar con Homebrew:**
+
+  ```sh
+  brew tap dixi-project/dixi-tower https://github.com/dixi-project/dixi-tower
+  brew trust --tap dixi-project/dixi-tower   # Homebrew 7 pide confiar en taps que no son oficiales
+  brew install --cask dixi-tower
+  ```
+
+  Instala también tmux. Para actualizar: `brew upgrade --cask dixi-tower`.
+- **Instalar a mano:** descarga `DixiTower-<versión>.dmg` de la [última versión publicada](https://github.com/dixi-project/dixi-tower/releases/latest), ábrelo y arrastra **Dixi Tower** a Aplicaciones. Para generarla tú desde el repositorio: `apps/macos/build.sh` (necesita Xcode); deja la app y el `.dmg` en `dist/`. Mientras la app no esté firmada con Developer ID, macOS avisa la primera vez: haz clic derecho en la app › **Abrir**.
 - **Primer uso:** la app usa Python, tmux y git de tu Mac. Si no encuentra `dixi-tower`, ofrece instalarlo desde PyPI con `uv` o `pipx`; después lo registra como servicio (`dixi-tower servicio instalar`) y muestra el panel. Si el panel no arranca, enseña la salida de `dixi-tower doctor` con lo que falta.
 - **Ventana y barra de menú:** la ventana muestra el panel en el idioma de tu sistema. En la barra de menú, el ícono de Dixi Tower lleva el número de agentes que te necesitan; su menú los lista (clic para abrir ese agente), y tiene **Abrir el panel** y **Reiniciar el panel**.
 - **Cerrar la ventana no apaga el panel:** es un servicio y sigue con tus agentes. La app sigue en la barra de menú hasta que eliges **Salir de Dixi Tower**.
