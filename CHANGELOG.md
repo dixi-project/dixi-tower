@@ -10,6 +10,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - Cask de Homebrew para la app de macOS, con este repositorio como tap: `brew tap dixi-project/dixi-tower https://github.com/dixi-project/dixi-tower` y `brew install --cask dixi-tower` (instala también tmux). Cada versión publicada abre sola un PR que actualiza la versión y el sha256 de la cask.
 
+### Corregido
+
+- La cask declara macOS 13 o posterior con `depends_on macos: :ventura`: Homebrew avisaba al cargarla porque el formato de texto `">= :ventura"` está obsoleto desde su versión 5.1.11. La prueba de la cask ya no deja su tap temporal en `~/.homebrew/trust.json`.
+
 ## [0.5.8] — 2026-12-15
 
 ### Añadido
