@@ -38,7 +38,8 @@ debe "su versión ($VCASK) es una publicada: no más nueva que el paquete ($VERS
 tiene '^  sha256 "[0-9a-f]{64}"$'; debe "lleva el sha256 del .dmg" $?
 tiene 'url "https://github.com/dixi-project/dixi-tower/releases/download/v#\{version\}/DixiTower-#\{version\}.dmg"'; debe "descarga el .dmg de la release de su versión" $?
 tiene '^  app "Dixi Tower.app"$'; debe "instala «Dixi Tower.app»" $?
-tiene 'depends_on macos: ">= :ventura"'; debe "pide macOS 13 (Ventura) o posterior, como la app" $?
+tiene '^  depends_on macos: :ventura$'; debe "pide macOS 13 (Ventura) o posterior, como la app" $?
+! tiene 'depends_on macos: "'; debe "sin el formato de texto (\">= :ventura\"), obsoleto desde Homebrew 5.1.11" $?
 tiene 'depends_on formula: "tmux"'; debe "instala tmux, que necesita el panel" $?
 tiene 'strategy :github_latest'; debe "livecheck sigue las releases de GitHub" $?
 tiene 'com\.dixi-project\.dixi-tower\.app'; debe "zap borra los datos de la app" $?
@@ -97,9 +98,15 @@ if command -v brew >/dev/null 2>&1 && { [ -n "${CI:-}" ] || [ -n "${DIXI_PRUEBA_
   brew audit --cask --strict "$TAP/dixi-tower" > "$T/audit" 2>&1; r=$?
   [ $r = 0 ]; debe "brew audit --strict sin errores" $?
   [ $r = 0 ] || sed 's/^/       /' "$T/audit" | tail -15
+  brew info --cask "$TAP/dixi-tower" > "$T/info" 2>&1
+  # Solo cuentan los avisos de este tap: con la app instalada, brew info también carga la del tap real.
+  grep -i -A2 'deprecated' "$T/info" | grep -q "homebrew-${TAP#*/}/"; r=$?
+  [ $r != 0 ]; debe "brew info carga la cask sin avisos de formato obsoleto" $?
+  [ $r != 0 ] || grep -i -A2 'deprecated' "$T/info" | sed 's/^/       /' | head -6
   HOMEBREW_CACHE="$T/cache" brew fetch --cask "$TAP/dixi-tower" > "$T/fetch" 2>&1; r=$?
   [ $r = 0 ]; debe "brew fetch descarga el .dmg y su sha256 coincide" $?
   [ $r = 0 ] || sed 's/^/       /' "$T/fetch" | tail -10
+  brew untrust --tap "$TAP" >/dev/null 2>&1 || true   # no dejar el tap temporal en ~/.homebrew/trust.json
   brew untap "$TAP" >/dev/null 2>&1
 else
   echo "  (omitido: sin brew, o fuera de la CI sin DIXI_PRUEBA_BREW=1)"
