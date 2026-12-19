@@ -96,7 +96,7 @@ def main():
     if avisar:
         if (os.environ.get("DIXI_TOWER_NOTIFY") or os.environ.get("DIXI_AGENTES_AVISOS") or "1") == "0":
             return
-        avisar_escritorio(t("aviso_titulo", ag=agente), avisar, agente)
+        avisar_escritorio(t("aviso_titulo", ag=agente), avisar, agente, home)
 
 
 try:

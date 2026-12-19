@@ -35,13 +35,21 @@ def orden_windows(powershell, titulo, texto, url):
     return orden, entorno
 
 
-def avisar_escritorio(titulo, texto, agente):
-    """Aviso de escritorio. macOS: terminal-notifier (el clic abre el panel en el
+def avisar_escritorio(titulo, texto, agente, home=None):
+    """Aviso de escritorio. Con la app de escritorio abierta, se lo entrega a ella
+    (avisos_app). Si no, macOS: terminal-notifier (el clic abre el panel en el
     agente) u osascript. Windows (WSL): notificación nativa con PowerShell.
     Linux: notify-send. Sin ninguno, no avisa."""
     import platform
     import shutil
+    import avisos_app
     from sistema import es_wsl
+    if home is None:
+        from config import HOME_AG as home
+    if avisos_app.atiende(home):
+        # La app de escritorio está abierta y con permiso: el aviso sale de ella, con su ícono.
+        avisos_app.encolar(home, titulo, texto, agente)
+        return
     puerto = os.environ.get("DIXI_TOWER_PORT") or os.environ.get("DIXI_AGENTES_PUERTO") or "4310"
     url = f"http://localhost:{puerto}/#{agente}"
     notificador = shutil.which("terminal-notifier") or next(
