@@ -42,7 +42,7 @@ python3 site/build.py --out site/_dist
 python3 -m unittest discover -s tests/sitio -v
 ```
 
-`--base-url https://otro.dominio` cambia las URLs absolutas (y el `CNAME`). Enlaces externos: `SITIO_ENLACES_EXTERNOS=1 python3 -m unittest discover -s tests/sitio -v`.
+`--base-url https://otro.dominio` cambia las URLs absolutas (y el `CNAME`). `--version-apps X.Y.Z` fija la release a la que apuntan las descargas de las apps de escritorio (por defecto, la versión del paquete; `ninguna` quita el bloque). En la CI, `sitio.yml` pasa la última release que tiene el `.dmg`, el `.deb` y la AppImage, y `release.yml` vuelve a publicar el sitio al adjuntarlos. Enlaces externos: `SITIO_ENLACES_EXTERNOS=1 python3 -m unittest discover -s tests/sitio -v`.
 
 ## Previsualizar
 

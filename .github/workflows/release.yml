@@ -188,6 +188,7 @@ jobs:
     permissions:
       contents: write        # crear la release y la rama de la cask
       pull-requests: write   # abrir el PR que actualiza la cask de Homebrew
+      actions: write         # volver a publicar el sitio con las descargas de esta versión
     env:
       GH_TOKEN: ${{ github.token }}
       ETIQUETA: ${{ needs.version.outputs.etiqueta }}
@@ -219,6 +220,10 @@ jobs:
             exit 0
           fi
           gh release upload "$ETIQUETA" "${archivos[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          # El sitio enlaza las apps de la última release que las tenga: se vuelve a publicar ahora
+          # que esta las tiene (un evento creado con GITHUB_TOKEN no dispara flujos; dispatch sí).
+          gh workflow run sitio.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            || echo "::warning::No se pudo relanzar el sitio: lánzalo a mano para actualizar las descargas."
       # La cask de Homebrew (Casks/dixi-tower.rb) apunta al .dmg publicado: con uno nuevo, PR a main
       # con su versión y sha256. Relanzar la app de macOS crea otro PR y cierra el anterior.
       - uses: actions/checkout@v7

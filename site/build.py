@@ -232,14 +232,28 @@ def version_paquete():
     return m.group(1)
 
 
+VERSION_OK = re.compile(r"^\d+\.\d+\.\d+$")
+SIN_APPS = "ninguna"
+
+
+def version_apps_valida(valor):
+    """Version de la release con las apps de escritorio, o SIN_APPS para no ofrecerlas."""
+    if valor != SIN_APPS and not VERSION_OK.match(valor or ""):
+        raise ErrorSitio("--version-apps debe ser X.Y.Z o %r: %r" % (SIN_APPS, valor))
+    return valor
+
+
 class Sitio:
-    def __init__(self, base_url=None):
+    def __init__(self, base_url=None, version_apps=None):
         self.cfg = leer_json(SITIO / "sitio.json")
         self.base = (base_url or self.cfg["base_url"]).rstrip("/")
         self.idiomas = self.cfg["idiomas"]
         self.defecto = self.cfg["idioma_por_defecto"]
         self.cat = {i: aplanar(leer_json(SITIO / "locales" / ("%s.json" % i))) for i in self.idiomas}
         self.version = version_paquete()
+        # Las descargas apuntan a una release publicada (sitio.yml pasa la ultima); sin
+        # argumento, la del paquete.
+        self.version_apps = version_apps_valida(version_apps or self.version)
         self.css = minificar_css((SITIO / "assets" / "sitio.css").read_text(encoding="utf-8"))
         self.salida = {}  # ruta relativa -> bytes
         self.comp = None
@@ -478,6 +492,7 @@ class Sitio:
             "webp": "/%s.webp" % captura["archivo"], "jpg": "/%s.jpg" % captura["archivo"],
             "ancho": str(captura["ancho"]), "alto": str(captura["alto"])}).rstrip()
         ctx["tarjetas"] = self.tarjetas(idioma)
+        ctx["bloque_apps"] = self.bloque_apps(idioma)
         sin_publicar = any(f["estado"] == "sin_publicar"
                            for f in leer_json(SITIO / "data" / "funciones.json")["funciones"])
         ctx["bloque_desarrollo"] = self.render("parciales/desarrollo.html", idioma, {}).rstrip() \
@@ -486,6 +501,19 @@ class Sitio:
             ctx.update(self.ctx_comparativa(idioma))
         cuerpo = self.render(pagina["plantilla"], idioma, ctx).rstrip()
         self.salida[pagina["salida"][idioma]] = self.documento(idioma, titulo, head, cuerpo).encode("utf-8")
+
+    def bloque_apps(self, idioma):
+        v = self.version_apps
+        if v == SIN_APPS:
+            return ""
+        repo = self.cfg["urls"]["repo"]
+        base = "%s/releases/download/v%s/" % (repo, v)
+        return self.render("parciales/apps-escritorio.html", idioma, {
+            "version_apps": v,
+            "url_dmg": base + "DixiTower-%s.dmg" % v,
+            "url_deb": base + "dixi-tower-app_%s_all.deb" % v,
+            "url_appimage": base + "DixiTower-%s-x86_64.AppImage" % v,
+            "url_release": "%s/releases/tag/v%s" % (repo, v)}).rstrip()
 
     def pagina_raiz(self):
         cfg = self.cfg["pagina_raiz"]
@@ -564,9 +592,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Construye el sitio publico de Dixi Tower.")
     ap.add_argument("--out", default=str(SITIO / "_dist"))
     ap.add_argument("--base-url", default=None)
+    ap.add_argument("--version-apps", default=None,
+                    help="version de la release con las apps (X.Y.Z) o %r; por defecto, la del paquete" % SIN_APPS)
     args = ap.parse_args(argv)
     try:
-        sitio = Sitio(args.base_url)
+        sitio = Sitio(args.base_url, args.version_apps)
         sitio.construir()
         sitio.escribir(args.out)
     except (ErrorSitio, OSError, KeyError, ValueError, TypeError, AttributeError) as e:

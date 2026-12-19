@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- El sitio público ofrece la app de escritorio en la sección «Instalar», en los cinco idiomas: descarga directa del `.dmg` de macOS, el `.deb` y la AppImage de Linux, y los comandos de Homebrew. Los enlaces apuntan a la última release que tiene las apps, y la release vuelve a publicar el sitio al adjuntarlas.
+
 ## [0.5.9] — 2026-12-19
 
 ### Añadido

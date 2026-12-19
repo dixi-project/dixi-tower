@@ -49,6 +49,15 @@
       "herramientas": "`tmux` y `git`. Opcional: gh, para los pull requests.",
       "motor": "Al menos un motor con tu sesión iniciada: Claude Code, Codex CLI o uno propio."
     },
+    "app": {
+      "titulo": "App de escritorio",
+      "intro": "¿Prefieres una ventana propia en lugar del navegador? Descarga la app: al abrirla instala `dixi-tower` si falta y arranca el panel. La de macOS está firmada y notarizada por Apple. Los requisitos de abajo siguen valiendo.",
+      "macos": "Descargar para macOS (.dmg)",
+      "deb": "Descargar para Linux (.deb)",
+      "appimage": "Descargar para Linux (AppImage)",
+      "brew": "En macOS también puedes instalarla con Homebrew:",
+      "todas": "Todos los archivos y notas de la versión"
+    },
     "desarrollo": {
       "titulo": "Probar lo que aún no está publicado",
       "texto": "Algunas funciones ya están en la rama principal, pero todavía no en PyPI, y llevan la insignia «En desarrollo». Para probarlas, instala directamente desde GitHub:"
@@ -60,7 +69,10 @@
     "github": "uv tool install git+https://github.com/dixi-project/dixi-tower",
     "doctor": "dixi-tower doctor",
     "servicio": "dixi-tower servicio instalar",
-    "panel": "dixi-tower panel"
+    "panel": "dixi-tower panel",
+    "brew_tap": "brew tap dixi-project/dixi-tower https://github.com/dixi-project/dixi-tower",
+    "brew_trust": "brew trust --tap dixi-project/dixi-tower",
+    "brew_install": "brew install --cask dixi-tower"
   },
   "funciones": {
     "titulo": "Qué hace",
