@@ -50,7 +50,7 @@ NOMBRES_PROPIOS = {
     "es", "en", "pt", "fr", "de", "changelog", "readme",
     "license", "uv", "pipx", "dixi-tower", "openai", "anthropic",
 }
-PREFIJOS_COMANDO = ("uv ", "pipx ", "dixi-tower ", "git ", "tmux ", "pip ",
+PREFIJOS_COMANDO = ("uv ", "pipx ", "dixi-tower ", "git ", "tmux ", "pip ", "brew ",
                     "python", "http://", "https://", "$ ")
 
 
