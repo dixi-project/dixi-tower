@@ -8,6 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- Avisos nativos en la app de macOS: con la app abierta y con permiso de notificaciones, los avisos de los agentes (fin de turno o te necesita) salen de ella, con su ícono, y el clic abre ese agente en la ventana. Mientras tanto, la torre no usa `terminal-notifier` ni `osascript`; si la app se cierra o no tiene permiso, los avisos siguen como antes. Nueva ruta `GET /api/avisos-app` (solo Host local y con la cabecera `X-Dixi-App`).
 - Cask de Homebrew para la app de macOS, con este repositorio como tap: `brew tap dixi-project/dixi-tower https://github.com/dixi-project/dixi-tower` y `brew install --cask dixi-tower` (instala también tmux). Cada versión publicada abre sola un PR que actualiza la versión y el sha256 de la cask.
 
 ### Corregido

@@ -24,7 +24,7 @@ App nativa en **Swift**: una ventana con WKWebView y un ícono en la barra de me
 - **Dentro de la app**: Python (python-build-standalone), el paquete `dixi_tower` y tmux. No se usa Chrome.
 - **Al abrir**: registra el servicio de launchd (el mismo que `dixi-tower service install`, pero con las rutas de la app) y espera a que responda `localhost:4310`. El panel sigue vivo aunque se cierre la ventana.
 - **Barra de menú**: el número de agentes que esperan (estado `te_necesita`), con un clic abre el agente. Sustituye la entrada «Ícono en la barra de menú» de la hoja de ruta.
-- **Avisos** nativos (UserNotifications) en lugar de `terminal-notifier`.
+- **Avisos** nativos (UserNotifications) en lugar de `terminal-notifier` (**hecho**): con la app abierta y con permiso, la app consulta `GET /api/avisos-app` cada 5 s. La consulta exige la cabecera `X-Dixi-App` y renueva el latido `<datos>/avisos-app/.vivo`. Mientras el latido tiene menos de 15 s, los hooks dejan cada aviso en `<datos>/avisos-app/` en vez de lanzar `terminal-notifier` u `osascript`, y la app lo muestra; el clic abre el agente. Al salir, la app borra el latido (`?fin=1`).
 - **Distribución**: `.dmg` **firmado con Developer ID y notarizado**, también por `brew install --cask dixi-tower` (**hecho**: tap en este repositorio), con actualizaciones automáticas (Sparkle). Fuera de la Mac App Store, porque el sandbox no deja lanzar tmux ni los motores.
 - **Convivencia**: si ya hay un servicio instalado con `uv`/`pipx`, la app lo detecta y ofrece quedarse con uno solo.
 
