@@ -39,12 +39,24 @@
     "gratuito": {
       "nombre": "Gratuito",
       "ayuda": "«Sí»: gratis, sin planes de pago. «Parcial»: plan gratuito junto a planes de pago. El consumo del modelo de IA no se cuenta."
+    },
+    "voz": {
+      "nombre": "Control por voz",
+      "ayuda": "Órdenes habladas que hacen actuar al producto (enviar, abrir vistas, detener). «Parcial»: solo dictado de texto."
+    },
+    "barreras_fijas": {
+      "nombre": "Barreras fijas",
+      "ayuda": "El producto impide siempre, sin configurarlo, que el agente integre en la rama base, y además que despliegue o lea secretos. «Parcial»: una sola barrera, u opcional."
+    },
+    "local_sin_cuenta": {
+      "nombre": "Local, sin cuenta",
+      "ayuda": "Se usa sin crear cuenta en el producto y el código no pasa por sus servidores. El motor de IA de un tercero no cuenta."
     }
   },
   "notas": {
     "dixi-tower.multi_motor": "Validado con Claude Code y Codex. Cualquier otro CLI se define como motor propio, sin la autonomía, los límites ni la barrera de Dixi Tower.",
     "dixi-tower.sandbox": "El aislamiento es solo por worktree y rama: no hay contenedor ni VM.",
-    "dixi-tower.revision_diffs": "Muestra los commits y los archivos sin commit de cada agente; el diff se revisa en el pull request.",
+    "dixi-tower.revision_diffs": "Pestaña Cambios: commits y diff de cada archivo frente a la base, sin comentarios en línea.",
     "dixi-tower.issues": "No se integra con GitHub Issues, Linear ni Jira. Con un tasks/TASKS.md en formato sys_task, mueve las tarjetas mediante la rama de cada tarea.",
     "dixi-tower.gobierno": "Tres niveles de autonomía y barrera propia con Claude Code: el agente no integra, no despliega, no publica en la rama base ni lee secretos. Con Codex, la barrera es su sandbox; con motores propios, ninguna.",
     "dixi-tower.terminal": "Disponible desde la versión 0.3.0 de PyPI. Los comandos que propone el agente solo se ejecutan tras confirmarlos.",
@@ -95,7 +107,35 @@
     "copilot.sandbox": "Entorno de GitHub Actions o sandbox en la nube.",
     "copilot.revision_diffs": "El trabajo llega como pull request: el diff y los comentarios en línea se ven en GitHub, y el agente itera sobre los comentarios.",
     "copilot.gobierno": "Firewall con lista de permitidos, reglas de rama, CodeQL y escaneo de secretos sobre el código generado.",
-    "copilot.gratuito": "Hay planes de pago de Copilot; no verificamos si el agente está en un plan gratuito."
+    "copilot.gratuito": "Hay planes de pago de Copilot; no verificamos si el agente está en un plan gratuito.",
+    "dixi-tower.voz": "Órdenes que empiezan por «Dixi» y dictado; las órdenes usan reconocimiento local en Chrome.",
+    "dixi-tower.barreras_fijas": "Con Claude Code, en todo nivel de autonomía. Con Codex, su sandbox; con motores propios, ninguna.",
+    "orca.voz": "Solo dictado al prompt, en escritorio y móvil.",
+    "orca.barreras_fijas": "Aprobaciones opcionales; por defecto, acceso total.",
+    "orca.local_sin_cuenta": "Local sin cuenta; el relé móvil y los bots en su nube piden sesión.",
+    "conductor.voz": "Dictado en el Mac (Option+V); sin órdenes de voz.",
+    "conductor.barreras_fijas": "Aprobaciones opcionales; con «Ship it» el agente integra el PR.",
+    "conductor.local_sin_cuenta": "Las sesiones locales quedan en el Mac; no consta si exige cuenta.",
+    "paradev.voz": "Dictado experimental, tras una opción de acceso anticipado.",
+    "paradev.barreras_fijas": "Aprobar o rechazar acciones en el chat; nada fijo.",
+    "dmux.barreras_fijas": "Modo de permisos opcional; por defecto, sin restricciones.",
+    "nimbalyst.voz": "Voice Mode en alfa, con modelos de voz de OpenAI.",
+    "nimbalyst.barreras_fijas": "Solo bloquea siempre rutas sensibles (~/.ssh, ~/.aws).",
+    "nimbalyst.local_sin_cuenta": "El escritorio va sin cuenta; el móvil y la sincronización la piden.",
+    "vibe-kanban.barreras_fijas": "Aprobación y sandbox opcionales; el perfil por defecto omite permisos.",
+    "vibe-kanban.local_sin_cuenta": "Desde la v0.1.47, sin su nube alojada.",
+    "parallel-code.voz": "Voz para preguntar en los tutoriales y dictar en Android.",
+    "parallel-code.barreras_fijas": "Solo el chat de proyecto nunca integra; los agentes de tarea pueden saltar permisos.",
+    "claude-code.voz": "Solo dictado al prompt.",
+    "claude-code.barreras_fijas": "Permisos y modos configurables; en la nube manda la protección de ramas de GitHub.",
+    "claude-code.local_sin_cuenta": "Sin cuenta de Anthropic solo vía Bedrock, Vertex o Foundry.",
+    "codex.voz": "En la app de escritorio, con plan Plus o superior.",
+    "codex.barreras_fijas": ".git de solo lectura y sin red en su sandbox, todo configurable.",
+    "codex.local_sin_cuenta": "La CLI admite un modelo local sin cuenta; la app y la nube la piden.",
+    "cursor.voz": "Documentación ahora en docs.grok.com (Grok Build).",
+    "cursor.barreras_fijas": "Nada se integra sin revisión solo en los agentes en la nube.",
+    "copilot.voz": "Dictado en la app de Copilot.",
+    "copilot.barreras_fijas": "No integra ni aprueba sus PR y no ve los secretos de Actions."
   },
   "productos": {
     "dixi-tower": {
