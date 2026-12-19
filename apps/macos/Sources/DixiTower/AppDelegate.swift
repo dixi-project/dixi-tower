@@ -1,5 +1,6 @@
 // La app: comprueba el panel, lo arranca como servicio si hace falta (o guía la instalación de
 // `dixi-tower`), lo muestra en una ventana y pone en la barra de menú cuántos agentes te necesitan.
+// Los avisos de los agentes salen de la app mientras está abierta (Avisos.swift).
 // Cerrar la ventana no detiene el panel: es un servicio de launchd.
 import AppKit
 import DixiTowerCore
@@ -34,7 +35,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             boton.imagePosition = .imageLeading
         }
         actualizarMenuBarra()
-        reloj = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.pedirResumen() }
+        prepararAvisos()
+        reloj = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            self?.pedirResumen()
+            self?.pedirAvisos()
+        }
         comenzar()
     }
 

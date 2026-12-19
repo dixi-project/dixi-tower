@@ -32,6 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
 import archivos
+import avisos_app
 import cambios
 import pr
 import pruebas
@@ -4018,6 +4019,8 @@ class Manejador(BaseHTTPRequestHandler):
             return self._enviar(200 if datos["ok"] else 503, json.dumps(datos), tipo="application/json; charset=utf-8")
         if ruta == "/api/resumen":
             return self._enviar(200, json.dumps(resumen(), ensure_ascii=False), tipo="application/json; charset=utf-8")
+        if ruta == "/api/avisos-app":
+            return self._avisos_app()
         partes =[unquote(p) for p in ruta.split("/") if p]
         if partes[:2] == ["api", "config"] and len(partes) <= 3:
             if len(partes) == 2:
@@ -4052,6 +4055,19 @@ class Manejador(BaseHTTPRequestHandler):
                 if partes[1] == "propuestos":
                     return self._enviar(200, propuestos_html(idioma, partes[2]), cab)
         self._enviar(404, "404")
+
+    def _avisos_app(self):
+        """Avisos para la app de escritorio. Exige la cabecera X-Dixi-App: una página web no
+        puede añadirla sin una comprobación previa (CORS) que el panel no autoriza."""
+        origen = self.headers.get("Origin")
+        if self.headers.get("X-Dixi-App") != "1" or (origen and origen not in (f"http://localhost:{PUERTO}", f"http://127.0.0.1:{PUERTO}")):
+            return self._enviar(403, "403")
+        if "fin=1" in self.path.partition("?")[2].split("&"):
+            avisos_app.latido(HOME_AG, False)
+            return self._enviar(200, json.dumps({"avisos": []}), tipo="application/json; charset=utf-8")
+        avisos_app.latido(HOME_AG)
+        return self._enviar(200, json.dumps({"avisos": avisos_app.recoger(HOME_AG)}, ensure_ascii=False),
+                            tipo="application/json; charset=utf-8")
 
     def do_POST(self):
         origen = self.headers.get("Origin")

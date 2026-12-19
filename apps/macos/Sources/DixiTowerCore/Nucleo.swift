@@ -65,6 +65,33 @@ public struct Resumen: Decodable, Equatable {
     public var tituloBarra: String { teNecesita > 0 ? String(teNecesita) : "" }
 }
 
+/// Avisos de los agentes que la torre entrega a la app mientras está abierta (`GET /api/avisos-app`).
+public struct AvisoApp: Decodable, Equatable {
+    public let agente: String
+    public let titulo: String
+    public let texto: String
+}
+
+public enum AvisosApp {
+    /// Cabecera que exige el panel: una página web no puede añadirla sin una comprobación previa (CORS).
+    public static let cabecera = "X-Dixi-App"
+
+    struct Respuesta: Decodable { let avisos: [AvisoApp] }
+
+    /// Avisos de la respuesta, sin los de agente inválido. Vacío si el JSON no sirve.
+    public static func decodificar(_ datos: Data) -> [AvisoApp] {
+        guard let r = try? JSONDecoder().decode(Respuesta.self, from: datos) else { return [] }
+        return r.avisos.filter { agenteValido($0.agente) }
+    }
+
+    static func agenteValido(_ a: String) -> Bool {
+        !a.isEmpty && a.range(of: #"^[\w.@-]+$"#, options: .regularExpression) != nil
+    }
+
+    /// Un aviso por agente: el nuevo reemplaza al anterior en el Centro de notificaciones.
+    public static func identificador(_ agente: String) -> String { "agente-\(agente)" }
+}
+
 public enum PanelURL {
     public static let puerto = 4310
     static let base = "http://localhost:\(puerto)"
@@ -83,6 +110,8 @@ public enum PanelURL {
 
     public static let salud = URL(string: "\(base)/api/salud")!
     public static let resumen = URL(string: "\(base)/api/resumen")!
+    public static let avisosApp = URL(string: "\(base)/api/avisos-app")!
+    public static let finAvisosApp = URL(string: "\(base)/api/avisos-app?fin=1")!
 
     /// Solo las páginas del panel se abren en la ventana; lo demás, en el navegador.
     public static func esDelPanel(_ url: URL) -> Bool {

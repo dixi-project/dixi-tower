@@ -13,7 +13,11 @@ enum Red {
 
     /// Datos de una ruta del panel, en el hilo principal (nil si no responde 200).
     static func leer(_ url: URL, _ listo: @escaping (Data?) -> Void) {
-        sesion.dataTask(with: url) { datos, resp, _ in
+        leer(URLRequest(url: url), listo)
+    }
+
+    static func leer(_ pedido: URLRequest, _ listo: @escaping (Data?) -> Void) {
+        sesion.dataTask(with: pedido) { datos, resp, _ in
             let ok = (resp as? HTTPURLResponse)?.statusCode == 200
             DispatchQueue.main.async { listo(ok ? datos : nil) }
         }.resume()
