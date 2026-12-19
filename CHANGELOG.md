@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.9] — 2026-12-19
+
 ### Añadido
 
 - Avisos nativos en la app de macOS: con la app abierta y con permiso de notificaciones, los avisos de los agentes (fin de turno o te necesita) salen de ella, con su ícono, y el clic abre ese agente en la ventana. Mientras tanto, la torre no usa `terminal-notifier` ni `osascript`; si la app se cierra o no tiene permiso, los avisos siguen como antes. Nueva ruta `GET /api/avisos-app` (solo Host local y con la cabecera `X-Dixi-App`).
