@@ -370,7 +370,6 @@ class Sitio:
     def ctx_comparativa(self, idioma):
         datos, tx = self.comp, self.comp_txt[idioma]
         criterios = datos["criterios"]
-        notas = []  # (ancla, producto, criterio, texto), en el orden de la tabla
         filas, productos = [], []
         for p in datos["productos"]:
             celdas = []
@@ -384,12 +383,9 @@ class Sitio:
                 insignia = ""
                 if cel.get("estado") == "en_desarrollo":
                     insignia = ' <span class="insignia">%s</span>' % self.t(idioma, "comparativa.en_desarrollo")
-                ref = ""
-                if clave in tx["notas"]:
-                    ancla = "nota-%s-%s" % (p["id"], c)
-                    notas.append((ancla, p["nombre"], tx["criterios"][c]["nombre"], tx["notas"][clave]))
-                    ref = ' <a href="#%s">%s %d</a>' % (
-                        ancla, self.t(idioma, "comparativa.nota"), len(notas))
+                # La nota va plegada en su propia celda (<details>), sin lista aparte.
+                ref = self.bloque("comparativa-nota.html", idioma, {"texto": tx["notas"][clave]}) \
+                    if clave in tx["notas"] else ""
                 celdas.append(self.bloque("comparativa-celda.html", idioma, {
                     "valor": v, "texto": texto,
                     "estado": ' data-estado="en_desarrollo"' if insignia else "",
@@ -424,8 +420,6 @@ class Sitio:
             "filas": "".join(filas),
             "criterios": definiciones((tx["criterios"][c]["nombre"], tx["criterios"][c]["ayuda"]) for c in criterios),
             "productos": "".join(productos),
-            "notas": "".join(self.bloque("comparativa-nota.html", idioma, {
-                "ancla": a, "producto": pr, "criterio": cr, "texto": tx_}) for a, pr, cr, tx_ in notas),
             "fortalezas": lista(tx["fortalezas"]), "limitaciones": lista(tx["limitaciones"]),
             "para_quien": definiciones((v["opcion"], v["texto"]) for v in tx["para_quien"].values()),
             "metodologia": lista(tx["metodologia"]), "fuentes": "".join(fuentes),
