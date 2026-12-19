@@ -100,3 +100,31 @@ final class TextosTests: XCTestCase {
         XCTAssertEqual(t.t("no_existe"), "no_existe")
     }
 }
+
+final class AvisosAppTests: XCTestCase {
+    func testRutasYCabecera() {
+        XCTAssertEqual(PanelURL.avisosApp.absoluteString, "http://localhost:4310/api/avisos-app")
+        XCTAssertEqual(PanelURL.finAvisosApp.absoluteString, "http://localhost:4310/api/avisos-app?fin=1")
+        XCTAssertEqual(AvisosApp.cabecera, "X-Dixi-App")
+    }
+
+    func testDecodificaLosAvisos() {
+        let json = #"{"avisos": [{"agente": "sys_SR22", "titulo": "Agent sys_SR22", "texto": "Needs your OK"}, {"agente": "web@2", "titulo": "Agent web@2", "texto": "Turn finished"}]}"#
+        let a = AvisosApp.decodificar(Data(json.utf8))
+        XCTAssertEqual(a.map(\.agente), ["sys_SR22", "web@2"])
+        XCTAssertEqual(a.first?.titulo, "Agent sys_SR22")
+        XCTAssertEqual(a.first?.texto, "Needs your OK")
+    }
+
+    func testDescartaAgentesInvalidosYJsonRoto() {
+        let json = #"{"avisos": [{"agente": "../x", "titulo": "t", "texto": "x"}, {"agente": "", "titulo": "t", "texto": "x"}, {"agente": "ok", "titulo": "t", "texto": "x"}]}"#
+        XCTAssertEqual(AvisosApp.decodificar(Data(json.utf8)).map(\.agente), ["ok"])
+        XCTAssertEqual(AvisosApp.decodificar(Data("403".utf8)), [])
+        XCTAssertEqual(AvisosApp.decodificar(Data(#"{"avisos": []}"#.utf8)), [])
+    }
+
+    func testUnAvisoPorAgente() {
+        // El aviso nuevo de un agente reemplaza al anterior, como el -group de terminal-notifier
+        XCTAssertEqual(AvisosApp.identificador("sys_SR22"), "agente-sys_SR22")
+    }
+}
