@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La comparativa del sitio corrige «Revisión de diffs» de Dixi Tower a «Sí» (la pestaña Cambios del panel, desde el 2 de diciembre) y añade tres criterios, con fuentes consultadas el 19 de diciembre para los trece productos: control por voz, barreras fijas del agente y local sin cuenta.
+
 ### Añadido
 
 - El sitio público ofrece la app de escritorio en la sección «Instalar», en los cinco idiomas: descarga directa del `.dmg` de macOS, el `.deb` y la AppImage de Linux, y los comandos de Homebrew. Los enlaces apuntan a la última release que tiene las apps, y la release vuelve a publicar el sitio al adjuntarlas.

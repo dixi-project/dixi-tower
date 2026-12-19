@@ -799,8 +799,11 @@ class SitioTest(unittest.TestCase):
 
     # ---- 16. pesos e imagenes ---------------------------------------------
     def test_c16_pesos(self):
+        comparativa = {sal for pag in SITIO_JSON["paginas"] if pag["id"] == "comparativa"
+                       for sal in pag["salida"].values()}
         for rel in self.todas_html():
-            self.assertLessEqual((self.dist / rel).stat().st_size, 60 * 1024, rel)
+            tope = 80 * 1024 if str(rel) in comparativa else 60 * 1024
+            self.assertLessEqual((self.dist / rel).stat().st_size, tope, rel)
         for i, d in self.paginas_idioma().items():
             self.assertLessEqual(len(self.css_de(d).encode("utf-8")), 12 * 1024, "CSS de /%s/" % i)
         for w in self.dist.rglob("*.webp"):

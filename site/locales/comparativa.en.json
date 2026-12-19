@@ -39,12 +39,24 @@
     "gratuito": {
       "nombre": "Free",
       "ayuda": "“Yes”: free, with no paid plans. “Partial”: a free plan alongside paid plans. AI model usage is not counted."
+    },
+    "voz": {
+      "nombre": "Voice control",
+      "ayuda": "Spoken commands that make the product act (send, open views, stop). “Partial”: text dictation only."
+    },
+    "barreras_fijas": {
+      "nombre": "Fixed guardrails",
+      "ayuda": "The product always stops the agent, with no setup, from merging into the base branch, and also from deploying or reading secrets. “Partial”: a single guardrail, or opt-in."
+    },
+    "local_sin_cuenta": {
+      "nombre": "Local, no account",
+      "ayuda": "Works without an account with the product, and your code never goes through its servers. A third-party AI engine does not count."
     }
   },
   "notas": {
     "dixi-tower.multi_motor": "Validated with Claude Code and Codex. Any other CLI is defined as your own engine, without Dixi Tower's autonomy levels, limits or barrier.",
     "dixi-tower.sandbox": "Isolation is by worktree and branch only: there is no container or VM.",
-    "dixi-tower.revision_diffs": "Shows each agent's commits and uncommitted files; the diff is reviewed in the pull request.",
+    "dixi-tower.revision_diffs": "Changes tab: commits and a diff of each file against the base, without inline comments.",
     "dixi-tower.issues": "It does not integrate with GitHub Issues, Linear or Jira. With a tasks/TASKS.md in sys_task format, it moves the cards through each task's branch.",
     "dixi-tower.gobierno": "Three autonomy levels and its own barrier with Claude Code: the agent does not merge, ship to production, publish to the base branch or read secrets. With Codex, the barrier is its sandbox; with your own engines, none.",
     "dixi-tower.terminal": "Available since version 0.3.0 on PyPI. Commands the agent proposes only run after you confirm them.",
@@ -95,7 +107,35 @@
     "copilot.sandbox": "A GitHub Actions environment or a cloud sandbox.",
     "copilot.revision_diffs": "The work arrives as a pull request: the diff and inline comments are on GitHub, and the agent iterates on the comments.",
     "copilot.gobierno": "Firewall with an allowlist, branch rules, CodeQL and secret scanning on the generated code.",
-    "copilot.gratuito": "Copilot has paid plans; we did not verify whether the agent is on a free plan."
+    "copilot.gratuito": "Copilot has paid plans; we did not verify whether the agent is on a free plan.",
+    "dixi-tower.voz": "Commands that start with “Dixi”, plus dictation; commands use on-device recognition in Chrome.",
+    "dixi-tower.barreras_fijas": "With Claude Code, at every autonomy level. With Codex, its sandbox; with custom engines, none.",
+    "orca.voz": "Dictation into the prompt only, on desktop and mobile.",
+    "orca.barreras_fijas": "Approvals are optional; full access by default.",
+    "orca.local_sin_cuenta": "Local without an account; the mobile relay and cloud bots need sign-in.",
+    "conductor.voz": "On-device Mac dictation (Option+V); no voice commands.",
+    "conductor.barreras_fijas": "Optional approvals; with “Ship it” the agent merges the PR.",
+    "conductor.local_sin_cuenta": "Local sessions stay on the Mac; whether an account is required is not stated.",
+    "paradev.voz": "Experimental dictation behind an early-access flag.",
+    "paradev.barreras_fijas": "Approve or decline actions in chat; nothing fixed.",
+    "dmux.barreras_fijas": "Optional permission mode; unrestricted by default.",
+    "nimbalyst.voz": "Voice Mode in alpha, using OpenAI voice models.",
+    "nimbalyst.barreras_fijas": "Only sensitive paths (~/.ssh, ~/.aws) are always blocked.",
+    "nimbalyst.local_sin_cuenta": "The desktop app works without an account; mobile and sync need one.",
+    "vibe-kanban.barreras_fijas": "Optional approval and sandbox; the default profile skips permissions.",
+    "vibe-kanban.local_sin_cuenta": "Since v0.1.47, without its hosted cloud.",
+    "parallel-code.voz": "Voice for questions in tours and dictation on Android.",
+    "parallel-code.barreras_fijas": "Only project chat never merges; task agents can skip permissions.",
+    "claude-code.voz": "Prompt dictation only.",
+    "claude-code.barreras_fijas": "Configurable permissions and modes; in the cloud, GitHub branch protection applies.",
+    "claude-code.local_sin_cuenta": "Without an Anthropic account only via Bedrock, Vertex or Foundry.",
+    "codex.voz": "In the desktop app, on Plus or higher.",
+    "codex.barreras_fijas": "Read-only .git and no network in its sandbox, all configurable.",
+    "codex.local_sin_cuenta": "The CLI supports a local model with no account; the app and cloud need one.",
+    "cursor.voz": "Docs now live at docs.grok.com (Grok Build).",
+    "cursor.barreras_fijas": "Nothing merges without review only for cloud agents.",
+    "copilot.voz": "Dictation in the Copilot app.",
+    "copilot.barreras_fijas": "Cannot merge or approve its PRs, and cannot see Actions secrets."
   },
   "productos": {
     "dixi-tower": {

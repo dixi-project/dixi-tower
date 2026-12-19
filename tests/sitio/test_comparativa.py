@@ -584,7 +584,7 @@ class ComparativaTest(unittest.TestCase):
             self.assertEqual((d.doctype or "").strip().lower(), "doctype html")
             ids = d.ids()
             self.assertEqual(len(ids), len(set(ids)), "ids repetidos")
-            self.assertLessEqual((self.dist / PAGINAS[i]).stat().st_size, 60 * 1024)
+            self.assertLessEqual((self.dist / PAGINAS[i]).stat().st_size, 80 * 1024)
             self.assertEqual(len(d.todos("h1")), 1)
             niveles = [int(n.tag[1]) for n in d.raiz.recorrer() if re.fullmatch(r"h[1-6]", n.tag)]
             self.assertEqual(niveles[0], 1)
