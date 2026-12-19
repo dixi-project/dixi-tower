@@ -29,8 +29,29 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # Las descargas de las apps apuntan a la última release publicada que las tenga, no a la
+      # versión del código: el sitio se publica al integrar el cambio de versión, antes de que
+      # exista su release. release.yml vuelve a publicar el sitio al adjuntar las apps.
+      - name: Versión de las apps de escritorio
+        id: apps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          datos=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName,assets 2>/dev/null || true)
+          v=$(printf '%s' "$datos" | python3 -c '
+          import json, sys
+          try:
+              d = json.load(sys.stdin)
+          except ValueError:
+              print("ninguna"); sys.exit()
+          v = d["tagName"].lstrip("v")
+          nombres = {a["name"] for a in d["assets"]}
+          esperados = {"DixiTower-%s.dmg" % v, "dixi-tower-app_%s_all.deb" % v, "DixiTower-%s-x86_64.AppImage" % v}
+          print(v if esperados <= nombres else "ninguna")')
+          echo "Apps de escritorio: $v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Construir el sitio
-        run: python3 site/build.py --out site/_dist
+        run: python3 site/build.py --out site/_dist --version-apps "${{ steps.apps.outputs.version }}"
       - name: Pruebas del sitio
         run: python3 -m unittest discover -s tests/sitio -v
       - name: Validar el HTML (Nu HTML Checker)
