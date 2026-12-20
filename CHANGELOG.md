@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La comparativa del sitio pasa «Issues externos» de Dixi Tower de «No» a «Parcial»: desde la 0.5.10 los issues de GitHub sirven de encargo; no hay integración con Linear ni Jira.
+
 ## [0.5.10] — 2026-12-20
 
 ### Cambiado
