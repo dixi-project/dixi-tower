@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.10] — 2026-12-20
+
 ### Cambiado
 
 - La comparativa del sitio ya no tiene la sección «Notas»: cada nota va plegada dentro de su celda (se abre al pulsar «nota»), en lugar de un enlace a una lista al final. La página pesa unos 6 KB menos.
