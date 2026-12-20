@@ -8,6 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- **«Resolver con el agente» en la pestaña PR.** Con un PR abierto y con conflictos, el botón le pide al agente que fusione la rama base en la del PR (`git merge`, no rebase), resuelva los conflictos conservando los dos lados, corra las pruebas y empuje sin forzar. El panel no toca el código.
 - **Pestaña PR con todos los PR abiertos.** Arriba, la lista de los pull requests abiertos del repositorio, primero los que piden atención (checks en rojo, conflictos o cambios pedidos); un clic muestra ese PR con sus checks, comentarios, «Pasar al agente» e «Integrar PR». Sin elegir, la pestaña abre el PR de la rama del agente, o el primero de la lista si ese ya está integrado: ya no se queda en un PR cerrado cuando el agente abrió otro desde otra rama.
 
 ### Cambiado
