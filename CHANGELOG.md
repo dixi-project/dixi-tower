@@ -13,6 +13,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Añadido
 
+- **Issues de GitHub como encargos.** En «Nuevo agente», el campo **Issue de GitHub** ofrece los issues abiertos del proyecto (con `gh`). Al elegir uno, el encargo del agente es ese issue (título, enlace y texto, marcado como dato y no como instrucciones) y el agente pone `Closes #N` en su PR para que GitHub lo cierre al integrarlo. La instrucción pasa a ser opcional.
 - El sitio público ofrece la app de escritorio en la sección «Instalar», en los cinco idiomas: descarga directa del `.dmg` de macOS, el `.deb` y la AppImage de Linux, y los comandos de Homebrew. Los enlaces apuntan a la última release que tiene las apps, y la release vuelve a publicar el sitio al adjuntarlas.
 
 ## [0.5.9] — 2026-12-19

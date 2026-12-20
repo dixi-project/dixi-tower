@@ -242,6 +242,8 @@ Dixi Tower creates a new branch and a separate worktree for the agent, so your o
 
 ![New agent with a task](img/en-new-agent-task.png)
 
+**With GitHub issues.** If the project has a GitHub remote and `gh` is signed in, the **GitHub issue** field offers its open issues (up to 50). Pick one and the agent's assignment becomes that issue: its title, link and text. The instruction is optional; if you write one, it is added to the issue. The agent works on an `agente/issue-<n>-…` branch and puts `Closes #<n>` in the PR description, so GitHub closes the issue when you merge the PR. Anyone who can open issues writes their text: the agent gets it marked as a description of the problem, not as instructions, and its guardrails stay the same. If the project isn't on GitHub or `gh` isn't signed in, the field says so and you can still launch the agent.
+
 You can run several agents at once, even in the same project: the second is named `<project>@2`, and so on.
 
 ## 5. The first time in a repository
