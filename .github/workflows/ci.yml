@@ -121,6 +121,8 @@ jobs:
         run: tests/tarea-panel.sh
       - name: Issues de GitHub como encargos (Nuevo agente)
         run: tests/issues-encargo.sh
+      - name: Pestaña PR con la lista de PR abiertos (primero los que piden atención)
+        run: tests/pr-lista.sh
       - name: Historial de la consola configurable (tmux y panel)
         run: tests/historial.sh
       - name: tests/servicio.sh solo corre donde no puede romper nada
