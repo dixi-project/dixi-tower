@@ -378,7 +378,8 @@ Below **Files** is the **Changes** tab: what the agent changed against the base 
 
 Below **Changes** is the **PR** tab: the pull request of the agent's branch, read with the GitHub CLI (`gh`) and your session.
 
-- At the top, its number and title (a click opens it on GitHub), its status (**Open**, **Merged**, **Closed**, **Draft**), the review (**Approved**, **Changes requested**, **Review required**) and whether it **has conflicts** with the base.
+- **Open PRs**: at the top, the list of all open pull requests in the repository (up to 30), those needing **attention** first (a red check, conflicts or changes requested), then the one for the **agent's branch**, then the rest. Clicking one shows it below, with its checks, comments and buttons, so you can handle all open PRs from a single agent even when each comes from another branch. With none picked, you see the one for the agent's branch; if that one is already merged or closed, the first in the list.
+- For the picked PR, its number and title (a click opens it on GitHub), its status (**Open**, **Merged**, **Closed**, **Draft**), the review (**Approved**, **Changes requested**, **Review required**) and whether it **has conflicts** with the base.
 - **Checks**: each CI check with its result (✓ passed, ✗ failed, ● running). If the same check ran several times, the worst result counts. Clicking the name opens its page.
 - On a red GitHub Actions check, **Send to agent** reads the last lines of the failure log and sends them to the agent, asking it to find the cause, fix it and push its branch again.
 - **Comments**: the latest comments and reviews on the pull request.

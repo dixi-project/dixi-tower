@@ -1094,7 +1094,9 @@ def api_pr(datos, idioma):
         return 404, {"mensaje": error}
     op = datos.get("op")
     if op == "estado":
-        codigo, res = pr.estado(raiz)
+        codigo, res = pr.estado(raiz, datos.get("numero"))
+    elif op == "lista":
+        codigo, res = pr.lista(raiz)
     elif op == "log":
         codigo, res = pr.log_fallo(raiz, datos.get("url"))
     elif op == "integrar":
@@ -1650,6 +1652,11 @@ button:disabled,select:disabled{opacity:.55;cursor:default}
 .pr-et{padding:1px 7px;border:1px solid var(--borde);border-radius:9px}
 .pr-OPEN{color:#3fb950;border-color:#3fb950}.pr-MERGED{color:#a371f7;border-color:#a371f7}.pr-CLOSED{color:#f85149;border-color:#f85149}
 .pr-rev-APPROVED{color:#3fb950}.pr-rev-CHANGES_REQUESTED,.pr-conf{color:#f85149}
+#pr-lista ul{list-style:none;margin:0;padding:0}
+.pr-item{display:flex;gap:6px;align-items:baseline;width:100%;padding:4px 6px;border:0;border-bottom:1px solid var(--borde);background:none;color:var(--texto);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+.pr-item:hover,.pr-item[aria-current="true"]{background:var(--borde)}
+.pr-item .pr-it-tit{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-item .pr-et{font-size:11px}
 #pr h4{margin:14px 0 4px;font-size:12px;color:var(--tenue);text-transform:uppercase;letter-spacing:.04em}
 #pr-checks ul{list-style:none;margin:0;padding:0;font-size:12.5px}
 #pr-checks li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--borde)}
@@ -2966,7 +2973,7 @@ JS = """
   // ── PR y CI: el pull request de la rama del agente, sus checks y comentarios (/api/pr, solo
   // lectura). «Pasar al agente» le manda las últimas líneas del log de un check fallido.
   var prSec=$('pr'),prPest=$('pr-pestana'),prEst=$('pr-estado'),prT=JSON.parse(prSec.dataset.textos),
-      prAbierto=false,prAg=null;
+      prAbierto=false,prAg=null,prNum=null;
   function mensajeFallo(plantilla,check,log){
     var fijo=String(plantilla).replace('{check}',function(){return check;}),sitio=7000-(fijo.length-5);
     var l=String(log||'');if(l.length>sitio)l=l.slice(l.length-sitio);
@@ -3004,10 +3011,37 @@ JS = """
     var n=document.createElement(etiqueta);if(clase)n.className=clase;if(texto!=null)n.textContent=texto;padre.appendChild(n);return n;
   }
   var PR_ICONO={ok:'✓',fallo:'✗',curso:'●',cancelado:'⊘',omitido:'–',neutro:'–'};
+  // Lista de PR abiertos del repositorio, primero los que piden atención; el elegido (prNum) se ve
+  // abajo. Sin elegir, el de la rama del agente, o el primero de la lista si ese ya no está abierto.
+  function prLista(prs,actual){
+    var cont=$('pr-lista');cont.textContent='';
+    if(!prs)return;
+    prNodo(cont,'h4',prT.pr_abiertos.replace('{n}',function(){return String(prs.length);}));
+    if(!prs.length){prNodo(cont,'p',prT.pr_sin_abiertos,'tenue');return;}
+    var ul=prNodo(cont,'ul');
+    prs.forEach(function(x){
+      var b=prNodo(prNodo(ul,'li'),'button',null,'pr-item');b.type='button';b.dataset.numero=x.numero;
+      var est=x.checks.fallo?'fallo':x.checks.curso?'curso':x.checks.ok?'ok':'neutro';
+      var ico=prNodo(b,'span',PR_ICONO[est],'pr-ch-ico ch-'+est);ico.title=prT['ch_'+est]||est;
+      prNodo(b,'span','#'+x.numero+' '+x.titulo,'pr-it-tit');
+      if(x.atencion)prNodo(b,'span',prT.pr_atencion,'pr-et pr-conf');
+      if(x.conflictos)prNodo(b,'span',prT.pr_conflictos,'pr-et pr-conf');
+      if(x.revision==='CHANGES_REQUESTED')prNodo(b,'span',prT.pr_revision_CHANGES_REQUESTED,'pr-et pr-rev-CHANGES_REQUESTED');
+      if(x.borrador)prNodo(b,'span',prT.pr_borrador,'pr-et');
+      if(x.propio)prNodo(b,'span',prT.pr_propio,'pr-et');
+      b.title=x.rama;
+      if(actual&&x.numero===actual)b.setAttribute('aria-current','true');
+    });
+  }
   function prCargar(){
+    if(prAg!==sel)prNum=null;
     prAg=sel;prEst.textContent=prSec.dataset.cargando;
     var cab=$('pr-cab'),chk=$('pr-checks'),com=$('pr-coment');
-    return prPedir({op:'estado'}).then(function(d){
+    var lista=prPedir({op:'lista'}).then(function(d){return d.prs;},function(){return null;});
+    return Promise.all([lista,prPedir({op:'estado',numero:prNum})]).then(function(res){
+      var prs=res[0],d=res[1];
+      if(prNum===null&&prs&&prs.length&&(!d.pr||d.pr.estado!=='OPEN')){prNum=prs[0].numero;return prCargar();}
+      prLista(prs,d.pr?d.pr.numero:null);
       cab.textContent='';chk.textContent='';com.textContent='';
       var p=d.pr;
       if(!p){prEst.textContent=prT.pr_sin_pr;return;}
@@ -3054,6 +3088,10 @@ JS = """
   prPest.addEventListener('click',function(){prMostrar(true,{foco:true});});
   $('pr-plegar').addEventListener('click',function(){prMostrar(false,{foco:true});});
   $('pr-actualizar').addEventListener('click',function(){prCargar();});
+  $('pr-lista').addEventListener('click',function(ev){
+    var b=ev.target.closest('.pr-item');if(!b)return;
+    prNum=Number(b.dataset.numero);prCargar();
+  });
   $('pr-checks').addEventListener('click',function(ev){
     var b=ev.target.closest('.pr-pasar');if(!b)return;
     var antes=b.textContent;b.disabled=true;b.textContent=prT.pr_pasando;
@@ -3820,6 +3858,7 @@ def pagina(idioma):
     </header>
     <p class="ayuda">{e(t["pr_ayuda"])}</p>
     <p class="ayuda" id="pr-estado" role="status"></p>
+    <div id="pr-lista"></div>
     <div id="pr-cab"></div>
     <div id="pr-checks"></div>
     <div id="pr-coment"></div>
