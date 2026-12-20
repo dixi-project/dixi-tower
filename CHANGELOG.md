@@ -8,6 +8,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Cambiado
 
+- La comparativa del sitio ya no tiene la sección «Notas»: cada nota va plegada dentro de su celda (se abre al pulsar «nota»), en lugar de un enlace a una lista al final. La página pesa unos 6 KB menos.
 - La comparativa del sitio corrige «Revisión de diffs» de Dixi Tower a «Sí» (la pestaña Cambios del panel, desde el 2 de diciembre) y añade tres criterios, con fuentes consultadas el 19 de diciembre para los trece productos: control por voz, barreras fijas del agente y local sin cuenta.
 
 ### Añadido

@@ -34,8 +34,8 @@ Marcado: region `div[role=region][aria-labelledby][tabindex=0]` con una unica
   los `th[scope=col][data-criterio]`, para no repetirlo en cada celda) con
   icono `[aria-hidden=true]` + texto visible (es: Si/Parcial/No/Sin dato;
   en: Yes/Partial/No/No data); `td[data-estado=en_desarrollo]` con insignia
-  visible ("en desarrollo" / "in development"); nota enlazada con
-  `a[href="#nota-<producto>-<criterio>"]` y ancla `id="nota-<producto>-<criterio>"`;
+  visible ("en desarrollo" / "in development"); nota plegada en su celda con
+  `details.nota` (un `summary` visible y el texto de la nota dentro);
   `<time datetime=verificado>` con fecha (es "28 de noviembre de 2026",
   en "November 28, 2026"); `#fuentes` con un `<a href=url>` y un
   `<time datetime=consultado>` por fuente; enlace de correccion a
@@ -381,12 +381,11 @@ class ComparativaTest(unittest.TestCase):
                         self.assertTrue(iconos, "%s.%s sin icono aria-hidden" % (p["id"], c))
                     clave = "%s.%s" % (p["id"], c)
                     if clave in textos["notas"]:
-                        ancla = "nota-%s-%s" % (p["id"], c)
-                        enlaces = [a for a in td.buscar("a") if a.attrs.get("href") == "#" + ancla]
-                        self.assertTrue(enlaces, "%s: celda sin enlace a la nota" % clave)
-                        self.assertTrue(visible(enlaces[0]), "enlace de nota sin texto")
-                        self.assertIn(ancla, doc.ids(), "ancla de nota inexistente: %s" % ancla)
-                        self.assertIn(plano(textos["notas"][clave]), doc.texto_cuerpo())
+                        plegada = [d for d in td.buscar("details") if d.attrs.get("class") == "nota"]
+                        self.assertTrue(plegada, "%s: celda sin la nota plegada" % clave)
+                        resumen = list(plegada[0].buscar("summary"))
+                        self.assertTrue(resumen and visible(resumen[0]), "nota sin summary visible")
+                        self.assertIn(plano(textos["notas"][clave]), visible(plegada[0]))
 
     def test_c21_resumen_criterios_y_productos_visibles(self):
         d = self.datos()
