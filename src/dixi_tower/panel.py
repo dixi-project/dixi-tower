@@ -3061,6 +3061,11 @@ JS = """
         bi.dataset.numero=p.numero;bi.dataset.base=p.base;bi.disabled=!!(p.borrador||p.conflictos);
         bi.title=p.borrador?prT.pr_es_borrador:p.conflictos?prT.pr_con_conflictos:
           prT.pr_integrar_ayuda.replace('{base}',function(){return p.base;});
+        // Con conflictos, el agente los resuelve: el panel solo le manda la instrucción.
+        if(p.estado==='OPEN'&&p.conflictos){
+          var br=prNodo(ac,'button',prT.pr_resolver,'pr-resolver b');br.type='button';br.title=prT.pr_resolver_ayuda;
+          br.dataset.numero=p.numero;br.dataset.rama=p.rama;br.dataset.base=p.base;
+        }
       }
       prNodo(chk,'h4',prT.pr_checks);
       if(!p.checks.length)prNodo(chk,'p',prT.pr_sin_checks,'tenue');
@@ -3100,6 +3105,16 @@ JS = """
     }).then(function(){prEst.textContent=prT.pr_enviado;})
       .catch(function(m){prEst.textContent=typeof m==='string'?m:prT.pr_sin_log;})
       .then(function(){b.disabled=false;b.textContent=antes;});
+  });
+  $('pr-cab').addEventListener('click',function(ev){
+    var b=ev.target.closest('.pr-resolver');if(!b||b.disabled)return;
+    var v={numero:b.dataset.numero,rama:b.dataset.rama,base:b.dataset.base},
+        texto=prT.pr_mensaje_conflictos.replace(/[{](numero|rama|base)[}]/g,function(_,k){return v[k];});
+    b.disabled=true;
+    Promise.resolve(accion({proyecto:prAg||sel,texto:texto}))
+      .then(function(){prEst.textContent=prT.pr_enviado;})
+      .catch(function(m){prEst.textContent=typeof m==='string'?m:prSec.dataset.error;})
+      .then(function(){b.disabled=false;});
   });
   var prArmT=null;
   $('pr-cab').addEventListener('click',function(ev){
