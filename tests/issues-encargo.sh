@@ -97,7 +97,7 @@ debe("gh falla al listar → 502", issues.listar(R) == (502, {"clave": "issues_e
 debe("gh falla al leer → 502", issues.encargo(R, 12, P) == (502, {"clave": "issues_error"}))
 del os.environ["GH_FALLA"]
 camino = os.environ["PATH"]
-os.environ["PATH"] = "/usr/bin:/bin"
+os.environ["PATH"] = os.path.join(T, "sin-gh")   # en los runners de GitHub, gh está en /usr/bin
 debe("sin gh → 503", issues.listar(R) == (503, {"clave": "pr_sin_gh"}) and issues.encargo(R, 12, P)[0] == 503)
 os.environ["PATH"] = camino
 sys.exit(1 if f else 0)
