@@ -9,7 +9,7 @@
        "multi_motor": {"v": "si", "fuentes": ["dt-readme", "dt-uso"]},
        "sandbox": {"v": "no", "fuentes": ["dt-uso"]},
        "revision_diffs": {"v": "si", "fuentes": ["dt-manual", "dt-changelog"]},
-       "issues": {"v": "no", "fuentes": ["dt-readme", "dt-uso"]},
+       "issues": {"v": "parcial", "fuentes": ["dt-manual", "dt-changelog"]},
        "gobierno": {"v": "si", "fuentes": ["dt-uso", "dt-roadmap"]},
        "terminal": {"v": "si", "fuentes": ["dt-changelog"]},
        "remoto_movil": {"v": "no", "fuentes": ["dt-readme", "dt-uso"]},

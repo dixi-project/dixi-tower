@@ -10,6 +10,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - **Pestaña PR con todos los PR abiertos.** Arriba, la lista de los pull requests abiertos del repositorio, primero los que piden atención (checks en rojo, conflictos o cambios pedidos); un clic muestra ese PR con sus checks, comentarios, «Pasar al agente» e «Integrar PR». Sin elegir, la pestaña abre el PR de la rama del agente, o el primero de la lista si ese ya está integrado: ya no se queda en un PR cerrado cuando el agente abrió otro desde otra rama.
 
+### Cambiado
+
+- La comparativa del sitio pasa «Issues externos» de Dixi Tower de «No» a «Parcial»: desde la 0.5.10 los issues de GitHub sirven de encargo; no hay integración con Linear ni Jira.
+
 ## [0.5.10] — 2026-12-20
 
 ### Cambiado

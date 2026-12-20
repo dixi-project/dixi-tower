@@ -57,7 +57,7 @@
     "dixi-tower.multi_motor": "Validé avec Claude Code et Codex. Toute autre CLI se définit comme moteur personnalisé, sans les niveaux d'autonomie, les limites ni le garde-fou de Dixi Tower.",
     "dixi-tower.sandbox": "L'isolation se fait uniquement par worktree et branche : il n'y a ni conteneur ni VM.",
     "dixi-tower.revision_diffs": "Onglet Modifications : commits et diff de chaque fichier face à la base, sans commentaires en ligne.",
-    "dixi-tower.issues": "Ne s'intègre pas à GitHub Issues, Linear ni Jira. Avec un tasks/TASKS.md au format sys_task, il déplace les cartes selon la branche de chaque tâche.",
+    "dixi-tower.issues": "Depuis la 0.5.10, les issues GitHub ouvertes peuvent être choisies comme mission au lancement d'un agent, et sa PR les ferme une fois intégrée (« Closes #N »). Pas d'intégration avec Linear ni Jira. Avec un tasks/TASKS.md au format sys_task, il déplace les cartes selon la branche de chaque tâche.",
     "dixi-tower.gobierno": "Trois niveaux d'autonomie et un garde-fou propre avec Claude Code : l'agent ne fusionne pas, ne déploie pas en production, ne publie pas sur la branche de base et ne lit pas les secrets. Avec Codex, le garde-fou est son sandbox ; avec des moteurs personnalisés, aucun.",
     "dixi-tower.terminal": "Disponible depuis la version 0.3.0 sur PyPI. Les commandes que l'agent propose ne s'exécutent qu'après ta confirmation.",
     "dixi-tower.remoto_movil": "Uniquement local aujourd'hui : le panneau ne doit pas être exposé au réseau. Les applis mobiles figurent dans la ROADMAP.",

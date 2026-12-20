@@ -57,7 +57,7 @@
     "dixi-tower.multi_motor": "Mit Claude Code und Codex validiert. Jedes andere CLI wird als eigene Engine definiert, ohne Autonomiestufen, Limits oder Leitplanke von Dixi Tower.",
     "dixi-tower.sandbox": "Die Isolation erfolgt nur per Worktree und Branch: Es gibt weder Container noch VM.",
     "dixi-tower.revision_diffs": "Tab „Änderungen“: Commits und Diff je Datei gegenüber der Basis, ohne Inline-Kommentare.",
-    "dixi-tower.issues": "Keine Anbindung an GitHub Issues, Linear oder Jira. Mit einer tasks/TASKS.md im sys_task-Format verschiebt es die Karten über den Branch jeder Aufgabe.",
+    "dixi-tower.issues": "Seit 0.5.10 lassen sich offene GitHub-Issues beim Start eines Agenten als Auftrag wählen, und sein PR schließt sie beim Mergen („Closes #N“). Keine Anbindung an Linear oder Jira. Mit einer tasks/TASKS.md im sys_task-Format verschiebt es die Karten über den Branch jeder Aufgabe.",
     "dixi-tower.gobierno": "Drei Autonomiestufen und eine eigene Leitplanke mit Claude Code: Der Agent mergt nicht, rollt nicht in Produktion aus, veröffentlicht nicht auf den Basis-Branch und liest keine Secrets. Mit Codex ist die Leitplanke dessen Sandbox; mit eigenen Engines gibt es keine.",
     "dixi-tower.terminal": "Verfügbar seit Version 0.3.0 auf PyPI. Befehle, die der Agent vorschlägt, laufen erst nach deiner Bestätigung.",
     "dixi-tower.remoto_movil": "Derzeit nur lokal: Das Panel darf nicht ins Netzwerk gestellt werden. Mobile Apps stehen auf der ROADMAP.",
