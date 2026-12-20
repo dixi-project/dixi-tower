@@ -242,6 +242,8 @@ Dixi Tower crea una rama nueva y un worktree aparte para el agente, así que tu 
 
 ![Nuevo agente con una tarea](img/es-new-agent-task.png)
 
+**Con issues de GitHub.** Si el proyecto tiene un remoto de GitHub y `gh` tiene sesión, el campo **Issue de GitHub** ofrece sus issues abiertos (hasta 50). Elige uno y el encargo del agente pasa a ser ese issue: su título, su enlace y su texto. La instrucción es opcional; si la escribes, se añade al issue. El agente trabaja en una rama `agente/issue-<n>-…` y pone `Closes #<n>` en la descripción del PR, así que GitHub cierra el issue cuando integras el PR. Cualquiera que pueda abrir issues escribe su texto: el agente lo recibe marcado como descripción del problema, no como instrucciones, y su barrera sigue igual. Si el proyecto no está en GitHub o `gh` no tiene sesión, el campo lo dice y puedes lanzar el agente igual.
+
 Puedes tener varios agentes a la vez, incluso en el mismo proyecto: el segundo se llama `<proyecto>@2`, y así sucesivamente.
 
 ## 5. La primera vez en un repositorio

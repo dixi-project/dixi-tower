@@ -34,6 +34,7 @@ from urllib.parse import quote, unquote
 import archivos
 import avisos_app
 import cambios
+import issues
 import pr
 import pruebas
 import tarea
@@ -1028,6 +1029,16 @@ def lanzar(datos):
     if not isinstance(instr, str) or len(instr) > 8000:
         return 400, tr("p_instruccion_invalida", i)
     instr = "".join(ch for ch in instr if ch in "\n\t" or ord(ch) >= 32).strip()
+    issue = datos.get("issue")
+    if issue is not None:
+        # El encargo es el issue de GitHub (más la instrucción de la persona, si la hay).
+        cat = CAT[i if i in CAT else IDIOMAS[0]]
+        if tarea != "libre":
+            return 400, cat["issues_error"]
+        codigo, texto = issues.encargo(destino, issue, cat["issue_encargo"])
+        if codigo != 200:
+            return codigo, cat.get(texto.get("clave")) or cat["issues_error"]
+        instr = texto + ("\n\n" + instr if instr else "")
     if tarea == "libre" and not instr:
         return 400, tr("falta_instruccion", i)
     args = ["bash", os.path.join(DIR, "agentes.sh"), "lanzar", destino, tarea]
@@ -1094,6 +1105,24 @@ def api_pr(datos, idioma):
         res["mensaje"] = CAT[idioma].get(res["clave"]) or error
         if res.get("detalle"):
             res["mensaje"] += " " + res["detalle"]
+    return codigo, res
+
+
+def api_issues(datos, idioma):
+    """«Nuevo agente»: issues abiertos del proyecto elegido (o de la ruta escrita), para usarlos de encargo."""
+    error = CAT[idioma]["issues_error"]
+    if datos.get("ruta") is not None:
+        destino, _, fallo, _ = validar_ruta(datos["ruta"], idioma)
+        if fallo:
+            return 400, {"mensaje": fallo}
+    else:
+        p = datos.get("proyecto")
+        if not isinstance(p, str) or p not in carpetas():
+            return 400, {"mensaje": error}
+        destino = os.path.join(carpeta(), p)
+    codigo, res = issues.listar(destino)
+    if "clave" in res:
+        res["mensaje"] = CAT[idioma].get(res["clave"]) or error
     return codigo, res
 
 
@@ -1877,8 +1906,8 @@ JS = """
   // ── Adjuntos: soltar o pegar archivos (se guarda una copia y se inserta su ruta) y
   // explorador para insertar la ruta real de un archivo o carpeta.
   var adj=$('ayuda-adjunto');
-  function pedir(datos){
-    return fetch('/api/accion',{method:'POST',cache:'no-store',
+  function pedir(datos,ruta){
+    return fetch(ruta||'/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(datos)})
       .then(function(r){if(r.status===403&&!datos.explorar){location.reload();}return r.text().then(function(m){if(!r.ok)throw m;return m;});});
   }
@@ -2302,8 +2331,30 @@ JS = """
     var r=pedirRuta();
     $('n-bloque-ruta').hidden=!r;nR.required=r;nP.required=!nP.hidden;
   }
+  // Issues abiertos del proyecto (gh, con red): se piden aparte para no frenar la lista de tareas.
+  function cargarIssues(){
+    var s=$('n-issue'),d=pedirRuta()?{ruta:nR.value.trim()}:{proyecto:nP.value};
+    s.disabled=true;s.innerHTML='';
+    if(!(d.ruta||d.proyecto))return;
+    var clave=JSON.stringify(d);s.dataset.clave=clave;
+    function opcion(v,txt){var o=document.createElement('option');o.value=v;o.textContent=txt;s.appendChild(o);}
+    opcion('',s.dataset.cargando);
+    pedir(d,'/api/issues').then(function(m){
+      if(s.dataset.clave!==clave)return;
+      var j=JSON.parse(m);
+      s.innerHTML='';opcion('',s.dataset.ninguno);
+      j.issues.forEach(function(i){opcion(String(i.numero),'#'+i.numero+' · '+i.titulo);});
+      s.disabled=!j.issues.length;
+    }).catch(function(m){
+      if(s.dataset.clave!==clave)return;
+      var j={};try{j=JSON.parse(m);}catch(x){}
+      s.innerHTML='';opcion('',j.mensaje||s.dataset.ninguno);
+    });
+  }
+  $('n-issue').addEventListener('change',function(){if(this.value)nT.value='libre';});
+  nT.addEventListener('change',function(){if(nT.value!=='libre')$('n-issue').value='';});
   function cargarTareas(){
-    nT.disabled=true;nT.innerHTML='';nE.hidden=true;nA.hidden=true;revisada=null;
+    nT.disabled=true;nT.innerHTML='';nE.hidden=true;nA.hidden=true;revisada=null;cargarIssues();
     if(pedirRuta()){
       var ruta=nR.value.trim();
       if(!ruta)return;
@@ -2319,7 +2370,7 @@ JS = """
     }
   }
   $('abrir-nuevo').addEventListener('click',function(){
-    nE.hidden=true;nA.hidden=true;revisada=null;nT.innerHTML='';nT.disabled=true;nR.value='';
+    nE.hidden=true;nA.hidden=true;revisada=null;nT.innerHTML='';nT.disabled=true;nR.value='';$('n-issue').innerHTML='';$('n-issue').disabled=true;
     Promise.all([leerConfig(null).catch(function(){return null;}),traer('carpetas')]).then(function(r){
       var d=r[0],sin=!!d&&!d.carpeta_proyectos.disponible;
       if(d){$('n-motor').value=d.config.motor;$('n-autonomia').value=d.config.autonomia;}
@@ -2343,7 +2394,7 @@ JS = """
     nE.hidden=true;nL.disabled=true;nL.textContent=nL.dataset.ocupado;
     fetch('/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},
-      body:JSON.stringify(Object.assign({lanzar:true,tarea:nT.value||'libre',instruccion:nI.value,forzar:nF.checked,motor:$('n-motor').value,autonomia:$('n-autonomia').value},destino))})
+      body:JSON.stringify(Object.assign({lanzar:true,tarea:nT.value||'libre',instruccion:nI.value,issue:$('n-issue').value?parseInt($('n-issue').value,10):undefined,forzar:nF.checked,motor:$('n-motor').value,autonomia:$('n-autonomia').value},destino))})
       .then(function(r){if(r.status===403){location.reload();}return r.text().then(function(m){if(!r.ok)throw m;return m;});})
       .then(function(m){p=m||p;dlg.close();nI.value='';nF.checked=false;return cargarLista();})
       .then(function(){elegir(p);})
@@ -3851,6 +3902,7 @@ def pagina(idioma):
       <p id="n-aviso-git" class="tenue" role="status" data-vacia="{e(t["n_aviso_git_vacia"], quote=True)}" data-archivos="{e(t["n_aviso_git_archivos"], quote=True)}" hidden></p>
     </div>
     <label>{e(t["tarea_label"])}<select id="n-tarea" disabled></select></label>
+    <label>{e(t["issue_label"])}<select id="n-issue" disabled data-ninguno="{e(t["issue_ninguno"], quote=True)}" data-cargando="{e(t["issue_cargando"], quote=True)}"></select><span id="n-issue-ayuda">{e(t["issue_ayuda"])}</span></label>
     <label>{e(t["instruccion"])}<textarea id="n-instr" rows="4"></textarea><span>{e(t["instruccion_ayuda"])}</span></label>
     <div class="par">
       <label>{e(t["motor"])}<select id="n-motor">{op_motor}</select></label>
@@ -4095,6 +4147,8 @@ class Manejador(BaseHTTPRequestHandler):
             return self._api_json(api_pr)
         if self.path == "/api/pruebas":
             return self._api_json(api_pruebas)
+        if self.path == "/api/issues":
+            return self._api_json(api_issues)
         if self.path == "/api/tarea":
             return self._api_json(api_tarea)
         if self.path == "/api/apodo":
