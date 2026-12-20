@@ -380,7 +380,8 @@ Debajo de **Archivos** está la pestaña **Cambios**: lo que el agente cambió f
 
 Debajo de **Cambios** está la pestaña **PR**: el pull request de la rama del agente, leído con la CLI de GitHub (`gh`) y tu sesión.
 
-- Arriba, el número y el título (un clic lo abre en GitHub), su estado (**Abierto**, **Integrado**, **Cerrado**, **Borrador**), la revisión (**Aprobado**, **Piden cambios**, **Falta revisión**) y si **tiene conflictos** con la base.
+- **PR abiertos**: arriba, la lista de todos los pull requests abiertos del repositorio (hasta 30), primero los que piden **atención** (un check en rojo, conflictos o cambios pedidos), luego el de la **rama del agente** y después el resto. Un clic en uno lo muestra debajo, con sus checks, sus comentarios y sus botones, así atiendes todos desde un solo agente aunque cada uno venga de otra rama. Sin elegir, ves el de la rama del agente; si ese ya está integrado o cerrado, el primero de la lista.
+- Del PR elegido, el número y el título (un clic lo abre en GitHub), su estado (**Abierto**, **Integrado**, **Cerrado**, **Borrador**), la revisión (**Aprobado**, **Piden cambios**, **Falta revisión**) y si **tiene conflictos** con la base.
 - **Checks**: cada check de la CI con su resultado (✓ correcto, ✗ falló, ● en curso). Si el mismo check corrió varias veces, cuenta el peor resultado. Un clic en el nombre abre su página.
 - En un check rojo de GitHub Actions, **Pasar al agente** lee las últimas líneas del log del fallo y se las envía al agente, con la indicación de buscar la causa, corregirla y volver a empujar su rama.
 - **Comentarios**: los últimos comentarios y revisiones del pull request.
