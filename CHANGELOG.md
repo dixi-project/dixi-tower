@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La Release construye la app de macOS en una máquina Intel (`macos-15-intel`): las arm64 de GitHub se quedaban sin capacidad y cancelaban el trabajo sin asignarle máquina. La app sigue siendo universal (Apple Silicon e Intel), y la CI la compila también en esa máquina en cada PR.
+
 ### Corregido
 
 - La pestaña PR ya no muestra «No se pudo leer el pull request» cuando el worktree del agente está en HEAD separado: lo trata como «sin PR de la rama» y sigue mostrando la lista de PR abiertos.
