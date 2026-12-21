@@ -125,6 +125,8 @@ jobs:
         run: tests/pr-lista.sh
       - name: Pestaña PR — resolver conflictos con el agente
         run: tests/pr-conflictos.sh
+      - name: Pestaña PR — worktree en HEAD separado
+        run: tests/pr-sin-rama.sh
       - name: Historial de la consola configurable (tmux y panel)
         run: tests/historial.sh
       - name: tests/servicio.sh solo corre donde no puede romper nada
