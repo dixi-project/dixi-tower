@@ -180,6 +180,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: App de escritorio para macOS (núcleo, .app universal y .dmg)
         run: tests/app-macos.sh
+      - name: App universal (arm64 y x86_64) compilada en Intel
+        run: tests/app-macos-universal.sh
       - name: La Release usa esta máquina
         run: tests/release-macos-intel.sh
 
