@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.12] — 2026-12-21
+
 ### Cambiado
 
 - La Release construye la app de macOS en una máquina Intel (`macos-15-intel`): las arm64 de GitHub se quedaban sin capacidad y cancelaban el trabajo sin asignarle máquina. La app sigue siendo universal (Apple Silicon e Intel), y la CI la compila también en esa máquina en cada PR.
