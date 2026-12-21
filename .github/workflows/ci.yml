@@ -127,6 +127,8 @@ jobs:
         run: tests/pr-conflictos.sh
       - name: Pestaña PR — worktree en HEAD separado
         run: tests/pr-sin-rama.sh
+      - name: Release — app de macOS en macos-15-intel
+        run: tests/release-macos-intel.sh
       - name: Historial de la consola configurable (tmux y panel)
         run: tests/historial.sh
       - name: tests/servicio.sh solo corre donde no puede romper nada
@@ -167,6 +169,21 @@ jobs:
         run: uv build
       - name: Prueba de humo contra el wheel instalado
         run: tests/wheel.sh
+
+  app-macos-intel:
+    # La Release construye la app de macOS en macos-15-intel: aquí se comprueba en cada PR que la app
+    # universal compila y empaqueta en esa máquina.
+    name: App de macOS en Intel (macos-15-intel)
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: App de escritorio para macOS (núcleo, .app universal y .dmg)
+        run: tests/app-macos.sh
+      - name: App universal (arm64 y x86_64) compilada en Intel
+        run: tests/app-macos-universal.sh
+      - name: La Release usa esta máquina
+        run: tests/release-macos-intel.sh
 
   servicio:
     name: Servicio con systemd (Ubuntu)
