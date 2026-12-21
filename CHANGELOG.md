@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Corregido
+
+- La pestaña PR ya no muestra «No se pudo leer el pull request» cuando el worktree del agente está en HEAD separado: lo trata como «sin PR de la rama» y sigue mostrando la lista de PR abiertos.
+
 ## [0.5.11] — 2026-12-21
 
 ### Añadido

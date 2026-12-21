@@ -37,7 +37,9 @@ def _gh(raiz, *args, espera=30):
     except (OSError, subprocess.SubprocessError):
         return None, "error"
     if r.returncode != 0:
-        return None, "sin_pr" if "no pull requests found" in r.stderr.lower() else "error"
+        # Sin PR en la rama, o el worktree en HEAD separado (no hay rama de la que buscar PR).
+        err = r.stderr.lower()
+        return None, "sin_pr" if "no pull requests found" in err or "not on any branch" in err else "error"
     return r.stdout, None
 
 
