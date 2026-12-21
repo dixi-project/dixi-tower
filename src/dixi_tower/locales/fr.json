@@ -344,6 +344,8 @@
   "pr_ayuda": "Les PR ouvertes du dépôt, d'abord celles qui demandent de l'attention (checks en rouge, conflits ou modifications demandées) ; choisis-en une pour voir son état, ses checks et ses commentaires. Sans choix, tu vois celle de la branche de l'agent. Sur un check rouge, « Envoyer à l'agent » lui envoie les dernières lignes du log pour qu'il le corrige. Utilise la CLI GitHub (gh) avec ta session. « Fusionner la PR » fusionne la PR choisie dans sa branche de base après un second clic ; toi seul le presses : les agents n'y ont pas accès.",
   "pr_abiertos": "PR ouvertes ({n})",
   "pr_propio": "branche de l'agent",
+  "pr_ver_este": "Ce projet",
+  "pr_ver_todos": "Tous les projets",
   "pr_atencion": "attention",
   "pr_sin_abiertos": "Aucune pull request ouverte dans ce dépôt.",
   "pr_cargando": "Chargement…",

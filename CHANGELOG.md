@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- Pestaña PR: «Este proyecto / Todos los proyectos». La segunda vista muestra los PR abiertos de cada repositorio con un agente en el panel, agrupados y con los que piden atención primero; el detalle y los botones de un PR de otro proyecto van por el agente de ese repositorio. «Pasar al agente» ahora también va por el agente del PR elegido.
+
 ## [0.5.12] — 2026-12-21
 
 ### Cambiado

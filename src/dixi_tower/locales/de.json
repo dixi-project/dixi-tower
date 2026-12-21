@@ -344,6 +344,8 @@
   "pr_ayuda": "Die offenen PRs des Repositorys, zuerst die, die Aufmerksamkeit brauchen (rote Checks, Konflikte oder angeforderte Änderungen); wähle einen, um Status, Checks und Kommentare zu sehen. Ohne Auswahl siehst du den des Agenten-Branches. Bei einem roten Check schickt «An den Agenten» ihm die letzten Zeilen des Logs, damit er es behebt. Nutzt die GitHub-CLI (gh) mit deiner Sitzung. «PR mergen» mergt den gewählten PR nach einem zweiten Klick in seinen Basis-Branch; nur du drückst ihn: Agenten haben keinen Zugriff.",
   "pr_abiertos": "Offene PRs ({n})",
   "pr_propio": "Branch des Agenten",
+  "pr_ver_este": "Dieses Projekt",
+  "pr_ver_todos": "Alle Projekte",
   "pr_atencion": "Achtung",
   "pr_sin_abiertos": "In diesem Repository gibt es keine offenen Pull Requests.",
   "pr_cargando": "Wird geladen…",
