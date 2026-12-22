@@ -45,6 +45,7 @@ El sitio del proyecto será https://dixi-tower.dixi-project.com/.
 - [x] Linux y Windows (WSL2): servicio siempre encendido con systemd de usuario (`tests/servicio.sh` en la CI); en Windows, una entrada en las aplicaciones de inicio despierta WSL al iniciar sesión, sin ventana.
 - [x] Windows vía WSL2: documentado en el manual, `doctor` lo reconoce y avisa si los proyectos están en el disco de Windows, y los avisos usan las notificaciones de Windows.
 - [x] Windows vía WSL2 probado en Windows Server 2025 con Ubuntu (`tests/windows/`): instalación, `doctor`, panel en Edge, agente con Claude Code y avisos de Windows que abren el agente.
+- [x] Instalador de Windows (`apps/windows`, Inno Setup): «Dixi Tower» en el menú Inicio abre el panel en una ventana de Edge y prepara WSL si falta; se publica en cada release y en el sitio. Falta firmarlo (certificado de firma de código).
 - [ ] Windows nativo, sin WSL: solo si hay demanda. Exige manejar las terminales sin tmux (ConPTY) y pasar el lanzador de bash a Python.
 
 ### 6. Calidad
@@ -56,7 +57,7 @@ El sitio del proyecto será https://dixi-tower.dixi-project.com/.
 ## Después
 
 - Sitio y documentación en https://dixi-tower.dixi-project.com/, con una URL por idioma.
-- Apps para macOS, Linux, iOS y Android: en el escritorio levantan la torre y la muestran (en macOS, con el ícono en la barra de menú y el número de agentes que esperan); en el móvil la controlan a distancia. Plan en [docs/apps-nativas.md](docs/apps-nativas.md). Windows sin app nativa: la torre corre ahí con WSL2.
+- Apps para macOS, Linux, iOS y Android: en el escritorio levantan la torre y la muestran (en macOS, con el ícono en la barra de menú y el número de agentes que esperan); en el móvil la controlan a distancia. Plan en [docs/apps-nativas.md](docs/apps-nativas.md). En Windows, un instalador que abre el panel en una ventana de Edge; la torre corre ahí con WSL2.
 - Cola continua: que al terminar una tarea se tome sola la siguiente.
 
 ## Links

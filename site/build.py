@@ -244,7 +244,7 @@ def version_apps_valida(valor):
 
 
 class Sitio:
-    def __init__(self, base_url=None, version_apps=None):
+    def __init__(self, base_url=None, version_apps=None, version_windows=None):
         self.cfg = leer_json(SITIO / "sitio.json")
         self.base = (base_url or self.cfg["base_url"]).rstrip("/")
         self.idiomas = self.cfg["idiomas"]
@@ -254,6 +254,9 @@ class Sitio:
         # Las descargas apuntan a una release publicada (sitio.yml pasa la ultima); sin
         # argumento, la del paquete.
         self.version_apps = version_apps_valida(version_apps or self.version)
+        # El instalador de Windows llegó despues que las demas apps: va con su propia version
+        # (la ultima release que lo tenga); sin argumento, la de las apps o la del paquete.
+        self.version_windows = version_apps_valida(version_windows or version_apps or self.version)
         self.css = minificar_css((SITIO / "assets" / "sitio.css").read_text(encoding="utf-8"))
         self.salida = {}  # ruta relativa -> bytes
         self.comp = None
@@ -497,17 +500,24 @@ class Sitio:
         self.salida[pagina["salida"][idioma]] = self.documento(idioma, titulo, head, cuerpo).encode("utf-8")
 
     def bloque_apps(self, idioma):
-        v = self.version_apps
-        if v == SIN_APPS:
-            return ""
+        v, w = self.version_apps, self.version_windows
         repo = self.cfg["urls"]["repo"]
+        windows = {"windows_li": "", "windows_nota": ""}
+        if w != SIN_APPS:
+            exe = "%s/releases/download/v%s/DixiTower-%s-setup.exe" % (repo, w, w)
+            windows = {k: self.render("parciales/app-windows-%s.html" % k.split("_")[1], idioma,
+                                      {"url_exe": exe}).rstrip() for k in windows}
+        if v == SIN_APPS:
+            if w == SIN_APPS:
+                return ""
+            return self.render("parciales/app-windows.html", idioma, windows).rstrip()
         base = "%s/releases/download/v%s/" % (repo, v)
-        return self.render("parciales/apps-escritorio.html", idioma, {
+        return self.render("parciales/apps-escritorio.html", idioma, dict(windows, **{
             "version_apps": v,
             "url_dmg": base + "DixiTower-%s.dmg" % v,
             "url_deb": base + "dixi-tower-app_%s_all.deb" % v,
             "url_appimage": base + "DixiTower-%s-x86_64.AppImage" % v,
-            "url_release": "%s/releases/tag/v%s" % (repo, v)}).rstrip()
+            "url_release": "%s/releases/tag/v%s" % (repo, v)})).rstrip()
 
     def pagina_raiz(self):
         cfg = self.cfg["pagina_raiz"]
@@ -588,9 +598,11 @@ def main(argv=None):
     ap.add_argument("--base-url", default=None)
     ap.add_argument("--version-apps", default=None,
                     help="version de la release con las apps (X.Y.Z) o %r; por defecto, la del paquete" % SIN_APPS)
+    ap.add_argument("--version-windows", default=None,
+                    help="version de la release con el instalador de Windows (X.Y.Z) o %r; por defecto, la de las apps" % SIN_APPS)
     args = ap.parse_args(argv)
     try:
-        sitio = Sitio(args.base_url, args.version_apps)
+        sitio = Sitio(args.base_url, args.version_apps, args.version_windows)
         sitio.construir()
         sitio.escribir(args.out)
     except (ErrorSitio, OSError, KeyError, ValueError, TypeError, AttributeError) as e:

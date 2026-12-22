@@ -55,6 +55,8 @@
       "macos": "Für macOS herunterladen (.dmg)",
       "deb": "Für Linux herunterladen (.deb)",
       "appimage": "Für Linux herunterladen (AppImage)",
+      "windows": "Für Windows herunterladen (.exe-Installer)",
+      "windows_nota": "Unter Windows läuft Dixi Tower in WSL2: Beim ersten Öffnen richtet die App WSL, Ubuntu und `dixi-tower` für dich ein (sie kann Administratorrechte und einen Neustart verlangen). Der Installer ist noch nicht signiert: Wenn SmartScreen warnt, klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
       "brew": "Unter macOS kannst du sie auch mit Homebrew installieren:",
       "todas": "Alle Dateien und Versionshinweise"
     },

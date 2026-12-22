@@ -48,10 +48,20 @@ jobs:
           nombres = {a["name"] for a in d["assets"]}
           esperados = {"DixiTower-%s.dmg" % v, "dixi-tower-app_%s_all.deb" % v, "DixiTower-%s-x86_64.AppImage" % v}
           print(v if esperados <= nombres else "ninguna")')
-          echo "Apps de escritorio: $v"
+          # El instalador de Windows va aparte: las releases anteriores a él no lo tienen.
+          w=$(printf '%s' "$datos" | python3 -c '
+          import json, sys
+          try:
+              d = json.load(sys.stdin)
+          except ValueError:
+              print("ninguna"); sys.exit()
+          v = d["tagName"].lstrip("v")
+          print(v if "DixiTower-%s-setup.exe" % v in {a["name"] for a in d["assets"]} else "ninguna")')
+          echo "Apps de escritorio: $v; instalador de Windows: $w"
           echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "windows=$w" >> "$GITHUB_OUTPUT"
       - name: Construir el sitio
-        run: python3 site/build.py --out site/_dist --version-apps "${{ steps.apps.outputs.version }}"
+        run: python3 site/build.py --out site/_dist --version-apps "${{ steps.apps.outputs.version }}" --version-windows "${{ steps.apps.outputs.windows }}"
       - name: Pruebas del sitio
         run: python3 -m unittest discover -s tests/sitio -v
       - name: Validar el HTML (Nu HTML Checker)
