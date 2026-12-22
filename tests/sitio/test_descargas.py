@@ -10,6 +10,10 @@ publica al integrar el cambio de versión, antes de que exista la release, y un
 enlace con la versión nueva estaría roto hasta entonces. Con
 `--version-apps ninguna` (la última release no tiene las apps) el bloque no sale.
 
+El instalador de Windows (`DixiTower-<versión>-setup.exe`) va aparte, con
+`--version-windows`: la última release que lo tenga, o `ninguna` para no
+ofrecerlo. Sin argumento, la misma versión que las demás apps.
+
 Construye el sitio sobre una copia temporal de `site/`, como
 test_bloque_desarrollo.py; no toca `site/` ni sus datos reales.
 """
@@ -40,6 +44,10 @@ def enlaces(version):
     return (base + "DixiTower-%s.dmg" % version,
             base + "dixi-tower-app_%s_all.deb" % version,
             base + "DixiTower-%s-x86_64.AppImage" % version)
+
+
+def enlace_windows(version):
+    return "%sv%s/DixiTower-%s-setup.exe" % (DESCARGAS, version, version)
 
 
 class Descargas(unittest.TestCase):
@@ -97,8 +105,39 @@ class Descargas(unittest.TestCase):
                 r, _ = self._build("--version-apps", mala)
                 self.assertNotEqual(r.returncode, 0)
 
+    def test_windows_por_defecto_con_la_version_de_las_apps(self):
+        for idioma, html in self._portadas("--version-apps", "0.5.8").items():
+            with self.subTest(idioma=idioma):
+                self.assertIn('href="%s"' % enlace_windows("0.5.8"), html)
+                self.assertIn('id="windows-app"', html)
+
+    def test_version_windows_propia(self):
+        for idioma, html in self._portadas("--version-apps", "0.5.8", "--version-windows", "0.5.20").items():
+            with self.subTest(idioma=idioma):
+                self.assertIn('href="%s"' % enlace_windows("0.5.20"), html)
+                for url in enlaces("0.5.8"):
+                    self.assertIn('href="%s"' % url, html)
+
+    def test_windows_ninguna_quita_solo_windows(self):
+        for idioma, html in self._portadas("--version-apps", "0.5.8", "--version-windows", "ninguna").items():
+            with self.subTest(idioma=idioma):
+                self.assertNotIn("-setup.exe", html)
+                self.assertNotIn('id="windows-app"', html)
+                for url in enlaces("0.5.8"):
+                    self.assertIn('href="%s"' % url, html)
+
+    def test_windows_sin_apps_se_ofrece_igual(self):
+        for idioma, html in self._portadas("--version-apps", "ninguna", "--version-windows", "0.5.20").items():
+            with self.subTest(idioma=idioma):
+                self.assertIn('href="%s"' % enlace_windows("0.5.20"), html)
+                self.assertNotIn(".dmg", html)
+
+    def test_version_windows_invalida_falla(self):
+        r, _ = self._build("--version-windows", "0.5\"><x>")
+        self.assertNotEqual(r.returncode, 0)
+
     def test_textos_traducidos_en_cada_idioma(self):
-        claves = ("titulo", "intro", "macos", "deb", "appimage", "brew", "todas")
+        claves = ("titulo", "intro", "macos", "deb", "appimage", "brew", "todas", "windows", "windows_nota")
         cats = {i: json.loads((SITE / "locales" / ("%s.json" % i)).read_text(encoding="utf-8"))
                 for i in IDIOMAS}
         for i in IDIOMAS:
@@ -115,6 +154,8 @@ class Workflows(unittest.TestCase):
         wf = (REPO / ".github" / "workflows" / "sitio.yml").read_text(encoding="utf-8")
         self.assertIn("gh release view", wf)
         self.assertIn("--version-apps", wf)
+        self.assertIn("--version-windows", wf)
+        self.assertIn("-setup.exe", wf)
         self.assertRegex(wf, r"(?m)^\s+GH_TOKEN: \$\{\{ github\.token \}\}")
 
     def test_la_release_vuelve_a_publicar_el_sitio(self):
