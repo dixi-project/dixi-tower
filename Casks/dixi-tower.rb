@@ -4,8 +4,8 @@
 # La CI la actualiza (versión y sha256) con un PR en cada versión publicada:
 # .github/scripts/actualizar-cask.sh, desde .github/workflows/release.yml.
 cask "dixi-tower" do
-  version "0.5.12"
-  sha256 "7b27993b4898e1d3e5691656d79822b9995e356b65cbac6b95d517ab03d48674"
+  version "0.5.13"
+  sha256 "80902cea0d4e5ce2c8bcad356a85c0bc29ec8f346e2e8b6ba3e94b5759934acb"
 
   url "https://github.com/dixi-project/dixi-tower/releases/download/v#{version}/DixiTower-#{version}.dmg"
   name "Dixi Tower"
