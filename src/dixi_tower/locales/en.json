@@ -344,6 +344,8 @@
   "pr_ayuda": "The repository's open PRs, those needing attention first (red checks, conflicts or changes requested); pick one to see its status, checks and comments. With none picked, you see the one for the agent's branch. On a red check, «Send to agent» sends it the last lines of the log so it can fix it. It uses the GitHub CLI (gh) with your session. «Merge PR» merges the picked PR into its base branch after a second click; only you press it: agents have no access.",
   "pr_abiertos": "Open PRs ({n})",
   "pr_propio": "agent's branch",
+  "pr_ver_este": "This project",
+  "pr_ver_todos": "All projects",
   "pr_atencion": "attention",
   "pr_sin_abiertos": "There are no open pull requests in this repository.",
   "pr_cargando": "Loading…",

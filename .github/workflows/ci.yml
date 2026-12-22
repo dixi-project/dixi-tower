@@ -125,6 +125,8 @@ jobs:
         run: tests/pr-lista.sh
       - name: Pestaña PR — resolver conflictos con el agente
         run: tests/pr-conflictos.sh
+      - name: Pestaña PR — todos los proyectos
+        run: tests/pr-todos.sh
       - name: Pestaña PR — worktree en HEAD separado
         run: tests/pr-sin-rama.sh
       - name: Release — app de macOS en macos-15-intel

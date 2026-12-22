@@ -12,9 +12,11 @@ la persona. Aparte de integrar, solo lee: no comenta ni relanza nada. Los errore
 {"clave": <clave del catálogo>} para que el panel los traduzca. Compatible con Python 3.9.
 """
 import json
+import os
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 LOG_MAX = 5000          # caracteres del log que se muestran o se pasan al agente (los últimos)
 CUERPO_MAX = 600        # caracteres de cada comentario
@@ -118,6 +120,62 @@ def lista(raiz):
                     "propio": bool(rama_propia) and rama == rama_propia})
     prs.sort(key=lambda x: (not x["atencion"], not x["propio"], -x["numero"]))
     return 200, {"prs": prs}
+
+
+def _git(raiz, *args):
+    try:
+        r = subprocess.run(["git", "-C", raiz, *args], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def _repo(raiz):
+    """(clave, nombre) del repositorio de un worktree: por la URL de origin, o por su carpeta común de git."""
+    url = _git(raiz, "remote", "get-url", "origin")
+    if url:
+        limpia = re.sub(r"\.git$", "", url.strip().rstrip("/")).lower()
+        partes = re.split(r"[/:]", limpia)
+        nombre = "/".join(partes[-2:]) if len(partes) >= 2 else limpia
+        return "url:" + re.sub(r"^[a-z+]+://|^[^@]+@", "", limpia).replace(":", "/"), nombre
+    comun = _git(raiz, "rev-parse", "--path-format=absolute", "--git-common-dir") or raiz
+    comun = os.path.realpath(comun)
+    base = os.path.dirname(comun) if os.path.basename(comun) == ".git" else comun
+    return "dir:" + comun, os.path.basename(base)
+
+
+def lista_todos(raices):
+    """PR abiertos de cada repositorio con algún agente: una llamada a gh por repositorio. Cada PR
+    dice por qué agente se atiende: el de su rama, si no el primero del repositorio."""
+    if not raices:
+        return 200, {"repos": []}
+    if not shutil.which("gh"):
+        return 503, {"clave": "pr_sin_gh"}
+    grupos = {}
+    for agente in sorted(raices):
+        clave, nombre = _repo(raices[agente])
+        g = grupos.setdefault(clave, {"repo": nombre, "agentes": []})
+        g["agentes"].append(agente)
+    for g in grupos.values():
+        g["ramas"] = {_git(raices[a], "branch", "--show-current"): a for a in reversed(g["agentes"])}
+        g["ramas"].pop("", None)
+
+    def uno(g):
+        principal = g["agentes"][0]
+        codigo, res = lista(raices[principal])
+        if codigo != 200:
+            return {"repo": g["repo"], "agente": principal, "clave": res.get("clave") or "pr_error"}
+        prs = res["prs"]
+        for x in prs:
+            x["agente"] = g["ramas"].get(x["rama"], principal)
+            x["propio"] = x["rama"] in g["ramas"]
+        prs.sort(key=lambda x: (not x["atencion"], not x["propio"], -x["numero"]))
+        return {"repo": g["repo"], "agente": principal, "prs": prs}
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        repos = list(ex.map(uno, grupos.values()))
+    repos.sort(key=lambda r: (not any(x["atencion"] for x in r.get("prs", [])), r["repo"].lower()))
+    return 200, {"repos": repos}
 
 
 def estado(raiz, numero=None):

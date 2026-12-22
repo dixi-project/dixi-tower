@@ -344,6 +344,8 @@
   "pr_ayuda": "Los PR abiertos del repositorio, primero los que piden atención (checks en rojo, conflictos o cambios pedidos); elige uno para ver su estado, sus checks y sus comentarios. Sin elegir, ves el de la rama del agente. En un check rojo, «Pasar al agente» le envía las últimas líneas del log para que lo corrija. Usa la CLI de GitHub (gh) con tu sesión. «Integrar PR» integra el PR elegido en su rama base tras un segundo clic; solo lo pulsas tú: los agentes no tienen acceso.",
   "pr_abiertos": "PR abiertos ({n})",
   "pr_propio": "rama del agente",
+  "pr_ver_este": "Este proyecto",
+  "pr_ver_todos": "Todos los proyectos",
   "pr_atencion": "atención",
   "pr_sin_abiertos": "No hay pull requests abiertos en este repositorio.",
   "pr_cargando": "Cargando…",
