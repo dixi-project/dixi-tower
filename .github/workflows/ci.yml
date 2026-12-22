@@ -200,6 +200,13 @@ jobs:
       - name: Compilar, instalar, lanzar y desinstalar
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/windows/instalador.ps1
+      # El .exe de prueba (versión 9.9.9) queda descargable para probarlo a mano en Windows con WSL.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: instalador-windows-prueba
+          path: dist/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
 
   servicio:
     name: Servicio con systemd (Ubuntu)
