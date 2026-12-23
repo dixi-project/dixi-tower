@@ -248,8 +248,29 @@ PY
 fi
 
 echo "5. Sintaxis de los scripts"
-for s in build-deb.sh build-appimage.sh; do
+for s in build-deb.sh build-appimage.sh descargar-appimagetool.sh; do
   if [ -f "$APP/$s" ] && bash -n "$APP/$s"; then echo "  ok   bash -n $s"; else echo "  FAIL bash -n $s"; fallos=$((fallos + 1)); fi
 done
+
+echo "6. La CI de cada PR construye, instala y arranca los paquetes"
+python3 - "$AQUI/.github/workflows/ci.yml" "$AQUI/.github/workflows/release.yml" <<'PY' || fallos=$((fallos + 1))
+import re, sys
+ci, rel = (open(p, encoding="utf-8").read() for p in sys.argv[1:3])
+f = 0
+def debe(n, c):
+    global f
+    print(("  ok   " if c else "  FAIL ") + n); f += 0 if c else 1
+m = re.search(r"(?ms)^  app-linux:\n(.*?)(?=^  [a-z][a-z-]*:\n|\Z)", ci)
+j = m.group(1) if m else ""
+debe("ci.yml tiene el trabajo app-linux", bool(m))
+debe("app-linux corre en ubuntu", "runs-on: ubuntu" in j)
+debe("app-linux tiene límite de tiempo", "timeout-minutes:" in j)
+debe("app-linux corre tests/linux-paquetes.sh", "tests/linux-paquetes.sh" in j)
+debe("app-linux descarga appimagetool con el script compartido", "apps/linux/descargar-appimagetool.sh" in j)
+debe("app-linux usa appimagetool sin FUSE", "APPIMAGE_EXTRACT_AND_RUN" in j)
+debe("app-linux deja los paquetes del PR como artefacto", "upload-artifact" in j and "app-linux-prueba" in j)
+debe("la Release descarga appimagetool con el mismo script", "apps/linux/descargar-appimagetool.sh" in rel)
+sys.exit(1 if f else 0)
+PY
 
 if [ "$fallos" -eq 0 ]; then echo "app-linux: todo bien"; else echo "app-linux: $fallos bloque(s) con fallos"; exit 1; fi
