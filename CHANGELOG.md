@@ -6,6 +6,8 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+## [0.5.14] — 2026-12-22
+
 ### Añadido
 
 - Instalador de Windows (`DixiTower-<versión>-setup.exe`, Inno Setup): se instala por usuario, sin administrador, y deja «Dixi Tower» en el menú Inicio. Al abrirlo muestra el panel en una ventana propia de Edge; si el panel no responde arranca el servicio dentro de WSL, y si falta Dixi Tower abre `instalar.ps1` para preparar WSL, Ubuntu y `dixi-tower`. Se construye en cada release (trabajo `app-windows`), se prueba en la CI de cada PR en una máquina Windows (compilar, instalar, lanzar y desinstalar) y el sitio lo ofrece junto a las demás apps cuando la release lo trae. Aún sin firmar: SmartScreen puede avisar.
