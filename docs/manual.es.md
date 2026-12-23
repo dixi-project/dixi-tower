@@ -115,6 +115,8 @@ Cerrar la ventana no detiene el panel ni tus agentes: siguen en el servicio. La 
 
 Dixi Tower funciona en Windows dentro de WSL2, el Linux que viene con Windows 10 y 11. El panel se abre en tu navegador de Windows de siempre.
 
+**Con el instalador (lo más fácil).** Descarga `DixiTower-<versión>-setup.exe` del [sitio](https://dixi-tower.dixi-project.com/es/#desktop-app) o de la release y ábrelo; se instala para tu usuario, sin administrador. Deja **Dixi Tower** en el menú Inicio: al abrirlo, si el panel responde lo muestra en una ventana propia de Edge; si Dixi Tower ya está en WSL arranca su servicio; y si falta, abre una consola con el script de abajo, que prepara WSL, Ubuntu y Dixi Tower. Aún no está firmado: si SmartScreen avisa, pulsa **Más información** y **Ejecutar de todas formas**. Desinstalarlo (en **Configuración → Aplicaciones**) quita solo la app de Windows; lo que instaló dentro de Ubuntu se quita con `dixi-tower servicio quitar` y `pipx uninstall dixi-tower`.
+
 **Con el script (recomendado).** `scripts/windows/instalar.ps1` hace por ti los pasos 1, 2 y 5 de abajo: instala WSL y Ubuntu si faltan, los requisitos dentro de Ubuntu, activa systemd (te pide confirmación, porque reinicia WSL), instala Dixi Tower con `pipx`, lo deja siempre encendido, comprueba que el panel responde y abre el navegador. Se puede correr varias veces: retoma donde se quedó. En PowerShell:
 
 ```powershell

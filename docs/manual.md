@@ -115,6 +115,8 @@ Closing the window does not stop the panel or your agents: they keep running in 
 
 Dixi Tower runs on Windows inside WSL2, the Linux that ships with Windows 10 and 11. The panel opens in your usual Windows browser.
 
+**With the installer (easiest).** Download `DixiTower-<version>-setup.exe` from the [website](https://dixi-tower.dixi-project.com/en/#desktop-app) or the release and open it; it installs for your user, without administrator rights. It adds **Dixi Tower** to the Start menu: when you open it, it shows the panel in its own Edge window if the panel responds, starts the service if Dixi Tower is already in WSL, and otherwise opens a console with the script below, which sets up WSL, Ubuntu and Dixi Tower. It is not signed yet: if SmartScreen warns you, click **More info** and **Run anyway**. Uninstalling it (in **Settings → Apps**) removes only the Windows app; what it installed inside Ubuntu is removed with `dixi-tower service uninstall` and `pipx uninstall dixi-tower`.
+
 **With the script (recommended).** `scripts/windows/instalar.ps1` does steps 1, 2 and 5 below for you: it installs WSL and Ubuntu if missing, the requirements inside Ubuntu, turns systemd on (it asks first, because that restarts WSL), installs Dixi Tower with `pipx`, keeps it always on, checks that the panel responds and opens the browser. You can run it again at any time: it picks up where it left off. In PowerShell:
 
 ```powershell

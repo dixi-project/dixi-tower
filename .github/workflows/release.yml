@@ -180,9 +180,34 @@ jobs:
             dist/*.AppImage
           if-no-files-found: error
 
+  app-windows:
+    name: Instalador de Windows
+    needs: [version, construir]
+    if: needs.version.outputs.publicar == 'true' && github.ref_type == 'tag'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.etiqueta }}
+      - name: Compilar el instalador con Inno Setup
+        shell: powershell
+        env:
+          ETIQUETA: ${{ needs.version.outputs.etiqueta }}
+        run: |
+          $version = $env:ETIQUETA.TrimStart('v')
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" apps/windows/dixi-tower.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-windows
+          path: dist/*-setup.exe
+          if-no-files-found: error
+
   release-github:
     name: Release en GitHub
-    needs: [version, pypi, app-macos, app-linux]
+    needs: [version, pypi, app-macos, app-linux, app-windows]
     # Se crea aunque una app falle: el paquete ya está en PyPI. Relanzar el trabajo de la app
     # fallida relanza también este, que adjunta lo que falte.
     if: always() && needs.pypi.result == 'success'
@@ -213,11 +238,13 @@ jobs:
         env:
           MACOS: ${{ needs.app-macos.result }}
           LINUX: ${{ needs.app-linux.result }}
+          WINDOWS: ${{ needs.app-windows.result }}
         run: |
           [ "$MACOS" = success ] || echo "::warning::La app de macOS no se construyó ($MACOS): relanza ese trabajo para adjuntarla."
           [ "$LINUX" = success ] || echo "::warning::La app de Linux no se construyó ($LINUX): relanza ese trabajo para adjuntarla."
+          [ "$WINDOWS" = success ] || echo "::warning::El instalador de Windows no se construyó ($WINDOWS): relanza ese trabajo para adjuntarlo."
           shopt -s nullglob
-          archivos=(apps-dist/*.dmg apps-dist/*.deb apps-dist/*.AppImage)
+          archivos=(apps-dist/*.dmg apps-dist/*.deb apps-dist/*.AppImage apps-dist/*-setup.exe)
           if [ ${#archivos[@]} -eq 0 ]; then
             echo "::warning::No hay apps de escritorio que adjuntar."
             exit 0

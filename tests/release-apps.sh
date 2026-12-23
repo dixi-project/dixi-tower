@@ -13,9 +13,9 @@
 #                 notariza el .dmg (notarytool --wait, debe quedar Accepted) y le grapa el ticket;
 #                 si Apple lo rechaza, error con el registro de notarytool;
 #               - con certificado y sin la notaría: firma y avisa de que no está notarizada.
-#   release.yml   trabajos app-macos (macOS) y app-linux (Ubuntu) después de construir, solo sobre
+#   release.yml   trabajos app-macos (macOS), app-linux (Ubuntu) y app-windows (Windows) después de construir, solo sobre
 #             la etiqueta, sin permiso de escritura y sin secretos dentro de los `run`; suben el
-#             .dmg, el .deb y la AppImage como artefactos; la release de GitHub los adjunta
+#             .dmg, el .deb, la AppImage y el instalador .exe como artefactos; la release de GitHub los adjunta
 #             (gh release upload --clobber) aunque una app falle, siempre que PyPI haya salido bien.
 #
 #   tests/release-apps.sh
@@ -116,7 +116,7 @@ def lista(x): return x if isinstance(x, list) else [x]
 def runs(j): return "\n".join(str(s.get("run", "")) for s in j.get("steps", []))
 def subidas(j): return [s for s in j.get("steps", []) if str(s.get("uses", "")).startswith("actions/upload-artifact")]
 
-for nombre, so in (("app-macos", "macos"), ("app-linux", "ubuntu")):
+for nombre, so in (("app-macos", "macos"), ("app-linux", "ubuntu"), ("app-windows", "windows")):
     j = jobs.get(nombre)
     debe(f"existe el trabajo {nombre}", j is not None)
     if not j: continue
@@ -145,18 +145,24 @@ debe("app-linux usa appimagetool sin FUSE", "APPIMAGE_EXTRACT_AND_RUN" in yaml.s
 rutas = " ".join(str((s.get("with") or {}).get("path", "")) for s in subidas(l))
 debe("app-linux sube el .deb y la AppImage", ".deb" in rutas and ".AppImage" in rutas)
 
+w = jobs.get("app-windows", {})
+rw = runs(w)
+debe("app-windows compila apps/windows/dixi-tower.iss con la versión", "apps/windows/dixi-tower.iss" in rw and "/DVersion=" in rw)
+debe("app-windows sube el instalador .exe", any("-setup.exe" in str((s.get("with") or {}).get("path", "")) for s in subidas(w)))
+
 todos = "\n".join(runs(j) for j in jobs.values())
 debe("ningún `run` lleva secretos dentro (van por env)", "secrets." not in todos)
 
 g = jobs.get("release-github", {})
 n = lista(g.get("needs"))
-debe("la release de GitHub espera a las dos apps y a PyPI", {"app-macos", "app-linux", "pypi"} <= set(n))
+debe("la release de GitHub espera a las tres apps y a PyPI", {"app-macos", "app-linux", "app-windows", "pypi"} <= set(n))
 cond = str(g.get("if", ""))
 debe("y se crea aunque una app falle, si PyPI salió bien", "always()" in cond and re.search(r"needs\.pypi\.result\s*==\s*'success'", cond) is not None)
 debe("descarga los artefactos de las apps", any(str(s.get("uses", "")).startswith("actions/download-artifact") and "app-" in str(s.get("with") or {}) for s in g.get("steps", [])))
 rg = runs(g)
 debe("los adjunta a la release (gh release upload --clobber)", "gh release upload" in rg and "--clobber" in rg)
 debe("avisa si falta alguna app", "::warning::" in rg)
+debe("adjunta también el instalador de Windows", "apps-dist/*-setup.exe" in rg and "needs.app-windows.result" in yaml.safe_dump(g))
 sys.exit(1 if f else 0)
 PY
 fi

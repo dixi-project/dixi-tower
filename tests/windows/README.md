@@ -16,6 +16,15 @@ Repetir la prueba de Dixi Tower en Windows sin tener una PC con Windows: una má
 
 La llave, la contraseña y los ids se guardan en `tests/windows/.estado/`, fuera de git, y se borran con `borrar.sh`.
 
+## Instalador de Windows
+
+La CI ya compila, instala, lanza (`-Paso`) y desinstala el instalador en cada PR (`tests/windows/instalador.ps1`), pero sin WSL: las máquinas de GitHub no lo tienen. En la máquina de AWS, desde el escritorio remoto:
+
+1. Descarga `DixiTower-<versión>-setup.exe` de la release (o el artefacto `app-windows` del trabajo de la Release) y ábrelo. SmartScreen avisará porque aún no está firmado: «Más información» → «Ejecutar de todas formas».
+2. Abre «Dixi Tower» desde el menú Inicio. Sin WSL debe abrir la consola de `instalar.ps1`; repítelo tras crear el usuario de Ubuntu hasta que el panel salga en una ventana propia de Edge.
+3. Cierra la ventana, ejecuta `wsl --shutdown` y vuelve a abrir «Dixi Tower»: debe arrancar el servicio y mostrar el panel sin consola.
+4. Desinstálalo en Configuración → Aplicaciones: desaparecen el acceso y la carpeta; lo de WSL sigue.
+
 ## Windows test (WSL2) on AWS
 
 To repeat the Windows test without a Windows PC: `crear.sh` launches a Windows Server 2025 instance with nested virtualization (about USD 0.40/hour), open to your IP only; follow "On Windows (WSL2)" in the [manual](../../docs/manual.md#on-windows-wsl2); `borrar.sh` deletes everything. Both need `AWS_PROFILE` and `AWS_REGION`.

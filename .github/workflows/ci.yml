@@ -163,6 +163,8 @@ jobs:
         run: tests/avisos-app.sh
       - name: Script de instalación para Windows (estructura y sintaxis)
         run: tests/instalar-windows.sh
+      - name: Instalador de Windows (Inno Setup, lanzador e ícono)
+        run: tests/app-windows.sh
       - name: Aviso de conexión del panel (un fallo suelto no alarma)
         run: tests/aviso-conexion.sh
       - name: App de escritorio para Linux (lógica, .desktop, .deb y AppImage)
@@ -186,6 +188,25 @@ jobs:
         run: tests/app-macos-universal.sh
       - name: La Release usa esta máquina
         run: tests/release-macos-intel.sh
+
+  app-windows:
+    # El instalador de Windows (apps/windows) se compila con Inno Setup, se instala en modo
+    # silencioso por usuario, se prueba su lanzador y se desinstala en cada PR.
+    name: Instalador de Windows (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar, instalar, lanzar y desinstalar
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/windows/instalador.ps1
+      # El .exe de prueba (versión 9.9.9) queda descargable para probarlo a mano en Windows con WSL.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: instalador-windows-prueba
+          path: dist/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
 
   servicio:
     name: Servicio con systemd (Ubuntu)
