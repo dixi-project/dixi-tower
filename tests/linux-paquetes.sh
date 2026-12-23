@@ -64,7 +64,7 @@ echo "== Instalar el .deb con apt"
 sudo apt-get update -qq >/dev/null 2>&1
 debe "apt instala el .deb y sus dependencias" 'sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$DEB" >"$T/apt.log" 2>&1'
 debe "dixi-tower-app queda en /usr/bin" '[ -x /usr/bin/dixi-tower-app ]'
-cat > "$T/gi.py" <<'PY'
+cat > "$T/comprobar_gtk.py" <<'PY'
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: F401
@@ -78,7 +78,7 @@ else:
     raise SystemExit("no hay WebKit2")
 from gi.repository import WebKit2  # noqa: F401
 PY
-debe "GTK 3 y WebKitGTK se importan con el Python del sistema" '/usr/bin/python3 "$T/gi.py" 2>"$T/gi.log"'
+debe "GTK 3 y WebKitGTK se importan con el Python del sistema" '/usr/bin/python3 "$T/comprobar_gtk.py" 2>"$T/gi.log"'
 command -v desktop-file-validate >/dev/null 2>&1 && \
   debe "la entrada .desktop instalada es válida" 'desktop-file-validate /usr/share/applications/dixi-tower.desktop'
 
