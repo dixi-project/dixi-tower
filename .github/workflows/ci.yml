@@ -189,6 +189,31 @@ jobs:
       - name: La Release usa esta máquina
         run: tests/release-macos-intel.sh
 
+  app-linux:
+    # La Release construye el .deb y la AppImage en Ubuntu: aquí se construyen igual en cada PR,
+    # se instala el .deb con apt (con GTK y WebKitGTK), se arranca en modo --paso, se desinstala
+    # y se arranca la AppImage, para no descubrir fallos de Linux solo al publicar.
+    name: Paquetes de Linux (.deb y AppImage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: "1"   # appimagetool y la AppImage corren sin FUSE
+    steps:
+      - uses: actions/checkout@v7
+      - name: Descargar appimagetool
+        run: echo "APPIMAGETOOL=$(apps/linux/descargar-appimagetool.sh "$RUNNER_TEMP" | tail -1)" >> "$GITHUB_ENV"
+      - name: Construir, instalar, arrancar y desinstalar
+        run: SALIDA_PAQUETES="$RUNNER_TEMP/paquetes" tests/linux-paquetes.sh
+      # Los paquetes del PR quedan descargables para probarlos a mano en un escritorio Linux.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-linux-prueba
+          path: |
+            ${{ runner.temp }}/paquetes/*.deb
+            ${{ runner.temp }}/paquetes/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
   app-windows:
     # El instalador de Windows (apps/windows) se compila con Inno Setup, se instala en modo
     # silencioso por usuario, se prueba su lanzador y se desinstala en cada PR.
