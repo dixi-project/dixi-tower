@@ -60,6 +60,8 @@ Secretos del repositorio (Settings › Secrets and variables › Actions) para f
 
 En iOS y Android no pueden correr tmux ni los motores. La app del móvil es un **control remoto de una torre que corre en un ordenador**: muestra los agentes y su consola, avisa cuando alguien te necesita y deja escribir, aprobar y detener.
 
+El plan detallado, con la primera etapa (web móvil emparejada por QR, sin cuenta ni servidor), está en [movil.md](movil.md).
+
 ### Lo que necesita antes la torre
 
 Hoy el panel **solo escucha en 127.0.0.1**, exige un `Host` local y protege las escrituras con un token de la página (ver «Panel security» en `docs/usage.md`). Para el móvil hace falta, sin debilitar eso:
