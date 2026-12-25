@@ -466,9 +466,9 @@ t_pestanas() {
 import config, html, panel
 for i in ("es", "en"):
     pag = panel.pagina(i)
-    assert 'role="tablist"' in pag and pag.count('role="tab"') == 3 and 'role="tabpanel"' in pag, i
+    assert 'role="tablist"' in pag and pag.count('role="tab"') == 4 and 'role="tabpanel"' in pag, i
     assert "aria-selected" in pag
-    for k in ("config_tab_agentes", "config_tab_proyectos", "config_tab_tareas"):
+    for k in ("config_tab_agentes", "config_tab_proyectos", "config_tab_tareas", "config_tab_celular"):
         assert k in panel.CAT[i] and html.escape(panel.CAT[i][k]) in pag, (i, k)
     assert "tablero.example" not in pag
 config.guardar_global({"tablero": "https://tablero.example/b"})
@@ -477,7 +477,7 @@ config.guardar_global({"tablero": ""})
 assert all("tablero.example" not in panel.pagina(i) for i in ("es", "en"))
 PY
 }
-debe "la configuración tiene 3 pestañas en es y en; el tablero aparece y desaparece en el pie" t_pestanas
+debe "la configuración tiene 4 pestañas en es y en; el tablero aparece y desaparece en el pie" t_pestanas
 t_catalogos() {
   py <<'PY'
 import json
