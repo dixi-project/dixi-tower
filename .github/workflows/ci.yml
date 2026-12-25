@@ -171,6 +171,8 @@ jobs:
         run: tests/celular.sh
       - name: Pruebas del celular (API para manejar un agente)
         run: tests/celular-api.sh
+      - name: Pruebas del celular (página móvil, QR, Ajustes y red privada)
+        run: tests/celular-pagina.sh
       - name: App de escritorio para Linux (lógica, .desktop, .deb y AppImage)
         run: tests/app-linux.sh
       - name: Construir el paquete

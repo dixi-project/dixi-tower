@@ -198,7 +198,8 @@ CATALOGO = {
                    "[Dixi Tower · auto {n}/{max}] Continue with the task. If you are already done, close it as your rules say; if you need a decision, ask for it. End the turn with your status line."),
     "p_term_ya_no": ("Ese comando ya no aparece entre los propuestos por el agente.", "That command is no longer among the agent's proposals."),
     # Celulares ligados (celular.py)
-    "celular_uso": ("Uso: dixi-tower celular ligar | lista | quitar <id>", "Usage: dixi-tower phone pair | list | remove <id>"),
+    "celular_uso": ("Uso: dixi-tower celular ligar | lista | quitar <id> | direccion [<nombre>|ninguna] | red",
+                    "Usage: dixi-tower phone pair | list | remove <id> | address [<name>|none] | network"),
     "celular_codigo": ("Código para ligar un celular (vale {min} min, un solo uso):", "Code to pair a phone (valid {min} min, single use):"),
     "celular_puerta": ("Puerta móvil: {url} (el panel la enciende en unos segundos)", "Mobile door: {url} (the panel turns it on within a few seconds)"),
     "celular_sin_dispositivos": ("Ningún celular ligado.", "No phone paired."),
@@ -206,6 +207,33 @@ CATALOGO = {
     "celular_quitado": ("Celular quitado: {id}", "Phone removed: {id}"),
     "celular_no_existe": ("No hay ningún celular con el id {id}.", "No phone with id {id}."),
     "celular_nombre_generico": ("Celular", "Phone"),
+    "celular_enlace": ("Enlace para abrir en el celular: {url}", "Link to open on the phone: {url}"),
+    "celular_sin_direccion": ("Sin dirección pública: el enlace solo abre en este ordenador. Mira «dixi-tower celular red».",
+                              "No address set: the link only opens on this computer. See “dixi-tower phone network”."),
+    "celular_direccion_actual": ("Dirección pública de la puerta móvil: {host}", "Public address of the mobile door: {host}"),
+    "celular_direccion_guardada": ("Dirección guardada: {host}", "Address saved: {host}"),
+    "celular_direccion_borrada": ("Dirección borrada: la puerta móvil solo responde en este ordenador.",
+                                  "Address removed: the mobile door only answers on this computer."),
+    "celular_direccion_invalida": ("Esa dirección no vale. Escribe solo el nombre del equipo, por ejemplo mi-mac.mi-red.ts.net.",
+                                   "That address is not valid. Type only the machine name, for example my-mac.my-net.ts.net."),
+    "celular_red_falta": ("Tailscale no está instalado en este ordenador (o no está en el PATH).",
+                          "Tailscale is not installed on this computer (or is not in the PATH)."),
+    "celular_red_nombre": ("Este ordenador en tu red privada de Tailscale: {host}", "This computer on your private Tailscale network: {host}"),
+    "celular_red_sin_nombre": ("Tailscale está instalado, pero no dio el nombre de este ordenador. Comprueba que la sesión está iniciada.",
+                               "Tailscale is installed but did not report this computer's name. Check that you are signed in."),
+    "celular_red_ejemplo": ("<nombre-del-equipo>.<tu-red>.ts.net", "<machine-name>.<your-net>.ts.net"),
+    "celular_red": ("Para usar Dixi Tower desde el celular por tu red privada:\n"
+                    "  1. Instala Tailscale en este ordenador y en el celular, con la misma cuenta.\n"
+                    "  2. Publica la puerta móvil solo para tus dispositivos:  tailscale serve --bg {puerto}\n"
+                    "  3. Guarda el nombre del equipo:  dixi-tower celular direccion {host}\n"
+                    "  4. Liga el celular:  dixi-tower celular ligar  (o Ajustes › Celular en el panel)\n"
+                    "Dixi Tower no publica nada por su cuenta: el paso 2 lo ejecutas tú.",
+                    "To use Dixi Tower from your phone over your private network:\n"
+                    "  1. Install Tailscale on this computer and on the phone, with the same account.\n"
+                    "  2. Publish the mobile door to your own devices only:  tailscale serve --bg {puerto}\n"
+                    "  3. Save the machine name:  dixi-tower phone address {host}\n"
+                    "  4. Pair the phone:  dixi-tower phone pair  (or Settings › Phone in the panel)\n"
+                    "Dixi Tower publishes nothing on its own: you run step 2 yourself."),
     # Relevo al agente tras ejecutar sus comandos propuestos (relevo.py)
     "relevo_cabecera": ("[Dixi Tower] La persona ejecutó en tu terminal estos comandos que propusiste:",
                         "[Dixi Tower] The person ran these commands you proposed in your terminal:"),

@@ -34,6 +34,7 @@ from urllib.parse import quote, unquote
 import archivos
 import avisos_app
 import cambios
+import celular
 import issues
 import pr
 import pruebas
@@ -43,6 +44,7 @@ import carpeta as revision
 import config
 import propuestos
 import puerta
+import qr
 import relevo
 import salud
 import cola
@@ -1402,6 +1404,39 @@ def movil_pr(agente):
     return pr.estado(raiz) if raiz else (200, {"pr": None})
 
 
+def api_celular(datos, idioma):
+    """Ajustes › Celular: ligar (código de un solo uso y su QR), celulares ligados, quitar uno y la
+    dirección pública de la puerta móvil. Solo la usa el panel de escritorio, con su token de página."""
+    t = CAT[idioma]
+    op = datos.get("op")
+    puerto = puerta.puerto_configurado()
+
+    def estado(**extra):
+        return 200, dict(dispositivos=celular.listar(HOME_AG), direccion=celular.direccion(HOME_AG), puerto=puerto, **extra)
+
+    if op == "estado":
+        return estado()
+    if op == "ligar":
+        codigo = celular.nuevo_codigo(HOME_AG)
+        enlace = celular.enlace(HOME_AG, codigo, puerto)
+        try:
+            dibujo = qr.svg(enlace)
+        except ValueError:          # una dirección tan larga que no cabe: quedan el enlace y el código en texto
+            dibujo = ""
+        return estado(codigo=codigo, enlace=enlace, svg=dibujo, minutos=celular.VIGENCIA_CODIGO // 60)
+    if op == "quitar":
+        if not isinstance(datos.get("id"), str) or not celular.revocar(HOME_AG, datos["id"]):
+            return 404, {"mensaje": t["cel_error"]}
+        return estado()
+    if op == "direccion":
+        try:
+            celular.guardar_direccion(HOME_AG, datos.get("valor"))
+        except celular.Error:
+            return 400, {"mensaje": t["cel_direccion_invalida"]}
+        return estado()
+    return 400, {"mensaje": t["cel_error"]}
+
+
 def servicios_movil():
     return {"ficha": movil_ficha, "consola": movil_consola, "accion": accion, "pr": movil_pr}
 
@@ -1635,6 +1670,9 @@ dialog .pestanas{flex-direction:row;align-self:stretch;gap:4px}
 #aj-ver-detalle:hover{text-decoration:underline}
 .aj-det{font-size:11.5px;line-height:1.4;margin-top:4px}
 #ajustes:not(.detalle) .aj-det{display:none}
+#cel-qr{width:220px;max-width:100%;margin:10px 0;background:#fff;border-radius:8px;overflow:hidden}#cel-qr svg{display:block;width:100%;height:auto}
+#cel-enlace,#cel-codigo{word-break:break-all;user-select:all}
+#cel-lista{list-style:none;margin:6px 0;padding:0}#cel-lista li{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
 #aj-reglas{min-height:220px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
 #aj-reglas-base{margin-top:10px}
 #aj-reglas-sec{margin-top:18px;padding-top:12px;border-top:1px solid var(--borde)}
@@ -2226,7 +2264,58 @@ JS = """
       $(b.getAttribute('aria-controls')).hidden=!activa;
       if(activa&&foco)b.focus();
     });
+    if(nombre==='celular')celCargar();
   }
+  // ── Ajustes › Celular: ligar con QR, dirección pública de la puerta móvil y celulares ligados
+  var celL=$('cel-lista'),celA=$('cel-aviso'),celN=0;
+  function celPedir(d){
+    return pedir(d,'/api/celular').then(function(m){return JSON.parse(m);},
+      function(m){var j={};try{j=JSON.parse(m);}catch(ex){}throw j.mensaje||celL.dataset.error;});
+  }
+  function celAviso(m){celA.textContent=typeof m==='string'?m:'';celA.hidden=!celA.textContent;}
+  function celPintar(d){
+    var dia=function(s){return s?new Date(s*1000).toLocaleDateString(lang):'—';};
+    if(document.activeElement!==$('cel-direccion'))$('cel-direccion').value=d.direccion||'';
+    $('cel-sin-direccion').hidden=!!d.direccion;
+    celN=d.dispositivos.length;celL.textContent='';
+    if(!celN){var v=document.createElement('li');v.className='tenue';v.textContent=celL.dataset.vacio;celL.appendChild(v);}
+    d.dispositivos.forEach(function(x){
+      var li=document.createElement('li'),n=document.createElement('span'),b=document.createElement('button');
+      n.textContent=x.nombre+' · '+celL.dataset.fila.replace('{alta}',dia(x.alta)).replace('{uso}',dia(x.ultimo_uso));
+      b.type='button';b.className='b';b.textContent=celL.dataset.quitar;
+      b.addEventListener('click',function(){
+        if(b.dataset.armado!=='1'){   // segundo clic para quitar: revocar no se deshace
+          b.dataset.armado='1';b.textContent=celL.dataset.confirma;
+          setTimeout(function(){b.dataset.armado='';b.textContent=celL.dataset.quitar;},3000);return;
+        }
+        celPedir({op:'quitar',id:x.id}).then(celPintar,celAviso);
+      });
+      li.appendChild(n);li.appendChild(b);celL.appendChild(li);
+    });
+  }
+  function celCargar(){celAviso('');$('cel-nuevo').hidden=true;celPedir({op:'estado'}).then(celPintar,celAviso);}
+  $('cel-ligar').addEventListener('click',function(){
+    celAviso('');
+    celPedir({op:'ligar'}).then(function(d){
+      // El QR llega como SVG del servidor: se analiza como documento aparte y se importa el nodo, sin innerHTML.
+      var q=$('cel-qr'),doc=d.svg?new DOMParser().parseFromString(d.svg,'image/svg+xml'):null;
+      q.textContent='';q.hidden=!doc;
+      if(doc&&doc.documentElement.nodeName==='svg')q.appendChild(document.importNode(doc.documentElement,true));
+      $('cel-enlace').textContent=d.enlace;$('cel-codigo').textContent=d.codigo;
+      $('cel-caduca').textContent=$('cel-caduca').dataset.texto.replace('{min}',d.minutos);
+      celPintar(d);$('cel-nuevo').hidden=false;
+    },celAviso);
+  });
+  $('cel-guardar-direccion').addEventListener('click',function(){
+    celAviso('');
+    celPedir({op:'direccion',valor:$('cel-direccion').value}).then(function(d){$('cel-nuevo').hidden=true;celPintar(d);},celAviso);
+  });
+  // Con el QR a la vista, la lista se refresca sola: al ligarse el celular aparece y el QR se retira.
+  setInterval(function(){
+    if(!aj.open||$('pan-celular').hidden||$('cel-nuevo').hidden)return;
+    var antes=celN;
+    celPedir({op:'estado'}).then(function(d){if(d.dispositivos.length>antes)$('cel-nuevo').hidden=true;celPintar(d);},function(){});
+  },3000);
   // Las ayudas del formulario van plegadas; «Ver detalle» las muestra y se recuerda en este navegador.
   var ajDet=$('aj-ver-detalle');
   function ajDetalle(si){$('ajustes').classList.toggle('detalle',si);ajDet.setAttribute('aria-expanded',si?'true':'false');ajDet.textContent=si?ajDet.dataset.ocultar:ajDet.dataset.ver;}
@@ -4104,6 +4193,7 @@ def pagina(idioma):
       <button type="button" role="tab" id="tab-agentes" data-pestana="agentes" aria-controls="pan-agentes" aria-selected="true">{e(t["config_tab_agentes"])}</button>
       <button type="button" role="tab" id="tab-proyectos" data-pestana="proyectos" aria-controls="pan-proyectos" aria-selected="false" tabindex="-1">{e(t["config_tab_proyectos"])}</button>
       <button type="button" role="tab" id="tab-tareas" data-pestana="tareas" aria-controls="pan-tareas" aria-selected="false" tabindex="-1">{e(t["config_tab_tareas"])}</button>
+      <button type="button" role="tab" id="tab-celular" data-pestana="celular" aria-controls="pan-celular" aria-selected="false" tabindex="-1">{e(t["config_tab_celular"])}</button>
     </div>
     <div role="tabpanel" id="pan-agentes" aria-labelledby="tab-agentes">
     <div class="par">
@@ -4172,6 +4262,23 @@ def pagina(idioma):
       <p class="tenue aj-det">{e(t["cola_ayuda"])}</p>
       <label>{e(t["tablero_label"])}<input type="url" id="aj-tablero" autocomplete="off" spellcheck="false" placeholder="https://"></label>
       <p class="tenue aj-det">{e(t["tablero_ayuda"])}</p>
+    </div>
+    <div role="tabpanel" id="pan-celular" aria-labelledby="tab-celular" hidden>
+      <p class="tenue">{e(t["cel_ayuda"])}</p>
+      <label for="cel-direccion">{e(t["cel_direccion"])}</label>
+      <span class="ruta-fila"><input type="text" id="cel-direccion" autocomplete="off" spellcheck="false" placeholder="mi-mac.mi-red.ts.net"><button type="button" class="b" id="cel-guardar-direccion">{e(t["cel_direccion_guardar"])}</button></span>
+      <p class="tenue aj-det">{e(t["cel_direccion_ayuda"])}</p>
+      <p class="tenue" id="cel-sin-direccion" hidden>{e(t["cel_sin_direccion"])}</p>
+      <p class="alerta" id="cel-aviso" role="alert" hidden></p>
+      <p><button type="button" class="b primario" id="cel-ligar">{e(t["cel_ligar"])}</button></p>
+      <div id="cel-nuevo" hidden>
+        <div id="cel-qr" role="img" aria-label="{e(t["cel_qr"], quote=True)}"></div>
+        <p class="tenue" id="cel-caduca" data-texto="{e(t["cel_caduca"], quote=True)}"></p>
+        <p><code id="cel-enlace"></code></p>
+        <p>{e(t["cel_codigo"])} <code id="cel-codigo"></code></p>
+      </div>
+      <h3>{e(t["cel_lista"])}</h3>
+      <ul id="cel-lista" data-vacio="{e(t["cel_vacio"], quote=True)}" data-quitar="{e(t["cel_quitar"], quote=True)}" data-confirma="{e(t["cel_quitar_confirma"], quote=True)}" data-fila="{e(t["cel_fila"], quote=True)}" data-error="{e(t["cel_error"], quote=True)}"></ul>
     </div>
     <p id="aj-error" role="alert" data-generico="{e(t["error_config"], quote=True)}" data-sinruta="{e(t["carpeta_falta"], quote=True)}" hidden></p>
     <div class="botones">
@@ -4305,6 +4412,8 @@ class Manejador(BaseHTTPRequestHandler):
             return self._api_json(api_tarea)
         if self.path == "/api/apodo":
             return self._api_json(api_apodo)
+        if self.path == "/api/celular":
+            return self._api_json(api_celular)
         if self.path != "/api/accion":
             return self._enviar(404, "404")
         try:

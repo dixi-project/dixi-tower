@@ -9,13 +9,18 @@ Las rutas HTTP viven en puerta.py. Plan completo: docs/movil.md.
 
 Como programa, para el lanzador:
   celular.py ligar | lista | quitar <id>        (pair | list | remove)
+  celular.py direccion [<nombre>|ninguna]       (address)   nombre público de la puerta móvil
+  celular.py red                                (network)   qué falta para publicarla en la red privada
 """
 import fcntl
 import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -31,6 +36,8 @@ MAX_REGISTRO = 1_000_000     # bytes; al pasarlo, el registro rota a celular.log
 # No hay permiso para la pestaña Shell ni para editar archivos: la puerta móvil no los ofrece.
 PERMISOS_DEFECTO = {"ver": True, "escribir": True, "controlar": True, "pr": True, "lanzar": True, "integrar": False}
 PERMISOS = tuple(PERMISOS_DEFECTO)
+# Nombre de equipo con el que el celular llega a la puerta (con puerto opcional). Sin esquema, ruta ni usuario.
+HOST_OK = re.compile(r"^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:\d{1,5})?$")
 
 
 class Error(Exception):
@@ -239,6 +246,69 @@ def registrar(home, dispositivo, accion, agente=""):
         pass
 
 
+def _config(home):
+    try:
+        with open(os.path.join(home, "config.json"), encoding="utf-8") as fh:
+            datos = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return datos if isinstance(datos, dict) else {}
+
+
+def direccion(home):
+    """Nombre público de la puerta móvil (el primero de `celular_hosts`), o "" si no hay."""
+    hosts = _config(home).get("celular_hosts")
+    if isinstance(hosts, list):
+        for h in hosts:
+            if isinstance(h, str) and HOST_OK.match(h.strip().lower()):
+                return h.strip().lower()
+    return ""
+
+
+def guardar_direccion(home, valor):
+    """Guarda el nombre público en `celular_hosts` de la configuración, sin tocar lo demás. "" lo borra."""
+    if not isinstance(valor, str):
+        raise Error("direccion_invalida")
+    host = valor.strip().lower()
+    if host:
+        host = re.sub(r"^https?://", "", host)
+        host = host[:-1] if host.endswith("/") else host
+        if not HOST_OK.match(host):
+            raise Error("direccion_invalida")
+    with _Cerrojo(home):
+        datos = _config(home)
+        if host:
+            datos["celular_hosts"] = [host]
+        else:
+            datos.pop("celular_hosts", None)
+        ruta = os.path.join(home, "config.json")
+        fd, tmp = tempfile.mkstemp(dir=home, prefix=".config-", suffix=".tmp")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(datos, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp, ruta)
+    return host
+
+
+def enlace(home, codigo, puerto):
+    """Lo que abre el celular para ligarse. El código va en el fragmento: no viaja al servidor ni queda en registros."""
+    host = direccion(home)
+    return f"https://{host}/m/#c={codigo}" if host else f"http://localhost:{puerto}/m/#c={codigo}"
+
+
+def equipo_tailscale():
+    """(instalado, nombre del equipo en la red privada). Solo consulta: no publica ni cambia nada."""
+    programa = shutil.which("tailscale")
+    if not programa:
+        return False, ""
+    try:
+        r = subprocess.run([programa, "status", "--json"], capture_output=True, text=True, timeout=5)
+        nombre = (json.loads(r.stdout).get("Self") or {}).get("DNSName") or ""
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        return True, ""
+    nombre = str(nombre).rstrip(".").lower()
+    return True, nombre if HOST_OK.match(nombre) else ""
+
+
 def main(args):
     import config
     import puerta
@@ -250,6 +320,9 @@ def main(args):
         print(t("celular_codigo", min=VIGENCIA_CODIGO // 60))
         print(f"  {codigo}")
         print(t("celular_puerta", url=f"http://localhost:{puerta.puerto_configurado()}/m/api/v1/emparejar"))
+        print(t("celular_enlace", url=enlace(home, codigo, puerta.puerto_configurado())))
+        if not direccion(home):
+            print(t("celular_sin_direccion"))
         return 0
     if orden in ("lista", "list"):
         dispositivos = listar(home)
@@ -265,6 +338,28 @@ def main(args):
             return 0
         print(t("celular_no_existe", id=args[1]), file=sys.stderr)
         return 1
+    if orden in ("direccion", "address") and len(args) <= 2:
+        if len(args) == 1:
+            actual = direccion(home)
+            print(t("celular_direccion_actual", host=actual) if actual else t("celular_sin_direccion"))
+            return 0
+        try:
+            host = guardar_direccion(home, "" if args[1] in ("ninguna", "none") else args[1])
+        except Error:
+            print(t("celular_direccion_invalida"), file=sys.stderr)
+            return 1
+        print(t("celular_direccion_guardada", host=host) if host else t("celular_direccion_borrada"))
+        return 0
+    if orden in ("red", "network") and len(args) == 1:
+        instalado, nombre = equipo_tailscale()
+        if not instalado:
+            print(t("celular_red_falta"))
+        elif nombre:
+            print(t("celular_red_nombre", host=nombre))
+        else:
+            print(t("celular_red_sin_nombre"))
+        print(t("celular_red", puerto=puerta.puerto_configurado(), host=nombre or t("celular_red_ejemplo")))
+        return 0
     print(t("celular_uso"), file=sys.stderr)
     return 2
 
