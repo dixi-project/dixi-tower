@@ -441,7 +441,8 @@ salida="$(PATH="$T/bin:/usr/bin:/bin" correr phone network)"; rc=$?
 debe "red con Tailscale: propone el nombre del equipo" "$([ $rc = 0 ] && echo "$salida" | grep -q 'mi-mac.cola-pez.ts.net' && echo 1 || echo 0)"
 debe "red solo consulta: no publica ni cambia Tailscale" "$([ ! -e "$T/tailscale.log" ] && echo 1 || echo 0)"
 debe "en español con DIXI_TOWER_LANG=es" "$(DIXI_TOWER_LANG=es PATH="/usr/bin:/bin" correr celular red | grep -qi 'red privada' && echo 1 || echo 0)"
-debe "la ayuda del comando menciona direccion y red" "$(correr celular 2>&1 | grep -q 'address' && correr celular 2>&1 | grep -q 'network' && echo 1 || echo 0)"
+uso="$(correr celular || true)"   # sin subcomando sale con 2 (lo fija tests/celular.sh): se mira solo el texto
+debe "la ayuda del comando menciona direccion y red" "$(echo "$uso" | grep -q 'address' && echo "$uso" | grep -q 'network' && echo 1 || echo 0)"
 
 echo "6. Empaquetado, CI y registro de cambios"
 debe "el paquete incluye los estáticos de la página" "$(grep -q 'static/\*' "$AQUI/pyproject.toml" && [ -f "$SRC/static/movil.js" ] && [ -f "$SRC/static/movil.css" ] && echo 1 || echo 0)"
