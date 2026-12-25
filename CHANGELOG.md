@@ -6,6 +6,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Celular, primera parte (base, todavía sin página).** Un celular se podrá ligar a la torre como control remoto. Esta entrega deja la base: `celular.py` (código de emparejamiento de un solo uso, 128 bits, 5 minutos y 5 intentos; credencial propia por dispositivo, de la que en disco solo queda el SHA-256, en `dispositivos.json` con permisos 0600; permisos por dispositivo, con «integrar PR» apagado; registro en `celular.log`) y `puerta.py`, la «puerta móvil»: un oyente aparte del panel, en `127.0.0.1:4311`, que solo sirve `/m/api/v1/` (`emparejar`, `sesion` y `agentes`) y está apagado mientras no haya nada ligado. Comando `dixi-tower celular ligar | lista | quitar <id>`. Los nombres de la red privada se declaran en `celular_hosts` o en `DIXI_TOWER_MOBILE_HOSTS`; `DIXI_TOWER_MOBILE=0` la desactiva. Faltan la página móvil, Ajustes › Celular y los avisos (siguientes entregas).
+
 ### Cambiado
 
 - La CI de cada PR construye el `.deb` y la AppImage como la Release, instala el `.deb` con apt, lo arranca en modo `--paso`, lo desinstala y arranca la AppImage (trabajo `app-linux`, prueba `tests/linux-paquetes.sh`). Los paquetes del PR quedan como artefacto `app-linux-prueba`. La descarga de appimagetool pasa a `apps/linux/descargar-appimagetool.sh`, compartida con la Release.

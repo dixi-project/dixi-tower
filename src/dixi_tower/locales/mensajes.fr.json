@@ -99,5 +99,13 @@
   "p_term_no_abre": "Impossible d'ouvrir le terminal.",
   "p_term_cerrada": "Le terminal n'est pas ouvert.",
   "p_term_ocupada": "Le terminal est occupé par une autre commande.",
-  "p_term_ya_no": "Cette commande ne figure plus parmi celles proposées par l'agent."
+  "p_term_ya_no": "Cette commande ne figure plus parmi celles proposées par l'agent.",
+  "celular_uso": "Usage : dixi-tower phone pair | list | remove <id>",
+  "celular_codigo": "Code pour associer un téléphone (valable {min} min, usage unique) :",
+  "celular_puerta": "Porte mobile : {url} (le panneau l’active en quelques secondes)",
+  "celular_sin_dispositivos": "Aucun téléphone associé.",
+  "celular_fila": "{id}  {nombre} · associé le {alta} · dernière utilisation {uso}",
+  "celular_quitado": "Téléphone retiré : {id}",
+  "celular_no_existe": "Aucun téléphone avec l’id {id}.",
+  "celular_nombre_generico": "Téléphone"
 }
