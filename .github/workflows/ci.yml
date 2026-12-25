@@ -169,6 +169,8 @@ jobs:
         run: tests/aviso-conexion.sh
       - name: Pruebas del celular (dispositivos, emparejamiento y puerta móvil)
         run: tests/celular.sh
+      - name: Pruebas del celular (API para manejar un agente)
+        run: tests/celular-api.sh
       - name: App de escritorio para Linux (lógica, .desktop, .deb y AppImage)
         run: tests/app-linux.sh
       - name: Construir el paquete
