@@ -66,7 +66,7 @@ def sindromes(bloque, n):
 def bch(valor, bits, gen, largo):
     r = valor
     for _ in range(bits):
-        r = (r << 1) ^ ((r >> (largo - 1)) * gen)
+        r = (r << 1) ^ ((r >> (largo - 2)) * gen)      # largo: bits del generador (grado + 1)
     return (valor << bits) | r
 
 def leer(m):
