@@ -99,5 +99,13 @@
   "p_term_no_abre": "Não foi possível abrir o terminal.",
   "p_term_cerrada": "O terminal não está aberto.",
   "p_term_ocupada": "O terminal está ocupado com outro comando.",
-  "p_term_ya_no": "Esse comando não está mais entre os propostos pelo agente."
+  "p_term_ya_no": "Esse comando não está mais entre os propostos pelo agente.",
+  "celular_uso": "Uso: dixi-tower phone pair | list | remove <id>",
+  "celular_codigo": "Código para ligar um celular (vale {min} min, uso único):",
+  "celular_puerta": "Porta móvel: {url} (o painel a liga em alguns segundos)",
+  "celular_sin_dispositivos": "Nenhum celular ligado.",
+  "celular_fila": "{id}  {nombre} · ligado em {alta} · último uso {uso}",
+  "celular_quitado": "Celular removido: {id}",
+  "celular_no_existe": "Não há nenhum celular com o id {id}.",
+  "celular_nombre_generico": "Celular"
 }

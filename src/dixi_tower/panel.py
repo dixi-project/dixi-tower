@@ -42,6 +42,7 @@ import auto
 import carpeta as revision
 import config
 import propuestos
+import puerta
 import relevo
 import salud
 import cola
@@ -4379,6 +4380,8 @@ if __name__ == "__main__":
         threading.Thread(target=salud.vigilar, args=(PUERTO,), name="vigilante", daemon=True).start()
     if os.environ.get("DIXI_TOWER_COLA") != "0":
         threading.Thread(target=cola.bucle, name="cola", daemon=True).start()
+    if os.environ.get("DIXI_TOWER_MOBILE") != "0":      # puerta móvil: apagada mientras no haya un celular ligado
+        threading.Thread(target=puerta.Puerta(HOME_AG, ligero, avisar=salud.registrar).bucle, name="puerta-movil", daemon=True).start()
     cargar_enviados()
     relevo.persistir(os.path.join(HOME_AG, "relevo.json"))
     threading.Thread(target=relevo.bucle, args=(estado_para_relevo, escribir_relevo), name="relevo", daemon=True).start()

@@ -459,6 +459,7 @@ case "${1:-}" in
   reanudar|resume) cmd_reanudar "${2:?agente}" ;;
   eliminar|delete) cmd_eliminar "${2:?agente}" ;;
   doctor)    python3 "$DIR/doctor.py" "$PUERTO" "$SERVICIO" ;;
+  celular|phone) shift; python3 "$DIR/celular.py" "$@" ;;
   abrir|attach) m attach "s=$SESION" ;;
   panel)
     puerto="${2:-$PUERTO}"
@@ -495,6 +496,7 @@ primero se llama como el proyecto y los siguientes <proyecto>@2, <proyecto>@3…
   dixi-tower panel [puerto]                    panel web (http://localhost:4310/)
   dixi-tower servicio instalar|quitar|reiniciar|estado   panel siempre encendido (macOS, Linux, WSL)
   dixi-tower doctor                            revisa requisitos e instalación
+  dixi-tower celular ligar|lista|quitar <id>   celulares ligados a esta torre (código de un solo uso)
   dixi-tower lanzar <proyecto|/ruta/carpeta> libre --instruccion <archivo> [--motor M] [--autonomia A] [--iniciar-git]
   dixi-tower lanzar <proyecto> <id-de-tarea> [--forzar] [--instruccion <archivo>]
   dixi-tower siguiente <proyecto>              tareas pendientes de un proyecto, por prioridad
@@ -519,6 +521,7 @@ named after the project, the next ones <project>@2, <project>@3…
   dixi-tower panel [port]                      web panel (http://localhost:4310/)
   dixi-tower service install|uninstall|restart|status   keep the panel always on (macOS, Linux, WSL)
   dixi-tower doctor                            check requirements and installation
+  dixi-tower phone pair|list|remove <id>       phones paired with this tower (single-use code)
   dixi-tower launch <project|/path/to/folder> free --instruction <file> [--engine E] [--autonomy A] [--init-git]
   dixi-tower launch <project> <task-id> [--force] [--instruction <file>]
   dixi-tower next <project>                    pending tasks of a project, by priority

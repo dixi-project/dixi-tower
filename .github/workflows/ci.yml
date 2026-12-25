@@ -167,6 +167,8 @@ jobs:
         run: tests/app-windows.sh
       - name: Aviso de conexión del panel (un fallo suelto no alarma)
         run: tests/aviso-conexion.sh
+      - name: Pruebas del celular (dispositivos, emparejamiento y puerta móvil)
+        run: tests/celular.sh
       - name: App de escritorio para Linux (lógica, .desktop, .deb y AppImage)
         run: tests/app-linux.sh
       - name: Construir el paquete
