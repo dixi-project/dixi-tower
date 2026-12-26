@@ -1,6 +1,7 @@
 """Puerta móvil: el oyente HTTP por el que entra un celular ligado.
 
-Es un servidor aparte del panel de escritorio: otro puerto (4311), solo rutas bajo /m/,
+Es un servidor aparte del panel de escritorio: otro puerto (4311), solo rutas bajo /m/
+(la API en /m/api/v1/ y la página móvil en /m/<idioma>/, que arma movil.py),
 apagado mientras no haya nada ligado y siempre en la interfaz local. Quien lo publica
 hacia el celular es la red privada de la persona (por ejemplo `tailscale serve`), cuyos
 nombres de equipo se declaran en `celular_hosts` de la configuración o en
@@ -17,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import celular
+import movil
 
 PUERTO = 4311
 API = 1
@@ -32,7 +34,7 @@ NOMBRE_OK = re.compile(r"^[\w.@-]{1,120}$")   # agente: <proyecto> o <proyecto>@
 ESCRITURAS = {"texto": "escribir", "tecla": "escribir", "detener": "controlar", "reanudar": "controlar"}
 ERROR_DE_ACCION = {400: "peticion", 404: "agente_sin_ventana", 409: "conflicto"}
 _esperas = threading.BoundedSemaphore(ESPERAS_A_LA_VEZ)
-HOST_OK = re.compile(r"^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:\d{1,5})?$")
+HOST_OK = celular.HOST_OK
 # Lo que viaja de cada agente: nada de rutas del disco.
 CAMPOS = ("agente", "apodo", "proyecto", "viva", "estado", "titulo", "rama", "motor", "modelo", "edad")
 
@@ -73,9 +75,11 @@ def crear_manejador(home, agentes, puerto, servicios=None):
         timeout = 30          # una conexión que no termina de enviar no ocupa un hilo para siempre
 
         def _json(self, codigo, datos, cabeceras=None):
-            cuerpo = json.dumps(datos, ensure_ascii=False).encode("utf-8")
+            return self._enviar(codigo, json.dumps(datos, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", cabeceras)
+
+        def _enviar(self, codigo, cuerpo, tipo, cabeceras=None):
             self.send_response(codigo)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Type", tipo)
             self.send_header("Content-Length", str(len(cuerpo)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Frame-Options", "DENY")
@@ -92,24 +96,57 @@ def crear_manejador(home, agentes, puerto, servicios=None):
         def _error(self, codigo, clave):
             return self._json(codigo, {"error": clave})
 
-        def _ruta(self):
-            """Ruta bajo la API si la petición puede seguir; si no, ya respondió y devuelve None."""
+        def _camino(self):
+            """Ruta pedida si el Host vale y la puerta está encendida; si no, ya respondió y devuelve None."""
             self.host = self.headers.get("Host", "").strip().lower()
             if self.host not in hosts(self.home, self.puerto):
                 self._error(403, "host")
                 return None
             url = urlsplit(self.path)
-            ruta, self.consulta = url.path, parse_qs(url.query)
-            if not celular.activa(self.home) or not ruta.startswith(BASE):
+            self.consulta = parse_qs(url.query)
+            if not celular.activa(self.home):
                 self._error(404, "no_encontrado")
                 return None
-            return ruta[len(BASE):]
+            return url.path
+
+        def _ruta(self):
+            """Ruta bajo la API si la petición puede seguir; si no, ya respondió y devuelve None."""
+            camino = self._camino()
+            if camino is None:
+                return None
+            if not camino.startswith(BASE):
+                self._error(404, "no_encontrado")
+                return None
+            return camino[len(BASE):]
 
         def _origen_propio(self, obligatorio):
+            """El Origin es uno de los nombres permitidos. El proxy de la red privada puede entregar el Host
+            local y el Origin público, así que se compara con todos los nombres de la puerta, no solo con Host."""
             origen = self.headers.get("Origin")
             if origen is None:
                 return not obligatorio
-            return origen in (f"https://{self.host}", f"http://{self.host}")
+            esquema, _, nombre = origen.partition("://")
+            return esquema in ("https", "http") and nombre.lower() in hosts(self.home, self.puerto)
+
+        def _pagina(self, camino):
+            """La página móvil y sus dos estáticos. Sin credencial y sin datos: lo demás llega por la API."""
+            if camino == "/m/":
+                destino = f"/m/{movil.idioma_de(self.headers.get('Accept-Language'))}/"
+                return self._enviar(302, b"", "text/plain; charset=utf-8", {"Location": destino, "Vary": "Accept-Language"})
+            nombre = camino[3:] if camino.startswith("/m/") else ""
+            if nombre in movil.IDIOMAS:
+                return self._enviar(301, b"", "text/plain; charset=utf-8", {"Location": f"/m/{nombre}/"})
+            try:
+                if nombre.endswith("/") and nombre[:-1] in movil.IDIOMAS:
+                    cuerpo = movil.pagina(nombre[:-1]).encode("utf-8")
+                    return self._enviar(200, cuerpo, "text/html; charset=utf-8",
+                                        {"Content-Language": nombre[:-1], "Content-Security-Policy": movil.CSP})
+                archivo = movil.estatico(nombre)
+            except (OSError, ValueError, KeyError):
+                return self._error(500, "interno")
+            if archivo:
+                return self._enviar(200, archivo[0], archivo[1])
+            return self._error(404, "no_encontrado")
 
         def _dispositivo(self):
             """(dispositivo, por_cookie). La credencial llega como Bearer (apps) o como cookie (navegador)."""
@@ -202,9 +239,12 @@ def crear_manejador(home, agentes, puerto, servicios=None):
             return self._json(200, {"texto": texto, "marca": marca, "viva": viva})
 
         def do_GET(self):
-            ruta = self._ruta()
-            if ruta is None:
+            camino = self._camino()
+            if camino is None:
                 return
+            if not camino.startswith(BASE):
+                return self._pagina(camino)
+            ruta = camino[len(BASE):]
             if ruta not in ("agentes", "sesion") and not ruta.startswith("agentes/"):
                 return self._error(404, "no_encontrado")
             dispositivo, _ = self._dispositivo()

@@ -1,0 +1,50 @@
+/* Página móvil de Dixi Tower: una columna, para una mano; botones de 44px; tema claro y oscuro. */
+:root{--fondo:#f6f7f9;--capa:#fff;--texto:#16181d;--tenue:#5b6472;--borde:#d5d9e0;--marca:#2f5fd0;--sobre-marca:#fff;--urge:#b4530a;--peligro:#b3261e;--consola:#0f1216;--consola-texto:#dfe5ee}
+@media (prefers-color-scheme:dark){:root{--fondo:#0f1216;--capa:#181c22;--texto:#e8ecf2;--tenue:#9aa4b2;--borde:#2c333d;--marca:#7ea2ff;--sobre-marca:#0b1020;--urge:#f0a35e;--peligro:#ff8a80;--consola:#07090c;--consola-texto:#dfe5ee}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:0 max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+.barra{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;min-height:52px;padding-top:env(safe-area-inset-top);background:var(--fondo);border-bottom:1px solid var(--borde)}
+.barra h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#red{font-size:12px;color:var(--urge);max-width:50%}
+h2{font-size:19px;margin:16px 0 8px}
+p{margin:8px 0}
+.tenue{color:var(--tenue);font-size:14px}
+.urge{color:var(--urge);font-size:14px;font-weight:600}
+#aviso{background:var(--capa);border:1px solid var(--urge);border-radius:10px;padding:10px 12px;color:var(--urge)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--borde);border-radius:10px;background:var(--capa);touch-action:manipulation}
+button:disabled{opacity:.5}
+button.primario{background:var(--marca);border-color:var(--marca);color:var(--sobre-marca);font-weight:600}
+button.peligro{color:var(--peligro);border-color:var(--peligro)}
+#atras{font-size:26px;line-height:1;padding:0 12px}
+input,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--borde);border-radius:10px;background:var(--capa)}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--tenue)}
+#form-ligar button{width:100%;margin-top:16px}
+ul{list-style:none;margin:0;padding:0}
+.agente{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;margin:0 0 8px;padding:12px 14px;text-align:left}
+.agente .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agente .s{grid-column:1/-1;font-size:13px;color:var(--tenue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agente.urge{border-color:var(--urge);font-size:16px;font-weight:400;color:var(--texto)}
+.agente.urge .estado{color:var(--urge);font-weight:600}
+.agente.apagado{opacity:.6}
+.estado{font-size:13px;color:var(--tenue);white-space:nowrap}
+.cabeza{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cabeza h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#consola{margin:8px 0;padding:10px;height:46vh;min-height:180px;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--consola);color:var(--consola-texto);
+  border-radius:10px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#teclas{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+#teclas button{flex:0 0 auto}
+#form-caja{display:flex;gap:8px;align-items:flex-end;margin:6px 0}
+#form-caja textarea{flex:1;resize:vertical}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acciones button{flex:1}
+.chk{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--borde);overflow-wrap:anywhere}
+.chk.fallo .estado{color:var(--peligro);font-weight:600}
+.chk.curso .estado{color:var(--urge)}
+footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--borde)}
+footer nav{display:flex;gap:6px;flex-wrap:wrap}
+footer a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--marca);text-decoration:none;font-size:14px}
+@media (prefers-reduced-motion:no-preference){button{transition:opacity .15s}}

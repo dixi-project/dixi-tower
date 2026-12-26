@@ -74,7 +74,7 @@ ok = True
 for i in ("es", "en", "pt", "fr", "de"):
     h = panel.pagina(i)
     a = h[h.index('id="pan-agentes"'):]; a = a[:a.index('role="tabpanel"', 10)]
-    ok = ok and h.count('role="tab"') == 3
+    ok = ok and h.count('role="tab"') == 4
     m = re.search(r'<section id="aj-reglas-sec"[^>]*>(.*?)</details>', a, re.S)
     ok = ok and bool(m) and re.search(r'<textarea[^>]*id="aj-reglas"', m.group(1)) is not None
     base = re.search(r'<details id="aj-reglas-base"[^>]*>(.*?)$', m.group(1), re.S) if m else None
