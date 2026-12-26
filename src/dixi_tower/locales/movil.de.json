@@ -60,5 +60,21 @@
  "e_origen": "Die Adresse stimmt nicht mit der auf dem Tower gespeicherten überein.",
  "e_peticion": "Der Tower hat die Anfrage nicht verstanden.",
  "e_red": "Keine Verbindung zum Tower. Prüfe das private Netz und ob der Computer an ist.",
- "e_generico": "Etwas ist schiefgegangen. Versuche es noch einmal."
+ "e_generico": "Etwas ist schiefgegangen. Versuche es noch einmal.",
+ "app_nombre": "Dixi Tower · Handy",
+ "app_corto": "Dixi Tower",
+ "avisos_activar": "Mitteilungen einschalten",
+ "avisos_quitar": "Mitteilungen ausschalten",
+ "avisos_activos": "Dieses Handy bekommt eine Mitteilung, wenn ein Agent dich braucht.",
+ "avisos_denegados": "Mitteilungen sind für diese App gesperrt. Erlaube sie in den Einstellungen des Handys.",
+ "avisos_no_disponibles": "Dieser Browser unterstützt keine Mitteilungen bei geschlossener App.",
+ "avisos_instalar": "Auf dem iPhone zuerst diese Seite zum Home-Bildschirm hinzufügen (Teilen › Zum Home-Bildschirm) und von dort öffnen.",
+ "avisos_probar": "Testmitteilung senden",
+ "avisos_prueba_enviada": "Testmitteilung gesendet.",
+ "aviso_titulo": "Dixi Tower",
+ "aviso_cuerpo": "Ein Agent braucht dich.",
+ "e_aviso_invalido": "Das Handy hat eine Mitteilungsadresse geliefert, die der Tower nicht kennt.",
+ "e_avisos_sin_openssl": "Der Computer hat kein openssl; ohne es gibt es keine Mitteilungen bei geschlossener App.",
+ "e_sin_avisos": "Für dieses Handy sind keine Mitteilungen eingeschaltet.",
+ "e_aviso_fallo": "Der Mitteilungsdienst hat die Nachricht nicht angenommen. Prüfe, ob der Computer Internetzugang hat."
 }

@@ -100,7 +100,7 @@
   "p_term_cerrada": "Das Terminal ist nicht geöffnet.",
   "p_term_ocupada": "Das Terminal ist mit einem anderen Befehl beschäftigt.",
   "p_term_ya_no": "Dieser Befehl gehört nicht mehr zu den vom Agenten vorgeschlagenen.",
-  "celular_uso": "Aufruf: dixi-tower phone pair | list | remove <id> | address [<Name>|none] | network",
+  "celular_uso": "Aufruf: dixi-tower phone pair | list | remove <id> | address [<Name>|none] | network | notifications",
   "celular_codigo": "Code zum Koppeln eines Handys ({min} Min. gültig, einmalig):",
   "celular_puerta": "Mobile Tür: {url} (das Panel schaltet sie in wenigen Sekunden ein)",
   "celular_sin_dispositivos": "Kein Handy gekoppelt.",
@@ -118,5 +118,7 @@
   "celular_red_nombre": "Dieser Computer in deinem privaten Tailscale-Netz: {host}",
   "celular_red_sin_nombre": "Tailscale ist installiert, hat aber den Namen dieses Computers nicht gemeldet. Prüfe, ob du angemeldet bist.",
   "celular_red_ejemplo": "<rechnername>.<dein-netz>.ts.net",
-  "celular_red": "So nutzt du Dixi Tower vom Handy über dein privates Netz:\n  1. Installiere Tailscale auf diesem Computer und auf dem Handy, mit demselben Konto.\n  2. Gib die mobile Tür nur für deine Geräte frei:  tailscale serve --bg {puerto}\n  3. Speichere den Rechnernamen:  dixi-tower phone address {host}\n  4. Verbinde das Handy:  dixi-tower phone pair  (oder Einstellungen › Handy im Panel)\nDixi Tower gibt von sich aus nichts frei: Schritt 2 führst du selbst aus."
+  "celular_red": "So nutzt du Dixi Tower vom Handy über dein privates Netz:\n  1. Installiere Tailscale auf diesem Computer und auf dem Handy, mit demselben Konto.\n  2. Gib die mobile Tür nur für deine Geräte frei:  tailscale serve --bg {puerto}\n  3. Speichere den Rechnernamen:  dixi-tower phone address {host}\n  4. Verbinde das Handy:  dixi-tower phone pair  (oder Einstellungen › Handy im Panel)\nDixi Tower gibt von sich aus nichts frei: Schritt 2 führst du selbst aus.",
+  "celular_avisos_listos": "Mitteilungen bei geschlossener App: bereit (dieser Computer hat openssl). Handys, die sie eingeschaltet haben: {n}.\nEingeschaltet werden sie auf dem Handy, mit der Schaltfläche „Mitteilungen einschalten“ auf der Seite. Der Computer braucht Internetzugang, um sie zu senden.",
+  "celular_avisos_sin_openssl": "Mitteilungen bei geschlossener App: nicht verfügbar, weil dieser Computer kein openssl hat. Handys, die sie eingeschaltet haben: {n}.\nBei geöffneter App meldet sich das Handy weiterhin."
 }

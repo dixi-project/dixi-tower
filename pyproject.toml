@@ -38,4 +38,4 @@ version = { attr = "dixi_tower.__version__" }   # única fuente: src/dixi_tower/
 where = ["src"]
 
 [tool.setuptools.package-data]
-dixi_tower = ["*.sh", "*.json", "*.md", "hooks/*.py", "locales/*.json", "static/*.svg", "static/*.js", "static/*.css"]
+dixi_tower = ["*.sh", "*.json", "*.md", "hooks/*.py", "locales/*.json", "static/*.svg", "static/*.js", "static/*.css", "static/*.png"]

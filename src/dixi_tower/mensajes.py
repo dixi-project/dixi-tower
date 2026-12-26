@@ -198,8 +198,16 @@ CATALOGO = {
                    "[Dixi Tower · auto {n}/{max}] Continue with the task. If you are already done, close it as your rules say; if you need a decision, ask for it. End the turn with your status line."),
     "p_term_ya_no": ("Ese comando ya no aparece entre los propuestos por el agente.", "That command is no longer among the agent's proposals."),
     # Celulares ligados (celular.py)
-    "celular_uso": ("Uso: dixi-tower celular ligar | lista | quitar <id> | direccion [<nombre>|ninguna] | red",
-                    "Usage: dixi-tower phone pair | list | remove <id> | address [<name>|none] | network"),
+    "celular_uso": ("Uso: dixi-tower celular ligar | lista | quitar <id> | direccion [<nombre>|ninguna] | red | avisos",
+                    "Usage: dixi-tower phone pair | list | remove <id> | address [<name>|none] | network | notifications"),
+    "celular_avisos_listos": ("Avisos con la app cerrada: listos (este ordenador tiene openssl). Celulares que los tienen activados: {n}.\n"
+                              "Se activan en el celular, con el botón «Activar avisos» de la página. El ordenador necesita salida a internet para enviarlos.",
+                              "Notifications while the app is closed: ready (this computer has openssl). Phones with them turned on: {n}.\n"
+                              "Turn them on from the phone, with the \"Turn on notifications\" button on the page. The computer needs internet access to send them."),
+    "celular_avisos_sin_openssl": ("Avisos con la app cerrada: no disponibles, porque este ordenador no tiene openssl. Celulares que los tienen activados: {n}.\n"
+                                   "Con la app abierta el celular sigue avisando.",
+                                   "Notifications while the app is closed: not available, because this computer has no openssl. Phones with them turned on: {n}.\n"
+                                   "With the app open the phone still alerts you."),
     "celular_codigo": ("Código para ligar un celular (vale {min} min, un solo uso):", "Code to pair a phone (valid {min} min, single use):"),
     "celular_puerta": ("Puerta móvil: {url} (el panel la enciende en unos segundos)", "Mobile door: {url} (the panel turns it on within a few seconds)"),
     "celular_sin_dispositivos": ("Ningún celular ligado.", "No phone paired."),

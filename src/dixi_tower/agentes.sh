@@ -498,6 +498,7 @@ primero se llama como el proyecto y los siguientes <proyecto>@2, <proyecto>@3…
   dixi-tower doctor                            revisa requisitos e instalación
   dixi-tower celular ligar|lista|quitar <id>   celulares ligados a esta torre (código de un solo uso)
   dixi-tower celular direccion [<nombre>] | red   nombre público de la puerta móvil y ayuda para la red privada
+  dixi-tower celular avisos                    si esta torre puede avisar al celular con la app cerrada
   dixi-tower lanzar <proyecto|/ruta/carpeta> libre --instruccion <archivo> [--motor M] [--autonomia A] [--iniciar-git]
   dixi-tower lanzar <proyecto> <id-de-tarea> [--forzar] [--instruccion <archivo>]
   dixi-tower siguiente <proyecto>              tareas pendientes de un proyecto, por prioridad
@@ -524,6 +525,7 @@ named after the project, the next ones <project>@2, <project>@3…
   dixi-tower doctor                            check requirements and installation
   dixi-tower phone pair|list|remove <id>       phones paired with this tower (single-use code)
   dixi-tower phone address [<name>] | network  public name of the mobile door and private-network help
+  dixi-tower phone notifications               whether this tower can notify the phone while the app is closed
   dixi-tower launch <project|/path/to/folder> free --instruction <file> [--engine E] [--autonomy A] [--init-git]
   dixi-tower launch <project> <task-id> [--force] [--instruction <file>]
   dixi-tower next <project>                    pending tasks of a project, by priority

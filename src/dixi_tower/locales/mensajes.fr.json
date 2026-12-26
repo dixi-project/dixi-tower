@@ -100,7 +100,7 @@
   "p_term_cerrada": "Le terminal n'est pas ouvert.",
   "p_term_ocupada": "Le terminal est occupé par une autre commande.",
   "p_term_ya_no": "Cette commande ne figure plus parmi celles proposées par l'agent.",
-  "celular_uso": "Usage : dixi-tower phone pair | list | remove <id> | address [<nom>|none] | network",
+  "celular_uso": "Usage : dixi-tower phone pair | list | remove <id> | address [<nom>|none] | network | notifications",
   "celular_codigo": "Code pour associer un téléphone (valable {min} min, usage unique) :",
   "celular_puerta": "Porte mobile : {url} (le panneau l’active en quelques secondes)",
   "celular_sin_dispositivos": "Aucun téléphone associé.",
@@ -118,5 +118,7 @@
   "celular_red_nombre": "Cet ordinateur sur votre réseau privé Tailscale : {host}",
   "celular_red_sin_nombre": "Tailscale est installé mais n'a pas indiqué le nom de cet ordinateur. Vérifiez que la session est ouverte.",
   "celular_red_ejemplo": "<nom-de-la-machine>.<votre-reseau>.ts.net",
-  "celular_red": "Pour utiliser Dixi Tower depuis le téléphone par votre réseau privé :\n  1. Installez Tailscale sur cet ordinateur et sur le téléphone, avec le même compte.\n  2. Publiez la porte mobile pour vos seuls appareils :  tailscale serve --bg {puerto}\n  3. Enregistrez le nom de la machine :  dixi-tower phone address {host}\n  4. Liez le téléphone :  dixi-tower phone pair  (ou Réglages › Téléphone dans le panneau)\nDixi Tower ne publie rien de lui-même : l'étape 2, c'est vous qui l'exécutez."
+  "celular_red": "Pour utiliser Dixi Tower depuis le téléphone par votre réseau privé :\n  1. Installez Tailscale sur cet ordinateur et sur le téléphone, avec le même compte.\n  2. Publiez la porte mobile pour vos seuls appareils :  tailscale serve --bg {puerto}\n  3. Enregistrez le nom de la machine :  dixi-tower phone address {host}\n  4. Liez le téléphone :  dixi-tower phone pair  (ou Réglages › Téléphone dans le panneau)\nDixi Tower ne publie rien de lui-même : l'étape 2, c'est vous qui l'exécutez.",
+  "celular_avisos_listos": "Notifications avec l'app fermée : prêtes (cet ordinateur a openssl). Téléphones qui les ont activées : {n}.\nElles s'activent sur le téléphone, avec le bouton « Activer les notifications » de la page. L'ordinateur a besoin d'un accès à internet pour les envoyer.",
+  "celular_avisos_sin_openssl": "Notifications avec l'app fermée : indisponibles, car cet ordinateur n'a pas openssl. Téléphones qui les ont activées : {n}.\nAvec l'app ouverte, le téléphone continue de vous prévenir."
 }

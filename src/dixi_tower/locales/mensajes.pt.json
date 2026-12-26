@@ -100,7 +100,7 @@
   "p_term_cerrada": "O terminal não está aberto.",
   "p_term_ocupada": "O terminal está ocupado com outro comando.",
   "p_term_ya_no": "Esse comando não está mais entre os propostos pelo agente.",
-  "celular_uso": "Uso: dixi-tower phone pair | list | remove <id> | address [<nome>|none] | network",
+  "celular_uso": "Uso: dixi-tower phone pair | list | remove <id> | address [<nome>|none] | network | notifications",
   "celular_codigo": "Código para ligar um celular (vale {min} min, uso único):",
   "celular_puerta": "Porta móvel: {url} (o painel a liga em alguns segundos)",
   "celular_sin_dispositivos": "Nenhum celular ligado.",
@@ -118,5 +118,7 @@
   "celular_red_nombre": "Este computador na sua rede privada do Tailscale: {host}",
   "celular_red_sin_nombre": "O Tailscale está instalado, mas não informou o nome deste computador. Verifique se a sessão está iniciada.",
   "celular_red_ejemplo": "<nome-da-máquina>.<sua-rede>.ts.net",
-  "celular_red": "Para usar o Dixi Tower pelo celular na sua rede privada:\n  1. Instale o Tailscale neste computador e no celular, com a mesma conta.\n  2. Publique a porta móvel só para os seus dispositivos:  tailscale serve --bg {puerto}\n  3. Salve o nome da máquina:  dixi-tower phone address {host}\n  4. Ligue o celular:  dixi-tower phone pair  (ou Ajustes › Celular no painel)\nO Dixi Tower não publica nada por conta própria: o passo 2 é você quem executa."
+  "celular_red": "Para usar o Dixi Tower pelo celular na sua rede privada:\n  1. Instale o Tailscale neste computador e no celular, com a mesma conta.\n  2. Publique a porta móvel só para os seus dispositivos:  tailscale serve --bg {puerto}\n  3. Salve o nome da máquina:  dixi-tower phone address {host}\n  4. Ligue o celular:  dixi-tower phone pair  (ou Ajustes › Celular no painel)\nO Dixi Tower não publica nada por conta própria: o passo 2 é você quem executa.",
+  "celular_avisos_listos": "Avisos com o app fechado: prontos (este computador tem openssl). Celulares com eles ativados: {n}.\nEles são ativados no celular, com o botão «Ativar avisos» da página. O computador precisa de acesso à internet para enviá-los.",
+  "celular_avisos_sin_openssl": "Avisos com o app fechado: indisponíveis, porque este computador não tem openssl. Celulares com eles ativados: {n}.\nCom o app aberto o celular continua avisando."
 }

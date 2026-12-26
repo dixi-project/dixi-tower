@@ -60,5 +60,21 @@
  "e_origen": "L'adresse ne correspond pas à celle enregistrée sur la tour.",
  "e_peticion": "La tour n'a pas compris la demande.",
  "e_red": "Pas de connexion avec la tour. Vérifiez le réseau privé et que l'ordinateur est allumé.",
- "e_generico": "Quelque chose a échoué. Réessayez."
+ "e_generico": "Quelque chose a échoué. Réessayez.",
+ "app_nombre": "Dixi Tower · Téléphone",
+ "app_corto": "Dixi Tower",
+ "avisos_activar": "Activer les notifications",
+ "avisos_quitar": "Désactiver les notifications",
+ "avisos_activos": "Ce téléphone reçoit une notification quand un agent a besoin de vous.",
+ "avisos_denegados": "Les notifications sont bloquées pour cette app. Autorisez-les dans les réglages du téléphone.",
+ "avisos_no_disponibles": "Ce navigateur ne prend pas en charge les notifications quand l'app est fermée.",
+ "avisos_instalar": "Sur iPhone, ajoutez d'abord cette page à l'écran d'accueil (Partager › Sur l'écran d'accueil) et ouvrez-la depuis là.",
+ "avisos_probar": "Envoyer une notification de test",
+ "avisos_prueba_enviada": "Notification de test envoyée.",
+ "aviso_titulo": "Dixi Tower",
+ "aviso_cuerpo": "Un agent a besoin de vous.",
+ "e_aviso_invalido": "Le téléphone a fourni une adresse de notification que la tour ne reconnaît pas.",
+ "e_avisos_sin_openssl": "L'ordinateur n'a pas openssl ; sans lui, pas de notifications quand l'app est fermée.",
+ "e_sin_avisos": "Les notifications ne sont pas activées sur ce téléphone.",
+ "e_aviso_fallo": "Le service de notifications n'a pas accepté l'envoi. Vérifiez que l'ordinateur a accès à internet."
 }

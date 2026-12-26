@@ -14,10 +14,16 @@ from mensajes import IDIOMAS
 DIR = os.path.dirname(os.path.abspath(__file__))
 TECLAS = (("Enter", "tecla_enter"), ("Escape", "tecla_esc"), ("Tab", "tecla_tab"), ("Up", "tecla_arriba"), ("Down", "tecla_abajo"),
           ("1", None), ("2", None), ("3", None))
-ESTATICOS = {"app.js": ("movil.js", "text/javascript; charset=utf-8"), "app.css": ("movil.css", "text/css; charset=utf-8")}
+ESTATICOS = {"app.js": ("movil.js", "text/javascript; charset=utf-8"), "app.css": ("movil.css", "text/css; charset=utf-8"),
+             # El service worker vive en /m/sw.js para que su alcance sea /m/ entero (la página de cualquier idioma).
+             "sw.js": ("movil-sw.js", "text/javascript; charset=utf-8"),
+             "icono-180.png": ("movil-icono-180.png", "image/png"), "icono-192.png": ("movil-icono-192.png", "image/png"),
+             "icono-512.png": ("movil-icono-512.png", "image/png")}
+MANIFEST = "manifest.webmanifest"
+COLOR_FONDO, COLOR_TEMA = "#f4f6fa", "#1f5fc4"
 # Sin nada en línea: ni scripts, ni estilos, ni marcos, ni envíos de formulario fuera de la página.
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; "
-       "manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+       "manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 _cache = {}
 
 
@@ -29,12 +35,21 @@ def catalogo(idioma):
 
 
 def estatico(nombre):
-    """(contenido, tipo) de /m/app.js o /m/app.css, o None."""
+    """(contenido, tipo) de un estático de /m/ (código, estilos, service worker o ícono), o None."""
     if nombre not in ESTATICOS:
         return None
     archivo, tipo = ESTATICOS[nombre]
     with open(os.path.join(DIR, "static", archivo), "rb") as fh:
         return fh.read(), tipo
+
+
+def manifest(idioma):
+    """El manifest de la app instalable, en el idioma de la página. No lleva datos de la torre."""
+    t = catalogo(idioma)
+    iconos = [{"src": f"/m/icono-{lado}.png", "sizes": f"{lado}x{lado}", "type": "image/png", "purpose": "any maskable"} for lado in (192, 512)]
+    return json.dumps({"name": t["app_nombre"], "short_name": t["app_corto"], "lang": idioma, "dir": "ltr",
+                       "start_url": f"/m/{idioma}/", "scope": "/m/", "display": "standalone",
+                       "background_color": COLOR_FONDO, "theme_color": COLOR_TEMA, "icons": iconos}, ensure_ascii=False)
 
 
 def idioma_de(cabecera):
@@ -58,6 +73,11 @@ def pagina(idioma):
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <title>{e(t["titulo"])}</title>
+<meta name="theme-color" content="{COLOR_TEMA}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{e(t["app_corto"], quote=True)}">
+<link rel="manifest" href="/m/{idioma}/{MANIFEST}">
+<link rel="apple-touch-icon" href="/m/icono-180.png">
 <link rel="stylesheet" href="/m/app.css">
 </head>
 <body data-textos="{textos}">
@@ -83,6 +103,11 @@ def pagina(idioma):
   <h2 id="agentes-t">{e(t["agentes_titulo"])} <span id="urgen" class="urge" hidden></span></h2>
   <p id="sin-agentes" class="tenue" hidden>{e(t["agentes_vacio"])}</p>
   <ul id="agentes"></ul>
+  <div id="caja-avisos" class="avisos" hidden>
+    <p id="avisos-estado" class="tenue"></p>
+    <button type="button" id="avisos">{e(t["avisos_activar"])}</button>
+    <button type="button" id="avisos-probar" hidden>{e(t["avisos_probar"])}</button>
+  </div>
 </section>
 <section id="pantalla-consola" aria-labelledby="agente-nombre" hidden>
   <div class="cabeza"><h2 id="agente-nombre"></h2><span id="agente-estado" class="estado"></span></div>
