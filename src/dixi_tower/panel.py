@@ -2067,7 +2067,7 @@ JS = """
   // El micrófono puede elegirse en Configuración › Agentes (se guarda en este navegador): el
   // predeterminado de Chrome puede ser uno que no entrega audio, p. ej. el de un iPhone por Continuidad.
   var Rec=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('dictar'),ayudaVoz=$('ayuda-dictado'),
-      rec=null,dictando=false,esperaVoz=null,baseVoz='',flujo=null,soltado=false,oyo=false;
+      rec=null,dictando=false,esperaVoz=null,baseVoz='',flujo=null,soltado=false,oyo=false,turnoVoz=0,sinFoco=false;
   if(!Rec)mic.hidden=true;
   function soltarMic(){if(flujo){flujo.getTracks().forEach(function(x){x.stop();});flujo=null;}}
   function abrirMic(){
@@ -2075,7 +2075,7 @@ JS = """
     if(!id||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.resolve(null);
     return navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id}}}).catch(function(){return null;});
   }
-  function finVoz(){rec=null;dictando=false;mic.classList.remove('grabando');sugerir(propuesta);txt.focus();reanudarEscucha();}
+  function finVoz(){rec=null;dictando=false;mic.classList.remove('grabando');sugerir(propuesta);if(!sinFoco)txt.focus();reanudarEscucha();}
   function idiomaVoz(){
     var n=navigator.language||lang;
     return n.toLowerCase().indexOf(lang)===0?n:document.documentElement.dataset.voz;
@@ -2083,9 +2083,11 @@ JS = """
   function empezarVoz(){
     if(!Rec||dictando||!sel)return;
     dictando=true;soltado=false;oyo=false;pausarEscucha();
+    var mio=++turnoVoz;
     baseVoz=txt.value?txt.value.replace(/ *$/,' '):'';
     mic.classList.add('grabando');ayudaVoz.hidden=true;txt.placeholder=txt.dataset.escuchando;
     abrirMic().then(function(s){
+      if(mio!==turnoVoz){if(s)s.getTracks().forEach(function(x){x.stop();});return;}   // este dictado ya se abortó
       if(soltado){if(s)s.getTracks().forEach(function(x){x.stop();});finVoz();return;}
       flujo=s;
       rec=new Rec();rec.lang=idiomaVoz();rec.continuous=true;rec.interimResults=true;
@@ -2109,16 +2111,24 @@ JS = """
       }catch(e){soltarMic();finVoz();}
     });
   }
-  function terminarVoz(){soltado=true;if(rec&&dictando){try{rec.stop();}catch(e){}}}
+  // Deja el dictado apagado pase lo que pase. Sin esto, un `keyup` perdido (la ventana cambia de foco
+  // con la barra pulsada) o un reconocimiento que nunca avisa dejaban la caja sin poder escribir espacios.
+  function abortarVoz(){if(esperaVoz&&esperaVoz!=='activo')clearTimeout(esperaVoz);esperaVoz=null;soltado=true;if(rec){rec.onend=null;try{rec.abort();}catch(e){}}soltarMic();turnoVoz++;if(dictando){sinFoco=true;finVoz();sinFoco=false;}}
+  function terminarVoz(){soltado=true;if(rec&&dictando){var r=rec;try{rec.stop();}catch(e){}setTimeout(function(){if(dictando&&rec===r)abortarVoz();},2000);}}
   mic.addEventListener('pointerdown',function(ev){ev.preventDefault();txt.focus();empezarVoz();});
   ['pointerup','pointerleave','pointercancel'].forEach(function(n){mic.addEventListener(n,terminarVoz);});
   txt.addEventListener('keydown',function(ev){
     if(ev.key!==' '||ev.altKey||ev.metaKey||ev.ctrlKey||!Rec)return;
+    // Una pulsación nueva con el dictado puesto significa que se quedó atascado: se apaga y la tecla sigue.
+    if((dictando||esperaVoz)&&!ev.repeat)abortarVoz();
     if(dictando||esperaVoz){ev.preventDefault();ev.stopImmediatePropagation();return;}
     if(txt.value!=='')return;                 // con texto, la barra espaciadora escribe un espacio
     ev.preventDefault();ev.stopImmediatePropagation();
     esperaVoz=setTimeout(function(){esperaVoz='activo';empezarVoz();},300);
   });
+  txt.addEventListener('blur',function(){if(dictando||esperaVoz)abortarVoz();});
+  window.addEventListener('blur',function(){if(dictando||esperaVoz)abortarVoz();});
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&(dictando||esperaVoz))abortarVoz();});
   txt.addEventListener('keyup',function(ev){
     if(ev.key!==' ')return;
     if(esperaVoz&&esperaVoz!=='activo')clearTimeout(esperaVoz);
