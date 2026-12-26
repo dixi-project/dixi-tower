@@ -1367,6 +1367,45 @@ def accion(datos):
     return 400, tr("p_peticion", i)
 
 
+# ── Celular: lo que la puerta móvil (puerta.py) puede pedir de un agente ────
+def movil_consola(agente):
+    """Texto de la consola sin secuencias de color, o None si el agente no tiene ventana viva."""
+    if agente not in proyectos_con_estado() or agente not in ventanas_vivas():
+        return None
+    return ESCAPE.sub("", pantalla(f"{sesion()}:{agente}", historia=config.de_agente(agente)["historial"]))
+
+
+def movil_ficha(agente):
+    """Datos del agente para el celular (aquí sí se consulta git). Sin rutas del disco."""
+    a = next((x for x in ligero() if x["agente"] == agente), None)
+    if a is None:
+        return None
+    try:
+        base = json.load(open(REGISTRO, encoding="utf-8")).get(a["proyecto"], {}).get("base", "main")
+    except Exception:
+        base = "main"
+    wt = a["worktree"]
+    commits, sucios = 0, 0
+    if wt and os.path.isdir(wt):
+        cuenta = (sh("git", "-C", wt, "rev-list", "--count", f"origin/{base}..HEAD")
+                  or sh("git", "-C", wt, "rev-list", "--count", f"{base}..HEAD"))
+        commits = int(cuenta) if cuenta.strip().isdigit() else 0
+        sucios = len(sh("git", "-C", wt, "status", "--porcelain").splitlines())
+    datos = {k: v for k, v in a.items() if k != "worktree"}
+    datos.update(te_necesita=bool(a["viva"]) and a["estado"] == "te_necesita", base=base, commits=commits, sin_commit=sucios)
+    return datos
+
+
+def movil_pr(agente):
+    """PR de la rama del agente y sus checks: solo lectura."""
+    raiz = _worktree_de({"agente": agente})
+    return pr.estado(raiz) if raiz else (200, {"pr": None})
+
+
+def servicios_movil():
+    return {"ficha": movil_ficha, "consola": movil_consola, "accion": accion, "pr": movil_pr}
+
+
 RELEVO_QUIETA = 90   # segundos de pantalla quieta para dar por terminado un turno sin `Stop`
 
 
@@ -4381,7 +4420,7 @@ if __name__ == "__main__":
     if os.environ.get("DIXI_TOWER_COLA") != "0":
         threading.Thread(target=cola.bucle, name="cola", daemon=True).start()
     if os.environ.get("DIXI_TOWER_MOBILE") != "0":      # puerta móvil: apagada mientras no haya un celular ligado
-        threading.Thread(target=puerta.Puerta(HOME_AG, ligero, avisar=salud.registrar).bucle, name="puerta-movil", daemon=True).start()
+        threading.Thread(target=puerta.Puerta(HOME_AG, ligero, avisar=salud.registrar, servicios=servicios_movil()).bucle, name="puerta-movil", daemon=True).start()
     cargar_enviados()
     relevo.persistir(os.path.join(HOME_AG, "relevo.json"))
     threading.Thread(target=relevo.bucle, args=(estado_para_relevo, escribir_relevo), name="relevo", daemon=True).start()

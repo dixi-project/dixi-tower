@@ -7,12 +7,14 @@ nombres de equipo se declaran en `celular_hosts` de la configuración o en
 DIXI_TOWER_MOBILE_HOSTS. No comparte rutas ni secretos con el panel: solo conoce las
 credenciales de dispositivo de celular.py. Plan completo: docs/movil.md.
 """
+import hashlib
 import json
 import os
 import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import celular
 
@@ -21,6 +23,15 @@ API = 1
 BASE = "/m/api/v1/"
 GALLETA = "dixi_movil"
 CUERPO_MAX = 4096
+CUERPO_TEXTO_MAX = 65536      # 8000 caracteres en UTF-8 (o escapados como \uXXXX), con margen
+TEXTO_MAX = 8000
+ESPERA_MAX = 25               # segundos que la consola espera un cambio (sondeo largo)
+ESPERAS_A_LA_VEZ = 8          # sondeos largos simultáneos; los demás responden al momento
+NOMBRE_OK = re.compile(r"^[\w.@-]{1,120}$")   # agente: <proyecto> o <proyecto>@N
+# Lo que cada escritura exige y lo que le llega al panel. Nunca se pasan claves del cuerpo del celular.
+ESCRITURAS = {"texto": "escribir", "tecla": "escribir", "detener": "controlar", "reanudar": "controlar"}
+ERROR_DE_ACCION = {400: "peticion", 404: "agente_sin_ventana", 409: "conflicto"}
+_esperas = threading.BoundedSemaphore(ESPERAS_A_LA_VEZ)
 HOST_OK = re.compile(r"^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:\d{1,5})?$")
 # Lo que viaja de cada agente: nada de rutas del disco.
 CAMPOS = ("agente", "apodo", "proyecto", "viva", "estado", "titulo", "rama", "motor", "modelo", "edad")
@@ -52,8 +63,9 @@ def hosts(home, puerto):
     return permitidos
 
 
-def crear_manejador(home, agentes, puerto):
-    """Manejador de la puerta sobre la carpeta de datos `home`. `agentes` devuelve la lista ligera."""
+def crear_manejador(home, agentes, puerto, servicios=None):
+    """Manejador de la puerta sobre la carpeta de datos `home`. `agentes` devuelve la lista ligera y
+    `servicios` las funciones del panel para un agente: ficha, consola, accion y pr."""
 
     class Movil(BaseHTTPRequestHandler):
         server_version = "DixiTower"
@@ -86,7 +98,8 @@ def crear_manejador(home, agentes, puerto):
             if self.host not in hosts(self.home, self.puerto):
                 self._error(403, "host")
                 return None
-            ruta = self.path.split("?")[0]
+            url = urlsplit(self.path)
+            ruta, self.consulta = url.path, parse_qs(url.query)
             if not celular.activa(self.home) or not ruta.startswith(BASE):
                 self._error(404, "no_encontrado")
                 return None
@@ -109,15 +122,17 @@ def crear_manejador(home, agentes, puerto):
                     return celular.autenticar(self.home, valor), True
             return None, False
 
-        def _cuerpo(self):
+        def _cuerpo(self, maximo=CUERPO_MAX, opcional=False):
             """El JSON del cuerpo (un objeto), o None tras responder el error."""
             try:
                 largo = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 largo = -1
-            if largo > CUERPO_MAX:
+            if largo > maximo:
                 self._error(413, "peticion_grande")
                 return None
+            if largo == 0 and opcional:
+                return {}
             try:
                 datos = json.loads(self.rfile.read(largo).decode("utf-8")) if largo > 0 else None
             except (ValueError, UnicodeDecodeError):
@@ -127,32 +142,112 @@ def crear_manejador(home, agentes, puerto):
                 return None
             return datos
 
+        def _agente(self, ruta):
+            """De `agentes/<n>[/<parte>]` saca (agente, parte) si el agente existe. Si no, responde y devuelve None."""
+            trozos = ruta.split("/")
+            if len(trozos) not in (2, 3) or trozos[0] != "agentes":
+                self._error(404, "no_encontrado")
+                return None
+            nombre = unquote(trozos[1])
+            try:
+                existe = NOMBRE_OK.match(nombre) and any(a.get("agente") == nombre for a in self.agentes())
+            except Exception:
+                existe = False
+            if not existe:
+                self._error(404, "agente_desconocido")
+                return None
+            return nombre, (trozos[2] if len(trozos) == 3 else "")
+
+        def _servicio(self, nombre):
+            funcion = (self.servicios or {}).get(nombre)
+            if not funcion:
+                self._error(503, "no_disponible")
+            return funcion
+
+        def _consola(self, agente):
+            leer = self._servicio("consola")
+            if not leer:
+                return
+            def foto():
+                texto = leer(agente)
+                if texto is None:
+                    return "", "", False
+                return texto, hashlib.sha256(texto.encode("utf-8")).hexdigest()[:16], True
+            desde = (self.consulta.get("desde") or [""])[0]
+            try:
+                espera = min(max(float((self.consulta.get("espera") or ["0"])[0]), 0), ESPERA_MAX)
+            except ValueError:
+                espera = 0
+            try:
+                texto, marca, viva = foto()
+                if desde and marca == desde and espera and _esperas.acquire(blocking=False):
+                    try:
+                        limite = time.monotonic() + espera
+                        while marca == desde and time.monotonic() < limite:
+                            time.sleep(0.5)
+                            texto, marca, viva = foto()
+                    finally:
+                        _esperas.release()
+            except Exception:
+                return self._error(500, "interno")
+            if desde and marca == desde:
+                self.send_response(304)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", "0")
+                try:
+                    self.end_headers()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+                return
+            return self._json(200, {"texto": texto, "marca": marca, "viva": viva})
+
         def do_GET(self):
             ruta = self._ruta()
             if ruta is None:
                 return
-            if ruta not in ("agentes", "sesion"):
+            if ruta not in ("agentes", "sesion") and not ruta.startswith("agentes/"):
                 return self._error(404, "no_encontrado")
             dispositivo, _ = self._dispositivo()
             if not dispositivo:
                 return self._error(401, "sin_credencial")
             if ruta == "sesion":
                 return self._json(200, {"api": API, "dispositivo": dispositivo})
-            if not celular.permite(dispositivo, "ver"):
+            if ruta == "agentes":
+                if not celular.permite(dispositivo, "ver"):
+                    return self._error(403, "sin_permiso")
+                try:
+                    lista = [dict({c: a.get(c) for c in CAMPOS}, te_necesita=bool(a.get("viva")) and a.get("estado") == "te_necesita")
+                             for a in self.agentes()]
+                except Exception:
+                    return self._error(500, "interno")
+                return self._json(200, {"agentes": lista, "te_necesita": sum(1 for a in lista if a["te_necesita"])})
+            pedido = self._agente(ruta)
+            if pedido is None:
+                return
+            agente, parte = pedido
+            if parte not in ("", "consola", "pr"):
+                return self._error(404, "no_encontrado")
+            if not celular.permite(dispositivo, "pr" if parte == "pr" else "ver"):
                 return self._error(403, "sin_permiso")
+            if parte == "consola":
+                return self._consola(agente)
+            funcion = self._servicio("pr" if parte == "pr" else "ficha")
+            if not funcion:
+                return
             try:
-                lista = [dict({c: a.get(c) for c in CAMPOS}, te_necesita=bool(a.get("viva")) and a.get("estado") == "te_necesita")
-                         for a in self.agentes()]
+                if parte == "pr":
+                    codigo, res = funcion(agente)
+                    if codigo != 200:
+                        return self._error(codigo if codigo in (502, 503) else 502, res.get("clave") or "pr_error")
+                    return self._json(200, {"pr": res.get("pr")})
+                datos = funcion(agente)
             except Exception:
                 return self._error(500, "interno")
-            return self._json(200, {"agentes": lista, "te_necesita": sum(1 for a in lista if a["te_necesita"])})
+            if not isinstance(datos, dict):
+                return self._error(404, "agente_desconocido")
+            return self._json(200, {"agente": {k: v for k, v in datos.items() if k != "worktree"}})
 
-        def do_POST(self):
-            ruta = self._ruta()
-            if ruta is None:
-                return
-            if ruta != "emparejar":
-                return self._error(404, "no_encontrado")
+        def _emparejar(self):
             if not self._origen_propio(obligatorio=False):
                 return self._error(403, "origen")
             datos = self._cuerpo()
@@ -169,6 +264,57 @@ def crear_manejador(home, agentes, puerto):
             galleta = f"{GALLETA}={credencial}; Path=/m/; Max-Age=31536000; HttpOnly; Secure; SameSite=Strict"
             return self._json(200, {"api": API, "dispositivo": dispositivo}, {"Set-Cookie": galleta})
 
+        def do_POST(self):
+            ruta = self._ruta()
+            if ruta is None:
+                return
+            if ruta == "emparejar":
+                return self._emparejar()
+            trozos = ruta.split("/")
+            if len(trozos) != 3 or trozos[0] != "agentes" or trozos[2] not in ESCRITURAS:
+                return self._error(404, "no_encontrado")
+            dispositivo, por_cookie = self._dispositivo()
+            if not dispositivo:
+                return self._error(401, "sin_credencial")
+            if not self._origen_propio(obligatorio=por_cookie):   # la cookie la manda el navegador solo: exige Origin
+                return self._error(403, "origen")
+            orden = trozos[2]
+            if not celular.permite(dispositivo, ESCRITURAS[orden]):
+                return self._error(403, "sin_permiso")
+            pedido = self._agente(ruta)
+            if pedido is None:
+                return
+            agente = pedido[0]
+            datos = self._cuerpo(CUERPO_TEXTO_MAX, opcional=orden in ("detener", "reanudar"))
+            if datos is None:
+                return
+            if orden == "texto":
+                texto = datos.get("texto")
+                if not isinstance(texto, str) or not texto.strip() or len(texto) > TEXTO_MAX:
+                    return self._error(400, "peticion")
+                peticion = {"proyecto": agente, "texto": texto}
+            elif orden == "tecla":
+                tecla = datos.get("tecla")
+                if not isinstance(tecla, str) or not 0 < len(tecla) <= 16:
+                    return self._error(400, "peticion")
+                peticion = {"proyecto": agente, "tecla": tecla}
+            else:
+                peticion = {"proyecto": agente, orden: True}
+            ejecutar = self._servicio("accion")
+            if not ejecutar:
+                return
+            try:
+                codigo, mensaje = ejecutar(peticion)
+            except Exception:
+                return self._error(500, "interno")
+            if codigo != 200:
+                error = {"error": ERROR_DE_ACCION.get(codigo, "interno")}
+                if codigo == 409:
+                    error["detalle"] = str(mensaje)[:400]
+                return self._json(codigo if codigo in ERROR_DE_ACCION else 500, error)
+            celular.registrar(self.home, dispositivo, orden, agente)
+            return self._json(200, {"ok": True})
+
         def _sin_metodo(self):
             if self._ruta() is not None:
                 self._error(405, "metodo")
@@ -181,14 +327,15 @@ def crear_manejador(home, agentes, puerto):
     Movil.home = home
     Movil.agentes = staticmethod(agentes)
     Movil.puerto = puerto
+    Movil.servicios = servicios
     return Movil
 
 
 class Puerta:
     """Enciende el oyente cuando hay un celular ligado o un código vigente, y lo apaga cuando no."""
 
-    def __init__(self, home, agentes, puerto=None, avisar=None):
-        self.home, self.agentes = home, agentes
+    def __init__(self, home, agentes, puerto=None, avisar=None, servicios=None):
+        self.home, self.agentes, self.servicios = home, agentes, servicios
         self.puerto = puerto or puerto_configurado()
         self.avisar = avisar or (lambda texto: None)
         self._srv = None
@@ -209,7 +356,7 @@ class Puerta:
 
     def _encender(self):
         try:
-            srv = ThreadingHTTPServer(("127.0.0.1", self.puerto), crear_manejador(self.home, self.agentes, self.puerto))
+            srv = ThreadingHTTPServer(("127.0.0.1", self.puerto), crear_manejador(self.home, self.agentes, self.puerto, self.servicios))
         except OSError as ex:
             if str(ex) != self._fallo:           # una línea por fallo distinto, no una cada dos segundos
                 self._fallo = str(ex)
