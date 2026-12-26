@@ -137,6 +137,10 @@
     "modelo": {
       "titulo": "Modell pro Agent und kompakte Liste",
       "texto": "Jeder Agent zeigt sein Modell (zum Beispiel Claude Code · Opus 5.5) in der Liste und auf seiner Karte. Die Liste ist standardmäßig kompakt, zwei Zeilen pro Agent, und lässt sich auf „Komfortabel“ umschalten."
+    },
+    "celular": {
+      "titulo": "Deine Agenten vom Handy aus",
+      "texto": "Kopple dein Handy per QR-Code und verfolge deine Agenten von dort: Live-Konsole, ihnen schreiben, sie stoppen oder fortsetzen, den PR ansehen und eine Benachrichtigung bekommen, wenn einer dich braucht. Es erreicht deinen Computer über dein privates Netzwerk (Tailscale), ohne Konto und ohne Dixi-Server. Einen Pull Request zusammenführen kann man vom Handy aus nicht."
     }
   },
   "seguridad": {

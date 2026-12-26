@@ -60,7 +60,7 @@
     "dixi-tower.issues": "Since 0.5.10, open GitHub issues can be picked as the assignment when launching an agent, and its PR closes them when merged (\"Closes #N\"). It does not integrate with Linear or Jira. With a tasks/TASKS.md in sys_task format, it moves the cards through each task's branch.",
     "dixi-tower.gobierno": "Three autonomy levels and its own barrier with Claude Code: the agent does not merge, ship to production, publish to the base branch or read secrets. With Codex, the barrier is its sandbox; with your own engines, none.",
     "dixi-tower.terminal": "Available since version 0.3.0 on PyPI. Commands the agent proposes only run after you confirm them.",
-    "dixi-tower.remoto_movil": "Local only today: the panel must not be exposed to the network. Mobile apps are on the ROADMAP.",
+    "dixi-tower.remoto_movil": "A web page you install on your phone, over your private network (Tailscale): see agents and their console, write to them, stop or resume, check the PR and get notifications. The computer has to be on. It is not an app-store app and there is no cloud service, and from the phone you cannot merge a PR or launch agents.",
     "dixi-tower.gratuito": "The software is free; the engine (Claude Code, Codex) uses your subscription, which you pay for separately.",
     "orca.sandbox": "Optional cloud VM per worktree.",
     "orca.gobierno": "Its homepage does not document a permissions model.",
@@ -210,7 +210,7 @@
   ],
   "limitaciones": [
     "It has no diff viewer or inline comments: the diff is reviewed in the pull request. Orca, Conductor, GitHub Copilot, Paradev, Nimbalyst, Vibe Kanban, Parallel Code, Claude Squad, Claude Code (desktop and cloud) and Codex do include them.",
-    "It is a local web panel, not a desktop app, and offers no remote or mobile access: today it must not be exposed to the network.",
+    "Phone access is a web page over your private network (Tailscale), with the computer turned on: there is no app-store app and no cloud service, and the desktop panel must not be exposed to the network.",
     "It does not integrate with GitHub Issues, Linear or Jira.",
     "Isolation is by worktree only: there is no container sandbox or VM, which Conductor, Parallel Code, Orca, Paradev and the cloud services do offer.",
     "It is alpha and was published recently: little track record and few real-world use cases.",

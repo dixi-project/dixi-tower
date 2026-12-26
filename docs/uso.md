@@ -218,6 +218,25 @@ Con Codex solo se ofrecen los del motor. ↑ ↓ eligen, Tab o Enter completan, 
 - **Tope en revisión** (solo con la integración de tareas): ver «Integración con tareas».
 - **Los datos de trabajo** viven en `~/.dixi-tower/` (`estado/`, `run/`, `worktrees/`), fuera de cualquier repositorio.
 
+## Celular
+
+Un celular se liga a la torre como control remoto; el recorrido paso a paso está en el [manual](manual.es.md#12-usar-dixi-tower-desde-el-celular). Aquí van las piezas.
+
+| Comando | Qué hace |
+|---|---|
+| `dixi-tower celular ligar` | Crea un código de un solo uso (5 minutos, 5 intentos) y muestra el enlace para abrir en el celular |
+| `dixi-tower celular lista` | Celulares ligados, con su id, cuándo se ligaron y su último uso |
+| `dixi-tower celular quitar <id>` | Quita un celular; pierde el acceso al momento |
+| `dixi-tower celular direccion [<nombre>\|ninguna]` | Muestra, guarda o borra el nombre con el que el celular llega a este ordenador (por ejemplo, el de Tailscale) |
+| `dixi-tower celular red` | Dice el nombre de este ordenador en Tailscale y los pasos que faltan |
+| `dixi-tower celular avisos` | Dice si la torre puede avisar con la app cerrada y cuántos celulares lo tienen activado |
+
+- **La puerta móvil** es un oyente aparte del panel, en `127.0.0.1:4311`. Está apagada mientras no haya un celular ligado ni un código vigente. Solo sirve la página del celular (`/m/<idioma>/`) y su API (`/m/api/v1/`); no comparte rutas ni el token con el panel. Dixi Tower no la publica: llega al celular por tu red privada, con `tailscale serve --bg 4311`.
+- **Credenciales.** Cada celular tiene la suya. En disco solo queda su SHA-256, en `dispositivos.json` dentro de la carpeta de datos, legible solo por ti. Hasta 10 celulares.
+- **Permisos.** Ver, escribir, detener y reanudar, y leer el PR. Integrar un PR está apagado, y la Shell, los archivos y los Ajustes no existen en la puerta móvil. Cada ruta comprueba el permiso en el servidor.
+- **Registro.** Cada acción que escribe queda en `celular.log` (qué celular, qué acción y sobre qué agente), nunca el texto enviado.
+- **Avisos.** Con «Activar avisos», la torre manda un aviso vacío al servicio de avisos del navegador del celular (Web Push) cuando un agente pasa a «te necesita», como mucho uno cada 30 segundos. Lo firma con una clave propia de cada torre, creada con el `openssl` del sistema. Solo habla con los servicios de avisos de Apple, Google, Mozilla y Windows, y el ordenador necesita salida a internet.
+
 ## Variables de entorno
 
 Los nombres anteriores (`DIXI_AGENTES_*`, `DIXI_PROYECTOS_DIR`) se siguen aceptando.
@@ -230,6 +249,9 @@ Los nombres anteriores (`DIXI_AGENTES_*`, `DIXI_PROYECTOS_DIR`) se siguen acepta
 | `DIXI_TOWER_NOTIFY` | `1` | `0` apaga las notificaciones |
 | `DIXI_TOWER_LANG` | idioma del sistema | `es` o `en`: idioma de los mensajes y de la ayuda |
 | `DIXI_TOWER_SESSION` | `dixi-tower` | Nombre de la sesión tmux de los agentes |
+| `DIXI_TOWER_MOBILE` | `1` | `0` desactiva la puerta móvil aunque haya celulares ligados |
+| `DIXI_TOWER_MOBILE_PORT` | `4311` | Puerto de la puerta móvil |
+| `DIXI_TOWER_MOBILE_HOSTS` | vacío | Nombres adicionales, separados por comas, con los que se acepta llegar a la puerta móvil |
 
 ## Seguridad del panel
 

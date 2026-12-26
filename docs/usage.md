@@ -218,6 +218,25 @@ With Codex only the engine's commands are offered. ↑ ↓ pick, Tab or Enter co
 - **In-review limit** (only with the task integration): see “Task integration”.
 - **Working data** lives in `~/.dixi-tower/` (`estado/`, `run/`, `worktrees/`), outside any repository.
 
+## Phone
+
+A phone is paired with the tower as a remote control; the step-by-step walkthrough is in the [manual](manual.md#12-use-dixi-tower-from-your-phone). These are the pieces.
+
+| Command | What it does |
+|---|---|
+| `dixi-tower phone pair` | Creates a single-use code (5 minutes, 5 attempts) and shows the link to open on the phone |
+| `dixi-tower phone list` | Paired phones, with their id, when they were paired and their last use |
+| `dixi-tower phone remove <id>` | Removes a phone; it loses access at once |
+| `dixi-tower phone address [<name>\|none]` | Shows, saves or clears the name the phone uses to reach this computer (for example, its Tailscale name) |
+| `dixi-tower phone network` | Tells you this computer's Tailscale name and the steps still missing |
+| `dixi-tower phone notifications` | Tells you whether the tower can notify with the app closed and how many phones have it turned on |
+
+- **The mobile door** is a listener separate from the panel, on `127.0.0.1:4311`. It is off while no phone is paired and no code is live. It only serves the phone page (`/m/<language>/`) and its API (`/m/api/v1/`); it shares no routes and no token with the panel. Dixi Tower does not publish it: it reaches the phone over your private network, with `tailscale serve --bg 4311`.
+- **Credentials.** Each phone has its own. Only its SHA-256 is stored on disk, in `dispositivos.json` inside the data folder, readable only by you. Up to 10 phones.
+- **Permissions.** View, write, stop and resume, and read the PR. Merging a PR is off, and the Shell, files and Settings do not exist on the mobile door. Every route checks the permission on the server.
+- **Log.** Every action that writes is recorded in `celular.log` (which phone, which action and on which agent), never the text sent.
+- **Notifications.** With “Turn on notifications”, the tower sends an empty notification to the push service of the phone's browser (Web Push) when an agent moves to “needs you”, at most one every 30 seconds. It signs it with a key of its own, created with the system's `openssl`. It only talks to the push services of Apple, Google, Mozilla and Windows, and the computer needs internet access.
+
 ## Environment variables
 
 The former names (`DIXI_AGENTES_*`, `DIXI_PROYECTOS_DIR`) are still accepted.
@@ -230,6 +249,9 @@ The former names (`DIXI_AGENTES_*`, `DIXI_PROYECTOS_DIR`) are still accepted.
 | `DIXI_TOWER_NOTIFY` | `1` | `0` turns notifications off |
 | `DIXI_TOWER_LANG` | system language | `en` or `es`: language of messages and help |
 | `DIXI_TOWER_SESSION` | `dixi-tower` | Name of the agents' tmux session |
+| `DIXI_TOWER_MOBILE` | `1` | `0` disables the mobile door even when phones are paired |
+| `DIXI_TOWER_MOBILE_PORT` | `4311` | Port of the mobile door |
+| `DIXI_TOWER_MOBILE_HOSTS` | empty | Extra names, separated by commas, accepted for reaching the mobile door |
 
 ## Panel security
 
