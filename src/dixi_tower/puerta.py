@@ -1,7 +1,8 @@
 """Puerta móvil: el oyente HTTP por el que entra un celular ligado.
 
 Es un servidor aparte del panel de escritorio: otro puerto (4311), solo rutas bajo /m/
-(la API en /m/api/v1/ y la página móvil en /m/<idioma>/, que arma movil.py),
+(la API en /m/api/v1/ y la página móvil en /m/<idioma>/, que arma movil.py, con su
+manifest, su service worker y sus íconos),
 apagado mientras no haya nada ligado y siempre en la interfaz local. Quien lo publica
 hacia el celular es la red privada de la persona (por ejemplo `tailscale serve`), cuyos
 nombres de equipo se declaran en `celular_hosts` de la configuración o en
@@ -17,6 +18,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
+import avisos
 import celular
 import movil
 
@@ -137,6 +139,9 @@ def crear_manejador(home, agentes, puerto, servicios=None):
             if nombre in movil.IDIOMAS:
                 return self._enviar(301, b"", "text/plain; charset=utf-8", {"Location": f"/m/{nombre}/"})
             try:
+                idioma, _, resto = nombre.partition("/")
+                if idioma in movil.IDIOMAS and resto == movil.MANIFEST:
+                    return self._enviar(200, movil.manifest(idioma).encode("utf-8"), "application/manifest+json; charset=utf-8")
                 if nombre.endswith("/") and nombre[:-1] in movil.IDIOMAS:
                     cuerpo = movil.pagina(nombre[:-1]).encode("utf-8")
                     return self._enviar(200, cuerpo, "text/html; charset=utf-8",
@@ -245,13 +250,21 @@ def crear_manejador(home, agentes, puerto, servicios=None):
             if not camino.startswith(BASE):
                 return self._pagina(camino)
             ruta = camino[len(BASE):]
-            if ruta not in ("agentes", "sesion") and not ruta.startswith("agentes/"):
+            if ruta not in ("agentes", "sesion", "avisos") and not ruta.startswith("agentes/"):
                 return self._error(404, "no_encontrado")
             dispositivo, _ = self._dispositivo()
             if not dispositivo:
                 return self._error(401, "sin_credencial")
             if ruta == "sesion":
                 return self._json(200, {"api": API, "dispositivo": dispositivo})
+            if ruta == "avisos":
+                if not celular.permite(dispositivo, "ver"):
+                    return self._error(403, "sin_permiso")
+                try:
+                    clave = avisos.clave_publica(self.home)
+                except avisos.Error:
+                    clave = ""
+                return self._json(200, {"disponible": bool(clave), "clave": clave, "suscrito": bool(clave) and dispositivo.get("avisos") is True})
             if ruta == "agentes":
                 if not celular.permite(dispositivo, "ver"):
                     return self._error(403, "sin_permiso")
@@ -304,12 +317,52 @@ def crear_manejador(home, agentes, puerto, servicios=None):
             galleta = f"{GALLETA}={credencial}; Path=/m/; Max-Age=31536000; HttpOnly; Secure; SameSite=Strict"
             return self._json(200, {"api": API, "dispositivo": dispositivo}, {"Set-Cookie": galleta})
 
+        def _avisos(self, orden):
+            """Alta, baja y prueba de los avisos de este dispositivo. Solo se guarda el endpoint: el aviso va vacío."""
+            dispositivo, por_cookie = self._dispositivo()
+            if not dispositivo:
+                return self._error(401, "sin_credencial")
+            if not self._origen_propio(obligatorio=por_cookie):
+                return self._error(403, "origen")
+            if not celular.permite(dispositivo, "ver"):
+                return self._error(403, "sin_permiso")
+            datos = self._cuerpo(opcional=orden != "suscribir")
+            if datos is None:
+                return
+            id_ = dispositivo["id"]
+            if orden == "suscribir":
+                if not avisos.disponible():
+                    return self._error(503, "avisos_sin_openssl")
+                endpoint = datos.get("endpoint")
+                if not avisos.endpoint_valido(endpoint):
+                    return self._error(400, "aviso_invalido")
+                celular.guardar_aviso(self.home, id_, endpoint)
+            elif orden == "quitar":
+                celular.guardar_aviso(self.home, id_, "")
+            else:
+                endpoint = dict(celular.avisos(self.home)).get(id_)
+                if not endpoint:
+                    return self._error(409, "sin_avisos")
+                manda = (self.servicios or {}).get("aviso") or avisos.enviar
+                try:
+                    codigo = manda(self.home, endpoint)
+                except Exception:
+                    codigo = 0
+                if codigo in (404, 410):
+                    celular.guardar_aviso(self.home, id_, "")
+                if not 200 <= codigo < 300:
+                    return self._error(502, "aviso_fallo")
+            celular.registrar(self.home, dispositivo, "avisos_" + orden)
+            return self._json(200, {"ok": True})
+
         def do_POST(self):
             ruta = self._ruta()
             if ruta is None:
                 return
             if ruta == "emparejar":
                 return self._emparejar()
+            if ruta in ("avisos/suscribir", "avisos/quitar", "avisos/probar"):
+                return self._avisos(ruta[7:])
             trozos = ruta.split("/")
             if len(trozos) != 3 or trozos[0] != "agentes" or trozos[2] not in ESCRITURAS:
                 return self._error(404, "no_encontrado")
@@ -380,6 +433,7 @@ class Puerta:
         self.avisar = avisar or (lambda texto: None)
         self._srv = None
         self._fallo = ""
+        self.vigia = avisos.Vigia(home, agentes, enviar=(servicios or {}).get("aviso"))
 
     def viva(self):
         return self._srv is not None
@@ -418,6 +472,8 @@ class Puerta:
         while True:
             try:
                 self.sincronizar()
+                if self._srv:                # con la puerta apagada no hay celulares a quien avisar
+                    self.vigia.paso()
             except Exception:
                 pass
             time.sleep(intervalo)

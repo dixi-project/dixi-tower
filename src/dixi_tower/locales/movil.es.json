@@ -60,5 +60,21 @@
  "e_origen": "La dirección no coincide con la que tiene guardada la torre.",
  "e_peticion": "La torre no entendió la petición.",
  "e_red": "Sin conexión con la torre. Comprueba la red privada y que el ordenador esté encendido.",
- "e_generico": "Algo falló. Inténtalo de nuevo."
+ "e_generico": "Algo falló. Inténtalo de nuevo.",
+ "app_nombre": "Dixi Tower · Celular",
+ "app_corto": "Dixi Tower",
+ "avisos_activar": "Activar avisos",
+ "avisos_quitar": "Quitar avisos",
+ "avisos_activos": "Este celular recibe un aviso cuando un agente te necesita.",
+ "avisos_denegados": "Los avisos están bloqueados para esta app. Permítelos en los ajustes del celular.",
+ "avisos_no_disponibles": "Este navegador no admite avisos con la app cerrada.",
+ "avisos_instalar": "En iPhone, primero añade esta página a la pantalla de inicio (Compartir › Añadir a inicio) y ábrela desde ahí.",
+ "avisos_probar": "Enviar un aviso de prueba",
+ "avisos_prueba_enviada": "Aviso de prueba enviado.",
+ "aviso_titulo": "Dixi Tower",
+ "aviso_cuerpo": "Un agente te necesita.",
+ "e_aviso_invalido": "El celular entregó una dirección de avisos que la torre no reconoce.",
+ "e_avisos_sin_openssl": "El ordenador no tiene openssl; sin él no hay avisos con la app cerrada.",
+ "e_sin_avisos": "Este celular no tiene avisos activados.",
+ "e_aviso_fallo": "El servicio de avisos no aceptó el envío. Comprueba que el ordenador tenga internet."
 }

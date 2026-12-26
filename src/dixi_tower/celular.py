@@ -11,6 +11,7 @@ Como programa, para el lanzador:
   celular.py ligar | lista | quitar <id>        (pair | list | remove)
   celular.py direccion [<nombre>|ninguna]       (address)   nombre público de la puerta móvil
   celular.py red                                (network)   qué falta para publicarla en la red privada
+  celular.py avisos                             (notifications)  si esta torre puede avisar con la app cerrada
 """
 import fcntl
 import hashlib
@@ -105,7 +106,34 @@ def _vista(d):
     """El dispositivo como lo ven los clientes: nunca lleva el hash."""
     permisos = d.get("permisos") if isinstance(d.get("permisos"), dict) else {}
     return {"id": d["id"], "nombre": str(d.get("nombre") or ""), "alta": d.get("alta") or 0, "ultimo_uso": d.get("ultimo_uso") or 0,
-            "permisos": {p: permisos.get(p, PERMISOS_DEFECTO[p]) is True for p in PERMISOS}}
+            "permisos": {p: permisos.get(p, PERMISOS_DEFECTO[p]) is True for p in PERMISOS},
+            "avisos": bool(_aviso(d))}
+
+
+def _aviso(d):
+    """Endpoint de avisos del dispositivo (texto), o ""."""
+    valor = d.get("aviso")
+    return valor if isinstance(valor, str) else ""
+
+
+def avisos(home):
+    """[(id, endpoint)] de los celulares que pidieron avisos."""
+    return [(d["id"], _aviso(d)) for d in _leer(home)["dispositivos"] if _aviso(d)]
+
+
+def guardar_aviso(home, id_, endpoint):
+    """Guarda (o quita, con "") a dónde avisar a un dispositivo. Quien llama ya validó el endpoint."""
+    with _Cerrojo(home):
+        datos = _leer(home)
+        for d in datos["dispositivos"]:
+            if d["id"] == id_:
+                if endpoint:
+                    d["aviso"] = str(endpoint)
+                else:
+                    d.pop("aviso", None)
+                _escribir(home, datos)
+                return True
+    return False
 
 
 def _nombre(valor, respaldo):
@@ -359,6 +387,11 @@ def main(args):
         else:
             print(t("celular_red_sin_nombre"))
         print(t("celular_red", puerto=puerta.puerto_configurado(), host=nombre or t("celular_red_ejemplo")))
+        return 0
+    if orden in ("avisos", "notifications") and len(args) == 1:
+        import avisos as modulo_avisos           # aquí y no arriba: avisos.py importa este módulo
+        cuantos = len(avisos(home))
+        print(t("celular_avisos_listos" if modulo_avisos.disponible() else "celular_avisos_sin_openssl", n=cuantos))
         return 0
     print(t("celular_uso"), file=sys.stderr)
     return 2

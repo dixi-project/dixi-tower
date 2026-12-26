@@ -6,7 +6,7 @@
   var API = '/m/api/v1/';
   var T = JSON.parse(document.body.dataset.textos);
   var PANTALLAS = ['ligar', 'agentes', 'consola', 'pr'];
-  var actual = null, agente = null, marca = '', corte = null, reloj = null, vivo = true;
+  var actual = null, agente = null, marca = '', corte = null, reloj = null, vivo = true, urgentes = null, avisosVistos = false;
   function $(id) { return document.getElementById(id); }
   function t(clave, valores) {
     var s = T[clave] || clave;
@@ -25,7 +25,7 @@
     actual = nombre;
     if (nombre !== 'consola' && nombre !== 'pr') { soltarConsola(); agente = null; }
     clearInterval(reloj);
-    if (nombre === 'agentes') { cargarAgentes(); reloj = setInterval(cargarAgentes, 5000); }
+    if (nombre === 'agentes') { cargarAgentes(); reloj = setInterval(cargarAgentes, 5000); if (!avisosVistos) { avisosVistos = true; cargarAvisos(); } }
     window.scrollTo(0, 0);
   }
   function pedir(ruta, opciones) {
@@ -98,6 +98,11 @@
       var cuantos = res.datos.te_necesita || 0;
       $('urgen').textContent = cuantos ? t('te_necesitan', { n: cuantos }) : '';
       $('urgen').hidden = !cuantos;
+      // Con la app abierta: vibra cuando un agente que no te necesitaba pasa a necesitarte.
+      var ahora = {}, nuevo = false;
+      lista.forEach(function (a) { if (a.te_necesita) { ahora[a.agente] = 1; if (urgentes && !urgentes[a.agente]) nuevo = true; } });
+      urgentes = ahora;
+      if (nuevo && navigator.vibrate) navigator.vibrate(200);
     }, function () { if (actual === 'agentes') sinRed(); });
   }
   $('agentes').addEventListener('click', function (ev) {
@@ -211,6 +216,84 @@
     if (document.hidden) { soltarConsola(); return; }
     if (actual === 'agentes') cargarAgentes();
     if (actual === 'consola' && agente) seguirConsola(agente);
+  });
+
+  // ── App instalable y avisos con la app cerrada (Web Push). El aviso llega vacío: el texto lo pone
+  // el service worker, que lo recibe de aquí en el idioma de la página.
+  var registro = null;
+  if ('serviceWorker' in navigator) {
+    registro = navigator.serviceWorker.register('/m/sw.js', { scope: '/m/' }).then(function () { return navigator.serviceWorker.ready; });
+    registro.then(function (reg) {
+      if (reg.active) reg.active.postMessage({ textos: { titulo: T.aviso_titulo, cuerpo: T.aviso_cuerpo, idioma: document.documentElement.lang } });
+    }, function () {});
+  }
+  function bytes(b64) {
+    var crudo = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4)), res = new Uint8Array(crudo.length);
+    for (var i = 0; i < crudo.length; i++) res[i] = crudo.charCodeAt(i);
+    return res;
+  }
+  function pintarAvisos(estado, texto) {
+    // estado: 'no' (no se puede), 'apagado' o 'activo'
+    $('caja-avisos').hidden = false;
+    $('avisos-estado').textContent = texto || (estado === 'activo' ? T.avisos_activos : '');
+    $('avisos').hidden = estado === 'no';
+    $('avisos').disabled = false;
+    $('avisos').textContent = estado === 'activo' ? T.avisos_quitar : T.avisos_activar;
+    $('avisos').dataset.estado = estado;
+    $('avisos-probar').hidden = estado !== 'activo';
+  }
+  function cargarAvisos() {
+    if (!registro || !('PushManager' in window) || !('Notification' in window)) {
+      var enIphone = /iPhone|iPad/.test(navigator.userAgent || '') && !window.navigator.standalone;
+      return pintarAvisos('no', enIphone ? T.avisos_instalar : T.avisos_no_disponibles);
+    }
+    pedir('avisos').then(function (res) {
+      if (res.estado !== 200) return;
+      if (!res.datos.disponible) return pintarAvisos('no', T.e_avisos_sin_openssl);
+      if (Notification.permission === 'denied') return pintarAvisos('no', T.avisos_denegados);
+      return registro.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sus) {
+        if (!sus) return pintarAvisos('apagado');
+        if (res.datos.suscrito) return pintarAvisos('activo');
+        // El navegador sigue suscrito pero la torre lo olvidó (por ejemplo, se volvió a ligar): se repone.
+        return pedir('avisos/suscribir', { metodo: 'POST', cuerpo: { endpoint: sus.endpoint } })
+          .then(function (r2) { pintarAvisos(r2.estado === 200 ? 'activo' : 'apagado'); });
+      });
+    }).catch(function () {});
+  }
+  function suscribir(reg, clave) {
+    var opciones = { userVisibleOnly: true, applicationServerKey: bytes(clave) };
+    return reg.pushManager.subscribe(opciones).catch(function () {
+      // Queda una suscripción hecha con la clave de otra torre: se suelta y se pide de nuevo.
+      return reg.pushManager.getSubscription().then(function (vieja) { return vieja ? vieja.unsubscribe() : null; })
+        .then(function () { return reg.pushManager.subscribe(opciones); });
+    });
+  }
+  function activarAvisos() {
+    return Notification.requestPermission().then(function (permiso) {
+      if (permiso !== 'granted') return pintarAvisos(permiso === 'denied' ? 'no' : 'apagado', permiso === 'denied' ? T.avisos_denegados : '');
+      return pedir('avisos').then(function (res) {
+        if (fallo(res)) return pintarAvisos('apagado');
+        if (!res.datos.disponible) return pintarAvisos('no', T.e_avisos_sin_openssl);
+        return registro.then(function (reg) { return suscribir(reg, res.datos.clave); }).then(function (sus) {
+          return pedir('avisos/suscribir', { metodo: 'POST', cuerpo: { endpoint: sus.endpoint } });
+        }).then(function (r2) { if (fallo(r2)) return pintarAvisos('apagado'); aviso(''); pintarAvisos('activo'); });
+      });
+    });
+  }
+  function quitarAvisos() {
+    return registro.then(function (reg) { return reg.pushManager.getSubscription(); })
+      .then(function (sus) { return sus ? sus.unsubscribe() : null; })
+      .then(function () { return pedir('avisos/quitar', { metodo: 'POST', cuerpo: {} }); })
+      .then(function (res) { if (!fallo(res)) pintarAvisos('apagado'); });
+  }
+  $('avisos').addEventListener('click', function () {
+    var b = $('avisos');
+    b.disabled = true;
+    (b.dataset.estado === 'activo' ? quitarAvisos() : activarAvisos())
+      .catch(function () { aviso(T.e_generico); }).then(function () { b.disabled = false; });
+  });
+  $('avisos-probar').addEventListener('click', function () {
+    pedir('avisos/probar', { metodo: 'POST', cuerpo: {} }).then(function (res) { if (!fallo(res)) aviso(T.avisos_prueba_enviada); }, function () { sinRed(); });
   });
 
   // ── Arranque: si el enlace trae el código, se canjea y se borra de la barra de direcciones

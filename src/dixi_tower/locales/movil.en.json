@@ -60,5 +60,21 @@
  "e_origen": "The address does not match the one saved on the tower.",
  "e_peticion": "The tower did not understand the request.",
  "e_red": "No connection to the tower. Check the private network and that the computer is on.",
- "e_generico": "Something failed. Try again."
+ "e_generico": "Something failed. Try again.",
+ "app_nombre": "Dixi Tower · Phone",
+ "app_corto": "Dixi Tower",
+ "avisos_activar": "Turn on notifications",
+ "avisos_quitar": "Turn off notifications",
+ "avisos_activos": "This phone gets a notification when an agent needs you.",
+ "avisos_denegados": "Notifications are blocked for this app. Allow them in the phone's settings.",
+ "avisos_no_disponibles": "This browser does not support notifications while the app is closed.",
+ "avisos_instalar": "On iPhone, first add this page to the Home Screen (Share › Add to Home Screen) and open it from there.",
+ "avisos_probar": "Send a test notification",
+ "avisos_prueba_enviada": "Test notification sent.",
+ "aviso_titulo": "Dixi Tower",
+ "aviso_cuerpo": "An agent needs you.",
+ "e_aviso_invalido": "The phone gave a notification address the tower does not recognize.",
+ "e_avisos_sin_openssl": "The computer has no openssl; without it there are no notifications while the app is closed.",
+ "e_sin_avisos": "Notifications are not turned on for this phone.",
+ "e_aviso_fallo": "The notification service did not accept the message. Check that the computer has internet access."
 }
