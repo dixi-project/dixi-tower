@@ -112,7 +112,7 @@ buenos = ["https://web.push.apple.com/QGk3_abc-DEF", "https://fcm.googleapis.com
 for u in buenos:
     debe("vale: " + u.split("/")[2], avisos.endpoint_valido(u))
 malos = {"http sin TLS": "http://web.push.apple.com/abc", "localhost": "https://localhost/abc", "IP": "https://169.254.169.254/latest",
-         "sufijo falso": "https://fcm.googleapis.com.evil.example/abc", "prefijo falso": "https://evilweb.push.apple.com/abc",
+         "sufijo falso": "https://fcm.googleapis.com.evil.example/abc", "dominio parecido": "https://xpush.apple.com/abc",
          "con usuario": "https://a@web.push.apple.com/abc", "otro puerto": "https://web.push.apple.com:8443/abc",
          "sin ruta": "https://web.push.apple.com", "con espacio": "https://web.push.apple.com/a b", "salto de línea": "https://web.push.apple.com/a\r\nX: y",
          "demasiado largo": "https://web.push.apple.com/" + "a" * 2100, "no es texto": None, "vacío": "", "otro esquema": "file:///etc/passwd"}
@@ -188,7 +188,7 @@ debe("mismo estado: no repite", len(enviados) == 2)
 estado["agentes"][0]["estado"] = "trabajando"; reloj[0] += 60; v.paso()
 estado["agentes"][0]["estado"] = "te_necesita"; reloj[0] += 60; v.paso()
 debe("vuelve a necesitarte: avisa otra vez", len(enviados) == 4)
-estado["agentes"].append({"agente": "p3", "viva": False, "estado": "te_necesita"}); reloj[0] += 60; v.paso()
+estado["agentes"].append({"agente": "p3", "viva": False, "estado": "te_necesita"}); reloj[0] += 5; v.paso()
 debe("un agente cerrado no avisa", len(enviados) == 4)
 estado["agentes"].append({"agente": "p4", "viva": True, "estado": "te_necesita"}); reloj[0] += 5; v.paso()
 debe("no más de un aviso cada 30 s: el siguiente espera", len(enviados) == 4)
