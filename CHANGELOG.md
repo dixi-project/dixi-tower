@@ -16,6 +16,10 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 - La CI de cada PR construye el `.deb` y la AppImage como la Release, instala el `.deb` con apt, lo arranca en modo `--paso`, lo desinstala y arranca la AppImage (trabajo `app-linux`, prueba `tests/linux-paquetes.sh`). Los paquetes del PR quedan como artefacto `app-linux-prueba`. La descarga de appimagetool pasa a `apps/linux/descargar-appimagetool.sh`, compartida con la Release.
 
+### Corregido
+
+- **La barra espaciadora podía dejar de escribir espacios en la caja del agente.** La barra también sirve para dictar, y mientras el panel creía que dictaba descartaba la tecla. Si el dictado no terminaba (se perdía el momento de soltar la barra al cambiar de ventana, o el reconocimiento de voz nunca avisaba), la caja se quedaba sin espacios hasta recargar. Ahora una pulsación nueva de la barra, perder el foco o pasar 2 s sin que el reconocimiento termine apagan el dictado.
+
 ## [0.5.14] — 2026-12-22
 
 ### Añadido
