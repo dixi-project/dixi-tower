@@ -137,6 +137,10 @@
     "modelo": {
       "titulo": "Model per agent and a compact list",
       "texto": "Each agent shows its model (for example, Claude Code · Opus 5.5) in the list and on its card. The list is compact by default, two lines per agent, and you can switch it to comfortable."
+    },
+    "celular": {
+      "titulo": "Your agents from your phone",
+      "texto": "Pair your phone with a QR code and follow your agents from it: live console, writing to them, stopping or resuming, checking the PR, and a notification when one needs you. It reaches your computer over your private network (Tailscale), with no account and no Dixi server. Merging a pull request cannot be done from the phone."
     }
   },
   "seguridad": {

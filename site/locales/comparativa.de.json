@@ -60,7 +60,7 @@
     "dixi-tower.issues": "Seit 0.5.10 lassen sich offene GitHub-Issues beim Start eines Agenten als Auftrag wählen, und sein PR schließt sie beim Mergen („Closes #N“). Keine Anbindung an Linear oder Jira. Mit einer tasks/TASKS.md im sys_task-Format verschiebt es die Karten über den Branch jeder Aufgabe.",
     "dixi-tower.gobierno": "Drei Autonomiestufen und eine eigene Leitplanke mit Claude Code: Der Agent mergt nicht, rollt nicht in Produktion aus, veröffentlicht nicht auf den Basis-Branch und liest keine Secrets. Mit Codex ist die Leitplanke dessen Sandbox; mit eigenen Engines gibt es keine.",
     "dixi-tower.terminal": "Verfügbar seit Version 0.3.0 auf PyPI. Befehle, die der Agent vorschlägt, laufen erst nach deiner Bestätigung.",
-    "dixi-tower.remoto_movil": "Derzeit nur lokal: Das Panel darf nicht ins Netzwerk gestellt werden. Mobile Apps stehen auf der ROADMAP.",
+    "dixi-tower.remoto_movil": "Web-Seite, die du auf dem Handy installierst, über dein privates Netzwerk (Tailscale): Agenten und ihre Konsole sehen, ihnen schreiben, stoppen oder fortsetzen, den PR ansehen und Benachrichtigungen bekommen. Der Computer muss eingeschaltet sein. Es ist keine App aus den Stores und es gibt keinen Cloud-Dienst; vom Handy aus lässt sich kein PR zusammenführen und kein Agent starten.",
     "dixi-tower.gratuito": "Die Software ist kostenlos; die Engine (Claude Code, Codex) nutzt dein Abo, das du separat bezahlst.",
     "orca.sandbox": "Optionale Cloud-VM pro Worktree.",
     "orca.gobierno": "Auf der Startseite ist kein Berechtigungsmodell dokumentiert.",
@@ -210,7 +210,7 @@
   ],
   "limitaciones": [
     "Es hat keinen Diff-Viewer und keine Inline-Kommentare: Der Diff wird im Pull Request geprüft. Orca, Conductor, GitHub Copilot, Paradev, Nimbalyst, Vibe Kanban, Parallel Code, Claude Squad, Claude Code (Desktop und Cloud) und Codex bieten sie.",
-    "Es ist ein lokales Web-Panel, keine Desktop-App, und bietet keinen Remote- oder mobilen Zugriff: Derzeit darf es nicht ins Netzwerk gestellt werden.",
+    "Der Zugriff vom Handy ist eine Web-Seite über dein privates Netzwerk (Tailscale), bei eingeschaltetem Computer: Es gibt keine App in den Stores und keinen Cloud-Dienst, und das Desktop-Panel darf nicht ins Netzwerk gestellt werden.",
     "Es bindet GitHub Issues, Linear und Jira nicht an.",
     "Die Isolation erfolgt nur per Worktree: Es gibt keine Container-Sandbox und keine VM, wie sie Conductor, Parallel Code, Orca, Paradev und die Cloud-Dienste bieten.",
     "Es ist in Alpha und erst kürzlich erschienen: wenig Erfahrung und wenige reale Einsatzfälle.",

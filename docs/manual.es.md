@@ -21,7 +21,8 @@ Las capturas salen de una demo con datos ficticios: cuatro repositorios de ejemp
 9. [Cambiar los ajustes de un agente](#9-cambiar-los-ajustes-de-un-agente)
 10. [Detener, encender de nuevo y eliminar](#10-detener-encender-de-nuevo-y-eliminar)
 11. [Cuando el agente termina](#11-cuando-el-agente-termina)
-12. [Problemas frecuentes](#12-problemas-frecuentes)
+12. [Usar Dixi Tower desde el celular](#12-usar-dixi-tower-desde-el-celular)
+13. [Problemas frecuentes](#13-problemas-frecuentes)
 
 ## 1. Instalar
 
@@ -449,7 +450,54 @@ Si el repositorio no tiene remoto (como uno recién iniciado por la torre) o `gh
 
 Su rama está en tu repositorio (`git branch --list 'agente/*' 'st/*'`), lista para que la publiques o abras el pull request.
 
-## 12. Problemas frecuentes
+## 12. Usar Dixi Tower desde el celular
+
+El celular es un **control remoto** de la torre: los agentes, su código y sus consolas siguen en tu ordenador, que tiene que estar encendido y con el panel levantado. Desde el celular ves a tus agentes (primero los que te necesitan), lees su consola en vivo, les escribes, pulsas las teclas rápidas (Enter, Esc, Tab y flechas arriba y abajo), los detienes o los reanudas, y miras el pull request de su rama con sus checks.
+
+Desde el celular **no se puede** integrar un pull request, abrir la Shell, editar archivos ni cambiar los Ajustes. Lanzar un agente nuevo tampoco: eso se hace en el panel del ordenador.
+
+> Esta función es nueva y todavía no se ha probado en todos los celulares. Si algo no va, cuéntalo en un [issue](https://github.com/dixi-project/dixi-tower/issues).
+
+### Prepararlo, una sola vez
+
+El celular llega al ordenador por una red privada tuya. La recomendada es [Tailscale](https://tailscale.com): no abre puertos a internet y sirve la página por HTTPS, que hace falta para instalarla como app y para los avisos.
+
+1. Instala Tailscale en el ordenador y en el celular, con la misma cuenta.
+2. En el ordenador, publica la puerta móvil solo para tus dispositivos (la primera vez, Tailscale puede pedirte que actives HTTPS en tu red):
+
+   ```bash
+   tailscale serve --bg 4311
+   ```
+
+   Dixi Tower no publica nada por su cuenta: este paso lo ejecutas tú.
+3. Guarda el nombre de tu ordenador en esa red. `dixi-tower celular red` te lo dice y repasa qué falta:
+
+   ```bash
+   dixi-tower celular red
+   dixi-tower celular direccion mi-mac.mi-red.ts.net
+   ```
+
+   También se guarda en **Ajustes › Celular**, en «Dirección de este ordenador en tu red privada».
+
+### Ligar el celular
+
+1. En el panel abre **Ajustes › Celular** y pulsa **Ligar un celular**. Aparece un código QR, con el enlace y el código debajo por si prefieres escribirlos.
+2. Escanéalo con la cámara del celular. El código vale 5 minutos y un solo uso, y se anula tras cinco intentos equivocados.
+3. La página se abre ya ligada, en el idioma del celular (español, inglés, portugués, francés o alemán). En el panel, el QR se retira y el celular aparece en «Celulares ligados».
+
+Desde la terminal, `dixi-tower celular ligar` da el mismo código y el mismo enlace. Puedes ligar hasta 10 celulares; cada uno tiene su propia credencial.
+
+### Instalarla como app y activar avisos
+
+- **Añádela a la pantalla de inicio** desde el menú del navegador (en iPhone, Compartir › Añadir a inicio). Abre en su propia ventana, como una app.
+- **Activar avisos.** Con ese botón, el celular recibe un aviso cuando un agente pasa a «te necesita», también con la app cerrada. En iPhone solo funciona desde la app ya añadida a la pantalla de inicio. «Enviar un aviso de prueba» comprueba que llega.
+- **El aviso va vacío:** solo dice que un agente te necesita. La torre lo manda directamente al servicio de avisos del celular (Apple, Google, Mozilla o Windows), sin pasar por ningún servidor de Dixi, y el detalle lo lee el celular por tu red privada al abrir la app. El ordenador necesita salida a internet y `openssl`; `dixi-tower celular avisos` dice si está listo.
+
+### Quitar un celular
+
+En **Ajustes › Celular**, pulsa **Quitar** dos veces junto al celular. Desde la terminal: `dixi-tower celular lista` y `dixi-tower celular quitar <id>`. Pierde el acceso al momento; si extravías el celular, hazlo cuanto antes.
+
+## 13. Problemas frecuentes
 
 | Lo que ves | Qué hacer |
 |---|---|
@@ -461,6 +509,9 @@ Su rama está en tu repositorio (`git branch --list 'agente/*' 'st/*'`), lista p
 | Un agente se queda en **Lanzando** | Mira su consola: puede que el motor te esté preguntando algo o que no tenga sesión iniciada. Inicia sesión con `claude` o `codex` en una terminal |
 | El agente dice que llegó al límite de uso | Tu cuenta pasó el porcentaje de Configuración. Sube el límite o espera a que se reinicie la ventana de uso |
 | El puerto 4310 está ocupado | Levanta el panel en otro: `DIXI_TOWER_PORT=4320 dixi-tower panel` |
+| El celular no abre la página o dice «Sin conexión con la torre» | Comprueba que Tailscale está conectado en el ordenador y en el celular, que el ordenador está encendido y que `tailscale serve --bg 4311` sigue activo. `dixi-tower celular red` repasa los pasos |
+| El celular dice «La dirección no coincide con la que tiene guardada la torre» | Guarda el nombre correcto con `dixi-tower celular direccion <nombre>` y abre la página con ese nombre |
+| No llegan los avisos al celular | `dixi-tower celular avisos` dice si la torre puede enviarlos. En iPhone, abre la app desde la pantalla de inicio y pulsa «Activar avisos». El ordenador necesita salida a internet |
 | Quieres ver las consolas tal cual | `tmux attach -t dixi-tower` (Ctrl-b n: siguiente ventana · Ctrl-b d: salir sin detenerlos) |
 
 ## Links

@@ -177,6 +177,8 @@ jobs:
         run: tests/celular-pagina.sh
       - name: Pruebas del celular (app instalable y avisos)
         run: tests/celular-avisos.sh
+      - name: Pruebas del celular (manual y guía de uso)
+        run: tests/celular-docs.sh
       - name: App de escritorio para Linux (lógica, .desktop, .deb y AppImage)
         run: tests/app-linux.sh
       - name: Construir el paquete

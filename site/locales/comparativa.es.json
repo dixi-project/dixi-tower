@@ -60,7 +60,7 @@
     "dixi-tower.issues": "Desde la 0.5.10, los issues abiertos de GitHub se eligen como encargo al lanzar un agente, y su PR los cierra al integrarse («Closes #N»). No se integra con Linear ni Jira. Con un tasks/TASKS.md en formato sys_task, mueve las tarjetas mediante la rama de cada tarea.",
     "dixi-tower.gobierno": "Tres niveles de autonomía y barrera propia con Claude Code: el agente no integra, no despliega, no publica en la rama base ni lee secretos. Con Codex, la barrera es su sandbox; con motores propios, ninguna.",
     "dixi-tower.terminal": "Disponible desde la versión 0.3.0 de PyPI. Los comandos que propone el agente solo se ejecutan tras confirmarlos.",
-    "dixi-tower.remoto_movil": "Hoy solo local: el panel no debe exponerse a la red. Las apps móviles están en el ROADMAP.",
+    "dixi-tower.remoto_movil": "Página web instalable en el celular, por tu red privada (Tailscale): ver agentes y su consola, escribirles, detener o reanudar, ver el PR y recibir avisos. El ordenador tiene que estar encendido. No es una app de las tiendas ni hay servicio en la nube, y desde el celular no se integra un PR ni se lanzan agentes.",
     "dixi-tower.gratuito": "El software es gratuito; el motor (Claude Code, Codex) usa tu suscripción, que se paga aparte.",
     "orca.sandbox": "VM en la nube opcional por worktree.",
     "orca.gobierno": "Su portada no documenta un modelo de permisos.",
@@ -210,7 +210,7 @@
   ],
   "limitaciones": [
     "No tiene visor de diffs ni comentarios en línea: el diff se revisa en el pull request. Orca, Conductor, GitHub Copilot, Paradev, Nimbalyst, Vibe Kanban, Parallel Code, Claude Squad, Claude Code (escritorio y nube) y Codex sí los incluyen.",
-    "Es un panel web local, no una app de escritorio, sin acceso remoto ni móvil: hoy no debe exponerse a la red.",
+    "El acceso desde el celular es una página web por tu red privada (Tailscale), con el ordenador encendido: no hay app en las tiendas ni servicio en la nube, y el panel de escritorio no debe exponerse a la red.",
     "No se integra con GitHub Issues, Linear ni Jira.",
     "El aislamiento es solo por worktree: no hay sandbox de contenedor ni VM, que sí ofrecen Conductor, Parallel Code, Orca, Paradev y los servicios en la nube.",
     "Es alfa y se publicó hace poco: tiene poca trayectoria y pocos casos de uso reales.",

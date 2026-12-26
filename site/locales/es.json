@@ -137,6 +137,10 @@
     "modelo": {
       "titulo": "Modelo por agente y lista compacta",
       "texto": "Cada agente muestra su modelo (por ejemplo, Claude Code · Opus 5.5) en la lista y en su ficha. La lista es compacta por defecto, con dos líneas por agente, y puedes pasarla a cómoda."
+    },
+    "celular": {
+      "titulo": "Tus agentes desde el celular",
+      "texto": "Liga tu celular con un código QR y sigue a tus agentes desde él: consola en vivo, escribirles, detener o reanudar, ver el PR y recibir un aviso cuando alguno te necesita. Llega a tu ordenador por tu red privada (Tailscale), sin cuenta ni servidor de Dixi. Integrar un pull request no se puede hacer desde el celular."
     }
   },
   "seguridad": {

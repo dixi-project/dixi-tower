@@ -4,7 +4,7 @@
 
 Seguir trabajando con los agentes desde el celular: ver qué hace cada uno, leer su consola, contestarle, aprobar o detener, y recibir un aviso cuando alguno te necesita. Este documento es el plan de construcción; amplía la sección «Móvil: control remoto» de [apps-nativas.md](apps-nativas.md).
 
-Estado: **plan, sin código**. Las decisiones marcadas «de la persona» están abiertas.
+Estado: **etapa 1 construida** (entregas 1a a 1e, en la rama principal). Cómo se usa está en el [manual](manual.es.md#12-usar-dixi-tower-desde-el-celular); este documento queda como registro del diseño. Falta probarlo con celulares reales.
 
 ## La idea en una frase
 

@@ -21,7 +21,8 @@ The screenshots come from a demo with made-up data: four sample repositories (`t
 9. [Change one agent's settings](#9-change-one-agents-settings)
 10. [Stop, turn back on and delete](#10-stop-turn-back-on-and-delete)
 11. [When the agent finishes](#11-when-the-agent-finishes)
-12. [Troubleshooting](#12-troubleshooting)
+12. [Use Dixi Tower from your phone](#12-use-dixi-tower-from-your-phone)
+13. [Troubleshooting](#13-troubleshooting)
 
 ## 1. Install
 
@@ -449,7 +450,54 @@ If the repository has no remote (like one the tower just initialised) or `gh` is
 
 Its branch is in your repository (`git branch --list 'agente/*' 'st/*'`), ready for you to push it or open the pull request.
 
-## 12. Troubleshooting
+## 12. Use Dixi Tower from your phone
+
+The phone is a **remote control** for the tower: the agents, their code and their consoles stay on your computer, which has to be turned on with the panel running. From the phone you see your agents (the ones that need you first), read their live console, write to them, press the quick keys (Enter, Esc, Tab and the up and down arrows), stop or resume them, and check the pull request of their branch with its checks.
+
+From the phone you **cannot** merge a pull request, open the Shell, edit files or change Settings. You cannot launch a new agent either: that is done in the panel on the computer.
+
+> This feature is new and has not been tested on every phone yet. If something does not work, report it in an [issue](https://github.com/dixi-project/dixi-tower/issues).
+
+### Set it up, once
+
+The phone reaches the computer over a private network of yours. The recommended one is [Tailscale](https://tailscale.com): it opens no ports to the internet and serves the page over HTTPS, which is needed to install it as an app and for notifications.
+
+1. Install Tailscale on the computer and on the phone, with the same account.
+2. On the computer, publish the mobile door to your own devices only (the first time, Tailscale may ask you to enable HTTPS on your network):
+
+   ```bash
+   tailscale serve --bg 4311
+   ```
+
+   Dixi Tower publishes nothing on its own: you run this step yourself.
+3. Save your computer's name on that network. `dixi-tower phone network` tells you the name and what is still missing:
+
+   ```bash
+   dixi-tower phone network
+   dixi-tower phone address my-mac.my-net.ts.net
+   ```
+
+   You can also save it in **Settings › Phone**, under “Address of this computer on your private network”.
+
+### Pair the phone
+
+1. In the panel open **Settings › Phone** and press **Pair a phone**. A QR code appears, with the link and the code below it in case you prefer to type them.
+2. Scan it with the phone's camera. The code is valid for 5 minutes and for a single use, and is cancelled after five wrong attempts.
+3. The page opens already paired, in the phone's language (English, Spanish, Portuguese, French or German). In the panel, the QR code goes away and the phone shows up under “Paired phones”.
+
+From the terminal, `dixi-tower phone pair` gives the same code and the same link. You can pair up to 10 phones; each has its own credential.
+
+### Install it as an app and turn on notifications
+
+- **Add it to the Home Screen** from the browser menu (on iPhone, Share › Add to Home Screen). It opens in its own window, like an app.
+- **Turn on notifications.** With that button, the phone gets a notification when an agent moves to “needs you”, even with the app closed. On iPhone it only works from the app already added to the Home Screen. “Send a test notification” checks that it arrives.
+- **The notification is empty:** it only says that an agent needs you. The tower sends it straight to the phone's push service (Apple, Google, Mozilla or Windows), through no Dixi server, and the phone reads the details over your private network when you open the app. The computer needs internet access and `openssl`; `dixi-tower phone notifications` tells you whether it is ready.
+
+### Remove a phone
+
+In **Settings › Phone**, press **Remove** twice next to the phone. From the terminal: `dixi-tower phone list` and `dixi-tower phone remove <id>`. It loses access at once; if you lose the phone, do it as soon as you can.
+
+## 13. Troubleshooting
 
 | What you see | What to do |
 |---|---|
@@ -461,6 +509,9 @@ Its branch is in your repository (`git branch --list 'agente/*' 'st/*'`), ready 
 | An agent stays in **Launching** | Look at its console: the engine may be asking you something, or may not be signed in. Sign in with `claude` or `codex` in a terminal |
 | The agent says it reached the usage limit | Your account passed the percentage in Settings. Raise the limit or wait for the usage window to reset |
 | Port 4310 is taken | Start the panel on another one: `DIXI_TOWER_PORT=4320 dixi-tower panel` |
+| The phone does not open the page or says “No connection to the tower” | Check that Tailscale is connected on the computer and on the phone, that the computer is on and that `tailscale serve --bg 4311` is still active. `dixi-tower phone network` goes over the steps |
+| The phone says “The address does not match the one saved on the tower” | Save the right name with `dixi-tower phone address <name>` and open the page with that name |
+| Notifications do not reach the phone | `dixi-tower phone notifications` tells you whether the tower can send them. On iPhone, open the app from the Home Screen and press “Turn on notifications”. The computer needs internet access |
 | You want to see the raw consoles | `tmux attach -t dixi-tower` (Ctrl-b n: next window · Ctrl-b d: leave without stopping them) |
 
 ## Links
