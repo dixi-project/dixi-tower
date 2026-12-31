@@ -395,6 +395,8 @@
   "pr_integrar_ayuda": "Fusionne cette PR dans {base} avec votre session gh. Les règles de GitHub (checks requis, revues) s’appliquent toujours. Dans beaucoup de projets, fusionner déploie en production.",
   "pr_integrando": "Fusion…",
   "pr_integrado": "PR #{numero} fusionnée.",
+  "pr_integrado_avisado": "PR #{numero} fusionnée. L’agent a été prévenu.",
+  "pr_integrado_sin_aviso": "PR #{numero} fusionnée, mais l’agent n’a pas pu être prévenu.",
   "pr_avisar": "Prévenir l’agent",
   "pr_aviso_agente": "J’ai fusionné la PR #{numero} depuis le panneau. Vérifie qu’elle est fusionnée et nettoie ce qui est terminé (branche, worktree, étapes en attente).",
   "pr_cambio": "La branche a maintenant une autre pull request : actualisez l’onglet et réessayez.",

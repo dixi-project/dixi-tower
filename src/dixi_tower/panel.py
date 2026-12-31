@@ -1964,8 +1964,8 @@ JS = """
   function accion(datos){
     return fetch('/api/accion',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Panel-Token':token,'X-Idioma':lang},body:JSON.stringify(datos)})
-      .then(function(r){if(r.status===403){location.reload();return;}if(!r.ok)throw 0;setTimeout(function(){cargarTerm(true);cargarLista();cargarFicha();},500);})
-      .catch(mal);
+      .then(function(r){if(r.status===403){location.reload();return false;}if(!r.ok)throw 0;setTimeout(function(){cargarTerm(true);cargarLista();cargarFicha();},500);return true;})
+      .catch(function(){mal();return false;});
   }
 
   lado.addEventListener('click',function(ev){
@@ -3323,13 +3323,16 @@ JS = """
     var n=Number(b.dataset.numero),ag=prAg||sel;
     b.classList.remove('armado');b.disabled=true;b.textContent=prT.pr_integrando;
     prPedir({op:'integrar',numero:n}).then(function(){
-      return prCargar().then(function(){
-        prEst.textContent=prT.pr_integrado.replace('{numero}',function(){return String(n);});
+      // El agente se entera solo: el aviso sale sin otro clic. El botón queda solo para reintentar.
+      var num=function(){return String(n);};
+      function avisar(){return Promise.resolve(accion({proyecto:ag,texto:prT.pr_aviso_agente.replace('{numero}',num)}));}
+      return Promise.all([avisar(),prCargar().catch(function(){})]).then(function(r){
+        if(r[0]===true){prEst.textContent=prT.pr_integrado_avisado.replace('{numero}',num);return;}
+        prEst.textContent=prT.pr_integrado_sin_aviso.replace('{numero}',num);
         var av=prNodo(prNodo($('pr-cab'),'p',null,'pr-acciones'),'button',prT.pr_avisar,'b pr-avisar');av.type='button';
         av.addEventListener('click',function(){
           av.disabled=true;
-          Promise.resolve(accion({proyecto:ag,texto:prT.pr_aviso_agente.replace('{numero}',function(){return String(n);})}))
-            .then(function(){prEst.textContent=prT.pr_enviado;});
+          avisar().then(function(ok){if(ok===true){prEst.textContent=prT.pr_enviado;av.remove();}else av.disabled=false;});
         });
       });
     }).catch(function(m){prEst.textContent=typeof m==='string'?m:prSec.dataset.error;b.disabled=false;b.textContent=prT.pr_integrar;});
