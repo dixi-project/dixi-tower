@@ -16,6 +16,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Cambiado
 
+- **Integrar PR avisa solo al agente.** Tras integrar un PR desde la pestaña PR, el panel le escribe al agente que ya quedó integrado, para que compruebe y limpie su rama y su worktree, sin que tengas que pulsar «Avisar al agente» ni escribírselo. El botón solo aparece si el aviso no pudo salir, para reintentar.
 - La CI de cada PR construye el `.deb` y la AppImage como la Release, instala el `.deb` con apt, lo arranca en modo `--paso`, lo desinstala y arranca la AppImage (trabajo `app-linux`, prueba `tests/linux-paquetes.sh`). Los paquetes del PR quedan como artefacto `app-linux-prueba`. La descarga de appimagetool pasa a `apps/linux/descargar-appimagetool.sh`, compartida con la Release.
 
 ### Corregido

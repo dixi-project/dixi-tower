@@ -395,6 +395,8 @@
   "pr_integrar_ayuda": "Merges this PR into {base} with your gh session. GitHub's rules (required checks, reviews) still apply. In many projects merging deploys to production.",
   "pr_integrando": "Merging…",
   "pr_integrado": "PR #{numero} merged.",
+  "pr_integrado_avisado": "PR #{numero} merged. The agent has been told.",
+  "pr_integrado_sin_aviso": "PR #{numero} merged, but the agent could not be told.",
   "pr_avisar": "Tell the agent",
   "pr_aviso_agente": "I merged PR #{numero} from the panel. Check that it is merged and clean up what is done (branch, worktree, pending steps).",
   "pr_cambio": "The branch now has a different pull request: refresh the tab and try again.",

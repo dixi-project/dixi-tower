@@ -395,6 +395,8 @@
   "pr_integrar_ayuda": "Integra este PR en {base} con tu sesión de gh. Las reglas de GitHub (checks requeridos, revisiones) siguen mandando. En muchos proyectos integrar despliega a producción.",
   "pr_integrando": "Integrando…",
   "pr_integrado": "PR #{numero} integrado.",
+  "pr_integrado_avisado": "PR #{numero} integrado. Ya se le avisó al agente.",
+  "pr_integrado_sin_aviso": "PR #{numero} integrado, pero no se pudo avisar al agente.",
   "pr_avisar": "Avisar al agente",
   "pr_aviso_agente": "Integré el PR #{numero} desde el panel. Comprueba que quedó integrado y limpia lo que ya quedó hecho (rama, worktree, pasos pendientes).",
   "pr_cambio": "La rama ya tiene otro pull request: actualiza la pestaña y vuelve a intentarlo.",
