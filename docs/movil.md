@@ -158,5 +158,6 @@ El código QR se genera en la torre con un codificador propio y pequeño (sin de
 ## Links
 
 - [apps-nativas.md](apps-nativas.md): plan general de las apps.
+- [whatsapp.md](whatsapp.md): propuesta de avisos y respuestas por WhatsApp, como canal aparte.
 - [usage.md](usage.md), sección «Panel security»: cómo se protege hoy el panel.
 - [ROADMAP.md](../ROADMAP.md).
