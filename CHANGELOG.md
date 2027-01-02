@@ -21,6 +21,7 @@ Cambios de Dixi Tower por versión. El formato sigue [Keep a Changelog](https://
 
 ### Corregido
 
+- **La terminal de un agente decía «no tiene una carpeta de trabajo válida».** El estado del agente guardaba como carpeta de trabajo el directorio donde estuviera su shell; si el agente hacía `cd` a la raíz del proyecto, la torre perdía su worktree y la terminal del panel se negaba a abrir. Ahora la carpeta es la que fijó el lanzador, y un estado ya dañado se repara solo con el worktree de la rama del agente.
 - **La barra espaciadora podía dejar de escribir espacios en la caja del agente.** La barra también sirve para dictar, y mientras el panel creía que dictaba descartaba la tecla. Si el dictado no terminaba (se perdía el momento de soltar la barra al cambiar de ventana, o el reconocimiento de voz nunca avisaba), la caja se quedaba sin espacios hasta recargar. Ahora una pulsación nueva de la barra, perder el foco o pasar 2 s sin que el reconocimiento termine apagan el dictado.
 
 ## [0.5.14] — 2026-12-22
