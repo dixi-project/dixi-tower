@@ -27,6 +27,48 @@ def marca_fin(mensaje):
     return m.group(1) if m else None
 
 
+def _dentro(ruta, base):
+    try:
+        real, b = os.path.realpath(ruta), os.path.realpath(base)
+    except (OSError, ValueError, TypeError):
+        return False
+    return real.startswith(b + os.sep) and os.path.isdir(real)
+
+
+def _worktree_de_la_rama(desde, rama, base):
+    """Worktree de git que tiene `rama`, si está dentro de `base`; si no, None."""
+    if not rama or not desde or not os.path.isdir(desde):
+        return None
+    try:
+        out = subprocess.run(["git", "-C", desde, "worktree", "list", "--porcelain"], capture_output=True,
+                             text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    ruta = None
+    for linea in out.splitlines():
+        if linea.startswith("worktree "):
+            ruta = linea[len("worktree "):]
+        elif linea == "branch refs/heads/" + rama and ruta and _dentro(ruta, base):
+            return ruta
+    return None
+
+
+def carpeta_del_agente(registrada, cwd, rama, home):
+    """La carpeta de trabajo la fija el lanzador; el `cwd` del evento es donde está la shell del
+    agente (puede haber hecho `cd` a otra parte) y solo vale si no hay ninguna registrada."""
+    base = os.path.join(home, "worktrees")
+    if isinstance(registrada, str) and registrada:
+        if _dentro(registrada, base):
+            return registrada
+        # Estado dañado por versiones que la pisaban con el cwd: se busca el worktree de la rama.
+        reparada = _worktree_de_la_rama(registrada, rama, base) or _worktree_de_la_rama(cwd, rama, base)
+        if reparada:
+            return reparada
+        if os.path.isdir(registrada):
+            return registrada
+    return cwd or registrada
+
+
 def main():
     proyecto = os.environ.get("DIXI_AGENTE_PROYECTO")
     if not proyecto:
@@ -83,7 +125,7 @@ def main():
         tarea=os.environ.get("DIXI_AGENTE_TAREA", d.get("tarea")),
         titulo=os.environ.get("DIXI_AGENTE_TITULO", d.get("titulo")),
         rama=os.environ.get("DIXI_AGENTE_RAMA", d.get("rama")),
-        worktree=ev.get("cwd") or d.get("worktree"),
+        worktree=carpeta_del_agente(d.get("worktree"), ev.get("cwd"), os.environ.get("DIXI_AGENTE_RAMA", d.get("rama")), home),
         session_id=ev.get("session_id"),
         actualizado=time.time(),
     )
